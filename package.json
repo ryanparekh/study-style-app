@@ -1,5 +1,9 @@
 {
   "name": "study-style-app",
   "private": true,
-  "scripts": { "start": "npx --yes serve -l 5173 ." }
+  "scripts": {
+    "start": "npx --yes serve -l 5173 .",
+    "apps:build": "npm --prefix apps/studystyle install && npm --prefix apps/studystyle run build && npm --prefix apps/interncrawl install && npm --prefix apps/interncrawl run build && npm --prefix apps/waitlist install && npm --prefix apps/waitlist run build",
+    "start:site": "node scripts/site-server.mjs"
+  }
 }
