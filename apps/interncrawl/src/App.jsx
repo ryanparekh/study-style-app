@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase, configured } from './supabase.js'
+import logo from './assets/logo.svg'
 
 const MIN_PASSWORD = 8
 
@@ -40,7 +41,7 @@ export default function App() {
 function Shell({ children }) {
   return (
     <main className="shell">
-      <div className="brand">InternCrawl</div>
+      <div className="brand"><img src={logo} alt="" width="32" height="32" />InternCrawl</div>
       <div className="card">{children}</div>
     </main>
   )
