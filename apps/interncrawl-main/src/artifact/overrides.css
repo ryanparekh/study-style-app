@@ -99,32 +99,3 @@ a.icd-theme-opt{text-decoration:none;color:inherit}
   .icd .ft-row .icd-c-kind,.icd .ft-row .icd-c-date{display:none}
   .icd .ft-drop .ic-facts{grid-template-columns:1fr}
 }
-
-/* ===== Tracker polish: quieter rows, no heavy border, simpler detail ===== */
-/* Status + date read as plain text, same as the type column */
-.icd .ft-row .icd-c-st strong,.icd .ft-row .icd-c-date strong{color:inherit;background:none;padding:0;font-weight:inherit;box-shadow:none}
-/* Open row: a hairline, not a dark outline */
-.icd .ft-item.is-open{box-shadow:inset 0 0 0 1px #14111024}
-.icd .ft-row:focus-visible{outline:none;background:#f6f7f9}
-.icd .ft-row:focus-visible{outline:2px solid #14111033;outline-offset:-2px}
-.icd .ft-drop{border-top:1px solid #1411100d}
-/* Top line: facts on the left, the pastel action block only on the right */
-.icd .icd-topline{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
-.icd .icd-topline .ic-facts{flex:1 1 360px;min-width:0}
-.icd .icd-topline>.ia-opens,.icd .icd-topline>.ic-go{flex:none;width:auto;margin:0;padding:14px 16px}
-.icd .icd-topline>.ia-opens .icd-go-btns{min-width:200px}
-/* Buttons: rounded squares, not circles */
-.icd .icd-btn-or:after{border-radius:9px}
-/* Practice links sit on the "After you apply" line as plain links */
-.icd .icd-prep-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;margin-bottom:6px}
-.icd .icd-prep-head h6{margin:0}
-.icd .icd-prep-head .icd-prep-area{display:flex;flex-wrap:wrap;gap:6px 20px;margin:0}
-.icd .icd-plink{display:inline-flex;align-items:center;gap:5px;font:600 13.5px var(--font-sans);color:var(--icd-body);text-decoration:underline;text-underline-offset:3px;text-decoration-color:#14111033}
-.icd .icd-plink:hover{color:var(--icd-ink);text-decoration-color:currentColor}
-.icd .icd-plink:focus-visible{outline:3px solid var(--icd-ink);outline-offset:2px;border-radius:4px}
-.icd .ft-row.is-sel:after{display:none}
-.icd .ft-row.is-sel{background:#f6f7f9}
-.icd .icd-topline .ic-facts{flex:1 1 320px}
-.icd .icd-topline .ic-facts>div{padding:.7em .6em}
-.icd .icd-topline .ic-facts b{white-space:nowrap}
-.icd .icd-topline>.ic-go{gap:20px;padding:14px 16px}

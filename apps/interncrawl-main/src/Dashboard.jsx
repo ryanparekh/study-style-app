@@ -37,6 +37,11 @@ const pad = n => String(n).padStart(2, '0')
 const letter = name => (name || '?').trim().charAt(0).toUpperCase()
 const host = u => { try { return new URL(u).hostname.replace(/^www\./, '') } catch { return '' } }
 
+function countdown(ms) {
+  const t = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(t / 86400), h = Math.floor(t % 86400 / 3600), m = Math.floor(t % 3600 / 60)
+  return d >= 1 ? [[pad(d), 'days'], [pad(h), 'hrs'], [pad(m), 'mins']] : [[pad(h), 'hrs'], [pad(m), 'mins'], [pad(t % 60), 'secs']]
+}
+
 // One shape for the screens, built from a roles row.
 function viewRole(r, history, now) {
   const opensAt = r.opens_on ? parseDate(r.opens_on).getTime() : null
@@ -61,7 +66,10 @@ function closesText(v) {
 function dateCell(v, now) {
   if (v.state === 'opening') {
     if (!v.opensAt) return { text: 'Opening date not listed' }
-    if (v.opensAt - now <= 0) return { text: 'Opens today' }
+    const ms = v.opensAt - now
+    if (ms <= 0) return { text: 'Opens today' }
+    if (ms < DAY) { const [[h], [m], [s]] = countdown(ms); return { text: `Opens in ${h}:${m}:${s}` } }
+    if (ms < 14 * DAY) return { text: `Opens in ${Math.floor(ms / DAY)}d ${Math.floor(ms % DAY / 3600000)}h` }
     return { text: `Opens ${fmt(new Date(v.opensAt))}` }
   }
   if (v.state === 'closed') return { text: 'Closed' }
@@ -521,10 +529,13 @@ function Detail({ v, now, app, watched, busy, asked, onAsk, onNo, onApplied, onW
           {applied ? <span className="icd-pill is-done">Applied ✓</span> : v.state === 'live' ? <span className="icd-pill is-live">Live now</span> : <span className="icd-pill">Opening soon</span>}
         </div>
 
-        <div className="icd-topline">
-          <div className="ic-facts">{info.map(([k, val]) => <div key={k}><span>{k}</span><b>{val}</b></div>)}</div>
         {v.state === 'opening' && !applied && (
           <div className="ia-opens">
+            <div className="ia-opens-text">
+              {v.opensAt ? (
+                <div className="ia-count" role="timer">{countdown(v.opensAt - now).map(([n, u]) => <div key={u}><b>{n}</b><span>{u}</span></div>)}</div>
+              ) : <h5 aria-level="3">Opening date not listed</h5>}
+            </div>
             <div className="icd-go-btns">
               {v.link && <button type="button" className="icd-btn-or" onClick={() => window.open(v.link, '_blank', 'noopener,noreferrer')}>View application</button>}
               {watched
@@ -554,7 +565,6 @@ function Detail({ v, now, app, watched, busy, asked, onAsk, onNo, onApplied, onW
           <div className="ia-opens ia-applied-block" role="status"><div className="ia-opens-text"><h5 aria-level="3">Applied ✓</h5>
             <span>{app.stage === 'applied' ? "Next up: online test. We'll keep you posted." : `Current stage: ${COLS.find(c => c.db === app.stage)?.label}`}</span></div></div>
         )}
-        </div>
 
         {app && <button type="button" className="ic-remove" disabled={busy} onClick={onRemove}>Remove from my applications</button>}
 
@@ -563,23 +573,23 @@ function Detail({ v, now, app, watched, busy, asked, onAsk, onNo, onApplied, onW
         )}
         {v.state === 'opening' && v.expected && <p className="icd-srcline">This date is expected, not confirmed by the firm.</p>}
 
+        <div className="ic-facts">{info.map(([k, val]) => <div key={k}><span>{k}</span><b>{val}</b></div>)}</div>
+
         <div className="ic-prep">
           <div>
-            <div className="icd-prep-head">
-              <h6 aria-level="3">After you apply</h6>
-              <div className="icd-prep-area" aria-label="Preparation">
-                {COLS.filter(c => c.prep).map(c => (
-                  <a key={c.id} className="icd-plink" href={c.prep[1]} target="_blank" rel="noopener noreferrer">{c.prep[0]}
-                    <svg viewBox="0 0 20 20" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 14L14 6M7 6h7v7" /></svg></a>
-                ))}
-              </div>
-            </div>
+            <h6 aria-level="3">After you apply</h6>
             <p className={'ic-stages' + (applied ? ' is-applied' : '')}>
               {['test', 'hirevue', 'assessment'].map((s, i) => (
                 <span key={s}>{i > 0 && <em aria-hidden="true">→</em>}<b className={cur === kf.indexOf(s) ? 'is-cur' : cur === 0 && i === 0 ? 'is-next' : ''}>{labels[s]}</b></span>
               ))}
             </p>
             <span className="ic-note">We track each stage once you tell us you've applied.</span>
+            <div className="icd-prep-area" aria-label="Preparation">
+              {COLS.filter(c => c.prep).map(c => (
+                <a key={c.id} className="icd-prep-link ft-prep" data-stage={c.id === 'test' ? 'test' : c.id} href={c.prep[1]} target="_blank" rel="noopener noreferrer"><span><b>{c.prep[0]}</b></span>
+                  <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 14L14 6M7 6h7v7" /></svg></a>
+              ))}
+            </div>
           </div>
         </div>
       </div>
