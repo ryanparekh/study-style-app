@@ -62,7 +62,8 @@ try:
     for name in ("admin", "alice", "bob"):
         email = f"interncrawl-test-{name}-{run}@example.com"
         s, u = call("POST", "/auth/v1/admin/users", SERVICE,
-                    body={"email": email, "password": password, "email_confirm": True})
+                    body={"email": email, "password": password, "email_confirm": True,
+                          "user_metadata": {"full_name": f"Test {name.title()}"}})
         if s >= 300:
             sys.exit(f"Could not create test user ({s}): {u}")
         users[name] = {"id": u["id"], "email": email}
@@ -81,6 +82,10 @@ try:
     for name, u in users.items():
         s, r = svc("GET", f"/rest/v1/profiles?id=eq.{u['id']}")
         check(f"profile row auto-created for {name}", s == 200 and len(r) == 1 and r[0]["is_admin"] is False, r)
+
+    for name in ("alice", "bob"):
+        s, r = svc("GET", f"/rest/v1/profiles?id=eq.{users[name]['id']}")
+        check(f"sign-up name copied into profile for {name}", s == 200 and r and r[0].get("full_name") == f"Test {name.title()}", r)
 
     # make 'admin' an admin (this is what your one-line SQL does)
     svc("PATCH", f"/rest/v1/profiles?id=eq.{users['admin']['id']}", {"is_admin": True})
@@ -136,12 +141,14 @@ try:
     s, r = as_user("alice", "PATCH", f"/rest/v1/profiles?id=eq.{users['alice']['id']}",
                    {"year_of_study": "2nd year", "target_roles": ["summer_internship"]})
     check("student can update own year/targets", s == 200 and len(r) == 1, (s, r))
+    s, r = as_user("alice", "PATCH", f"/rest/v1/profiles?id=eq.{users['alice']['id']}", {"full_name": "Alice Renamed"})
+    check("student can update their own full name", s == 200 and len(r) == 1 and r[0]["full_name"] == "Alice Renamed", (s, r))
     s, r = as_user("alice", "PATCH", f"/rest/v1/profiles?id=eq.{users['alice']['id']}", {"is_admin": True})
     s2, r2 = svc("GET", f"/rest/v1/profiles?id=eq.{users['alice']['id']}")
     check("student CANNOT make themselves admin", r2[0]["is_admin"] is False, (s, r, r2))
-    as_user("alice", "PATCH", f"/rest/v1/profiles?id=eq.{users['bob']['id']}", {"year_of_study": "hacked"})
+    as_user("alice", "PATCH", f"/rest/v1/profiles?id=eq.{users['bob']['id']}", {"year_of_study": "hacked", "full_name": "hacked"})
     s, r = svc("GET", f"/rest/v1/profiles?id=eq.{users['bob']['id']}")
-    check("student cannot edit someone else's profile", r[0]["year_of_study"] != "hacked", r)
+    check("student cannot edit someone else's profile", r[0]["year_of_study"] != "hacked" and r[0]["full_name"] != "hacked", r)
 
     # ---- watchlist
     s, r = as_user("alice", "POST", "/rest/v1/watchlist", {"user_id": users["alice"]["id"], "firm_id": created_firm})

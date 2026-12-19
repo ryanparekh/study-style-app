@@ -49,6 +49,7 @@ function Shell({ children }) {
 
 function AuthScreen() {
   const [mode, setMode] = useState('signin') // signin | signup | reset
+  const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
@@ -64,6 +65,10 @@ function AuthScreen() {
       setError(`Password must be at least ${MIN_PASSWORD} characters.`)
       return
     }
+    if (mode === 'signup' && !fullName.trim()) {
+      setError('Please enter your full name.')
+      return
+    }
     setBusy(true)
     try {
       if (mode === 'signin') {
@@ -72,7 +77,7 @@ function AuthScreen() {
       } else if (mode === 'signup') {
         const { data, error } = await supabase.auth.signUp({
           email, password,
-          options: { emailRedirectTo: window.location.origin },
+          options: { emailRedirectTo: window.location.origin, data: { full_name: fullName.trim() } },
         })
         if (error) setError(friendly(error))
         else if (!data.session) setNotice('Check your email and click the confirmation link, then sign in.')
@@ -92,6 +97,12 @@ function AuthScreen() {
     <Shell>
       <h1>{title}</h1>
       <form onSubmit={submit}>
+        {mode === 'signup' && (
+          <label>
+            Full name
+            <input type="text" required maxLength={100} autoComplete="name" value={fullName} onChange={e => setFullName(e.target.value)} />
+          </label>
+        )}
         <label>
           Email
           <input type="email" required autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} />
@@ -159,14 +170,14 @@ function SignedIn({ session }) {
   const [loadError, setLoadError] = useState('')
 
   useEffect(() => {
-    supabase.from('profiles').select('is_admin, year_of_study').eq('id', session.user.id).single()
+    supabase.from('profiles').select('is_admin, year_of_study, full_name').eq('id', session.user.id).single()
       .then(({ data, error }) => { if (error) setLoadError(error.message); else setProfile(data) })
   }, [session.user.id])
 
   return (
     <Shell>
       <h1>You're signed in</h1>
-      <p>Signed in as <strong>{session.user.email}</strong>{profile?.is_admin && <span className="badge">admin</span>}</p>
+      <p>Signed in as <strong>{profile?.full_name || session.user.email}</strong>{profile?.is_admin && <span className="badge">admin</span>}</p>
       {loadError && <p className="error">Could not load your profile: {loadError}</p>}
       <p className="muted">The tracker and watchlist screens are coming next.</p>
       <button type="button" onClick={() => supabase.auth.signOut()}>Sign out</button>
