@@ -1,0 +1,88 @@
+/* Module Manager dashboard screen. Colours: theme.css variables only. Shell, top bar and fonts: studystyle.css. */
+.icd .ic-avatar.mm-profile { border: 0; padding: 0; cursor: pointer; color: transparent; transition: transform .2s var(--mm-ease); }
+.icd .ic-avatar.mm-profile:hover { transform: scale(1.06); }
+.icd .ic-avatar.mm-profile:focus-visible { outline: 3px solid var(--mm-ink); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .icd .ic-avatar.mm-profile { transition: none; } .icd .ic-avatar.mm-profile:hover { transform: none; } }
+
+/* colour theme menu: level 2 glass, opens under the profile button */
+.mm-root .icd-top > .mm-theme-pop, .mm-theme-pop { position: absolute; z-index: 20; top: calc(100% + 8px); right: 0; width: 300px; padding: 14px; border-radius: 18px; background: var(--mm-pop-fill); border: 1px solid var(--mm-glass-edge); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); box-shadow: var(--mm-glass-inset), var(--mm-sheet-shadow); }
+.mm-theme-pop h3 { margin: 0; font: 800 15px var(--font-display); letter-spacing: -.01em; color: var(--mm-ink); }
+.mm-theme-pop p { margin: 2px 0 10px; font: 500 12px/1.35 var(--font-sans); color: var(--mm-muted); }
+.mm-theme-pop [role="radiogroup"] { display: flex; flex-direction: column; gap: 4px; }
+.mm-root .mm-theme-opt { --mm-tint: transparent; display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 10px; border-radius: 12px; text-align: left; color: var(--mm-ink); background: linear-gradient(var(--mm-tint), var(--mm-tint)); transition: --mm-tint .2s ease-out; }
+.mm-root .mm-theme-opt:hover { --mm-tint: color-mix(in srgb, var(--mm-highlight) var(--mm-hover-tint), transparent); }
+.mm-root .mm-theme-opt:focus-visible { outline: 2px solid var(--mm-ink); outline-offset: -2px; }
+.mm-theme-opt > span { flex: 1; display: flex; flex-direction: column; gap: 1px; }
+.mm-theme-opt b { font: 700 13.5px var(--font-sans); }
+.mm-theme-opt small { font: 500 11.5px var(--font-sans); color: var(--mm-muted); }
+.mm-sw { flex: none; width: 44px; height: 30px; border-radius: 10px; background: radial-gradient(circle at 78% 30%, var(--t-g1) 0 18%, transparent 19%), linear-gradient(135deg, var(--t-pale) 0%, var(--t-mid) 52%, var(--t-deep) 100%); box-shadow: inset 0 0 0 1px var(--mm-seg-ring), inset 0 1px var(--mm-white); }
+.mm-tick-ico { flex: none; color: var(--mm-pill-ink); opacity: 0; }
+.mm-theme-opt[aria-checked="true"] .mm-tick-ico { opacity: 1; }
+.icd .ic-search .mm-searchico { display: grid; place-items: center; flex: none; }
+/* the rose backdrop fallback (the animated foil sits on top of this) */
+.icd .ss-foil-static { background: radial-gradient(60% 70% at 78% 25%, var(--mm-highlight), transparent 70%), radial-gradient(55% 60% at 15% 80%, var(--mm-band-2-1), transparent 70%), var(--mm-band-2-2) !important; }
+@media (width >= 900px) and (height <= 700px) { .icd { --inner: 16px; } }
+
+/* page: no extra padding or gaps between the nav bar, the year card and the semester row */
+.mm-root .icd-body { margin-top: 10px; }
+.mm-root .icd-app.ic-app { padding: 0; }
+.mm-root .icd-main.mm-page { padding: 0; min-height: 0; }
+/* tall screens: cap the dashboard's height and centre it instead of stretching rows */
+.mm-root .icd-wrap { max-height: 760px; }
+
+.mm-panel { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.mm-card { position: relative; background: var(--mm-glass-fill); border: 1px solid var(--mm-glass-edge); border-radius: 22px; min-width: 0; -webkit-backdrop-filter: blur(18px) saturate(180%); backdrop-filter: blur(18px) saturate(180%); box-shadow: var(--mm-glass-inset), var(--mm-glass-shadow); }
+.mm-card::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--mm-glass-shine); pointer-events: none; }
+.mm-card > * { position: relative; }
+.mm-blank { margin: auto; color: var(--mm-body); font-size: 14px; }
+
+/* year card */
+.mm-year { position: relative; display: grid; grid-template-columns: clamp(300px, 27%, 400px) minmax(0, 1fr); column-gap: 28px; align-items: center; padding: 12px 20px 10px; flex: none; }
+.mm-year .mm-year-l { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.mm-cap { font: 700 12px var(--font-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--mm-pill-ink); }
+.mm-year .mm-pct b { font-size: clamp(44px, 7.6vh, 60px); font-weight: 800; }
+.mm-year-r { align-self: center; display: flex; flex-direction: column; gap: 4px; }
+.mm-year .mm-year-btn { align-self: flex-end; }
+.mm-note { grid-column: 1 / -1; font: 500 11.5px var(--font-sans); color: var(--mm-ink-soft); margin-top: 2px; }
+
+/* semester row: cards fill the height; the module rows share it equally */
+.mm-sems { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mm-sem { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; min-height: 0; }
+.mm-sem-head { display: flex; align-items: center; justify-content: space-between; flex: none; }
+.mm-sem-status { text-transform: none; letter-spacing: 0; font-weight: 600; color: var(--mm-muted); }
+.mm-sem-title { margin: 0; font: 700 13px var(--font-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--mm-pill-ink); }
+.mm-sem-add { padding: 10px; display: flex; } .mm-sem-add .mm-add { flex: 1; height: auto; }
+.mm-mods { flex: 1 1 0; min-height: 0; overflow-y: auto; padding: 2px 3px 4px; display: flex; flex-direction: column; gap: 8px; scrollbar-width: thin; }
+
+/* module card: sizes follow the row height (container query units), within limits */
+@property --mm-tint { syntax: '<color>'; inherits: false; initial-value: transparent; }
+.mm-mod { --mm-tint: transparent; flex: 1 1 0; min-height: 62px; container-type: size; border: 1px solid transparent; border-radius: 16px; background: linear-gradient(var(--mm-tint), var(--mm-tint)), var(--mm-mod-fill); box-shadow: var(--mm-mod-edge), var(--mm-mod-shadow); transition: --mm-tint .2s ease-out !important; outline: none; }
+.mm-mod-in { height: 100%; display: flex; flex-direction: column; justify-content: space-between; gap: 2px; padding: clamp(6px, 9cqh, 14px) 14px; }
+.mm-mod:hover { --mm-tint: color-mix(in srgb, var(--mm-highlight) var(--mm-hover-tint), transparent); }
+.mm-mod:focus-visible { box-shadow: var(--mm-mod-edge), 0 0 0 2px var(--mm-ink); }
+.mm-mod-top { display: flex; align-items: center; }
+.mm-mod-id { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.mm-mod-name { font: 600 clamp(13px, 17cqh, 18px)/1.15 var(--font-sans); color: var(--mm-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.mm-mod-bot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mm-mod-act { display: flex; align-items: center; gap: 10px; flex: none; }
+.mm-mod .mm-pct b { font-size: clamp(22px, 34cqh, 40px); }
+.mm-root .mm-mod .mm-btn { font-size: clamp(13px, 17cqh, 15px); padding: clamp(5px, 9cqh, 11px) clamp(16px, 22cqh, 26px); }
+
+/* As in InternCrawl: one frosted glass pane at the back (the window); the nav bar and every card are glass on top of it */
+.mm-root .ia-frame { background: var(--mm-frame-fill); -webkit-backdrop-filter: var(--mm-frame-blur); backdrop-filter: var(--mm-frame-blur); }
+.mm-root .icd-top { position: relative; background: var(--mm-glass-fill); border: 1px solid var(--mm-glass-edge); -webkit-backdrop-filter: blur(18px) saturate(180%); backdrop-filter: blur(18px) saturate(180%); box-shadow: var(--mm-glass-inset), var(--mm-glass-shadow); }
+.mm-root .icd-top::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--mm-glass-shine); pointer-events: none; }
+.mm-root .icd-top > * { position: relative; }
+/* no board pane between the window and the cards */
+.mm-root .icd-app.ic-app { background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+@media (prefers-reduced-motion: reduce) { .mm-mod { transition: none !important; } }
+
+/* One typeface throughout: the Bricolage Grotesque of the StudyStyle and InternCrawl logos. */
+html[data-mm-theme], .mm-root { --font-sans: var(--font-display); font-family: var(--font-display); }
+.mm-root button, .mm-root input, .mm-root select, .mm-root textarea { font-family: inherit; }
+
+/* Search-bar icon: the orange arc redraws clockwise on hover or focus. */
+.mm-gicon-arc { stroke-dasharray: 82 100; stroke-dashoffset: 0; }
+.ic-search:hover .mm-gicon-arc, .ic-search:focus-within .mm-gicon-arc { animation: mm-gicon-draw .9s cubic-bezier(.4, 0, .2, 1); }
+@keyframes mm-gicon-draw { from { stroke-dashoffset: 82; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .ic-search:hover .mm-gicon-arc, .ic-search:focus-within .mm-gicon-arc { animation: none; } }

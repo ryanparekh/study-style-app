@@ -1,0 +1,23 @@
+/* Cartoon card effect, cards only: employer cards and aptitude test cards. Everything else keeps the original look. */
+:root{--pop-ink:#15231e;--pop-or:#ff7a1a}
+html body .frame .hubcard,html body .frame .type{border:2px solid var(--pop-ink)!important;box-shadow:5px 5px 0 var(--pop-ink)!important;background:#fff!important;border-radius:18px;backdrop-filter:none;transition:transform .12s,box-shadow .12s}
+html body .frame .hubcard:hover,html body .frame .type:hover,html body .frame a.type:hover{box-shadow:7px 7px 0 var(--pop-or)!important;transform:translate(-2px,-2px)}
+html body .frame .hubvis{border-bottom:2px solid var(--pop-ink)}
+@media (prefers-reduced-motion:reduce){html body .frame .hubcard,html body .frame .type{transition:none}html body .frame .hubcard:hover,html body .frame .type:hover{transform:none}}
+
+/* Pricing page: cartoon shadow effect on the plan cards (outline + hard black shadow, lift on hover). Card colours are unchanged,
+   and the hover shadow stays black so no orange appears inside the cards. */
+html body .frame .plan3{box-shadow:0 0 0 2px #15231e,5px 5px 0 #15231e!important;transition:transform .12s,box-shadow .12s}
+html body .frame .plan3:hover{box-shadow:0 0 0 2px #15231e,7px 7px 0 #15231e!important;transform:translate(-2px,-2px)}
+html body .frame .prhead .display .gr{color:#ff7a1a}
+@media (prefers-reduced-motion:reduce){html body .frame .plan3{transition:none}html body .frame .plan3:hover{transform:none}}
+
+/* Side nav: the "Current plan" item highlights orange when Pricing is open, like the other sections */
+html body .side .planrow{position:relative}
+html body .side .planrow:hover,html body .side .planrow.on,html body .rail .planrow:hover,html body .rail .planrow.on{background:rgba(255,122,26,.13);color:#a84a00}
+html body .side .planrow.on svg,html body .side .planrow:hover svg,html body .side .planrow.on b{color:#a84a00}
+html body .side .planrow.on:before{content:"";position:absolute;left:-1px;top:9px;bottom:9px;width:3px;border-radius:3px;background:#ff7a1a}
+
+/* Graphite theme: card backgrounds stay graphite, but the sketch drawing inside the cards stays green.
+   The colour variables are set on the svg only, so the card's own graphite background is unaffected. */
+html[data-theme=graphite] .hubvis svg{--deep:#0e3b30;--deep-2:#14513f;--brand:#1f8f6b;--brand-2:#2ba57e;--brand-rgb:43,165,126;--deep-rgb:14,59,48;--mint:#e6f4ed;--mint-2:#d3ebdf;--tint:#d9efe4;--tint-2:#8fd1b0;--tint-3:#8fdcbb}

@@ -1,0 +1,195 @@
+/* Module Manager tokens. Values come from the StudyStyle dashboard (InternCrawl) stylesheet in
+   studystyle/studystyle.css; this is the ONLY place Module Manager defines colours. */
+:root {
+  --mm-ink: var(--t-ink);
+  --mm-body: var(--t-body);
+  --mm-muted: var(--t-muted);
+  --mm-acc: var(--icd-acc, var(--t-deep));
+  --mm-acc-d: var(--icd-acc-d, var(--t-ink2));
+  --mm-acc-l: var(--icd-acc-l, var(--t-soft));
+  --mm-card: #ffffffb3;                       /* .ic-detail / .icd-block surface */
+  --mm-ring: color-mix(in srgb, var(--t-ink) 5.9%, transparent);                       /* hairline ring used on rows and chips */
+  --mm-ring-2: color-mix(in srgb, var(--t-ink) 10.2%, transparent);
+  --mm-shadow: inset 0 0 0 1px color-mix(in srgb, var(--t-ink) 3.9%, transparent), 0 .4em 1.4em -.8em color-mix(in srgb, var(--t-deep) 25.1%, transparent);
+  --mm-gradient: linear-gradient(120deg, var(--t-g1) 0%, var(--t-g2) 55%, var(--t-g3) 100%); /* .ic-go banner */
+
+  /* Rose palette, sampled from the Excalidraw flow. Grade bar, chips, buttons and gauges all read these. */
+  --mm-band-2-2: var(--t-pale);     /* 2:2 and below: pale pink */
+  --mm-band-2-1: var(--t-mid);     /* 2:1: mid pink */
+  --mm-band-first: var(--t-deep);   /* 1st: deep raspberry */
+  --mm-highlight: var(--t-hi);    /* selected / pressed card */
+  --mm-surface: #e8ebee;      /* grey panel behind the white cards */
+  --mm-on-deep: #ffffff;      /* text on deep raspberry */
+  --mm-white: #ffffff;
+  --mm-outline: #cfd4d9;      /* card outline on the grey panel */
+  --mm-dash: #b4bbc2;         /* dashed add slots and their text */
+  --mm-marker-fill: #ffffff;  /* round marker on bars and gauges */
+  --mm-gauge-tile: var(--t-soft);   /* tile behind the mini gauge */
+  --mm-ink-soft: var(--t-inksoft);     /* secondary dark text */
+
+  /* Liquid glass, as on the StudyStyle landing-page demo dashboard (light theme), tinted rose */
+  --mm-frame-fill: #ffffff80;                                   /* the window: the frosted glass pane at the back, as in InternCrawl */
+  --mm-frame-blur: blur(24px) saturate(160%);
+  --mm-glass-fill: linear-gradient(150deg, #ffffffc7, #ffffff94);
+  --mm-glass-fill-soft: linear-gradient(150deg, #ffffff8f, #ffffff52); /* module cards, one level down */
+  --mm-glass-edge: #ffffffbf;
+  --mm-glass-shine: linear-gradient(135deg, #ffffff8c 0%, #fff0 42%);
+  --mm-glass-inset: inset 0 1px #fffffff2, inset 1px 0 #ffffffd9, inset 0 0 0 1px #ffffff52; /* bright top-left edge + thin light inner border */
+  --mm-glass-shadow: 0 .4em 1.2em -.8em color-mix(in srgb, var(--t-deep) 23.9%, transparent);
+  /* InternCrawl pill language: flat tinted pills, bold sans text; highlighted panels are a pale gradient with a hairline ring */
+  --mm-pill-ink: var(--t-ink2);       /* text on the tinted pills, and eyebrow labels */
+  --mm-tag-bg: color-mix(in srgb, var(--t-ink) 5.9%, transparent);        /* Completed / In Progress tag */
+  --mm-card-ring: color-mix(in srgb, var(--t-deep) 14.9%, transparent);    /* module card border */
+  --mm-marker-shadow: 0 2px 6px #00000040;
+
+  /* Glass selector (year card) and small class pill (module cards) */
+  --mm-seg-trough: color-mix(in srgb, var(--t-deep) 7.8%, transparent);                                        /* very light raspberry tint, about 8% */
+  --mm-seg-trough-shadow: inset 0 1px 3px color-mix(in srgb, var(--t-deep) 14.9%, transparent);
+  --mm-seg-pill-fill: linear-gradient(160deg, #ffffffe0, #ffffffa0); /* milky white */
+  --mm-seg-pill-rim: #ffffffb3;                                      /* 1px light rim */
+  --mm-seg-pill-shadow: inset 0 1px 1px #ffffff, 0 6px 14px -6px color-mix(in srgb, var(--t-dark) 45.1%, transparent), 0 1px 2px color-mix(in srgb, var(--t-dark) 20%, transparent);
+  --mm-seg-pill-blur: blur(8px) saturate(160%);
+  --mm-seg-line-h: 4px;
+  --mm-seg-track: 30%;                                               /* faint track: band colour at 30% */
+  --mm-seg-ring: color-mix(in srgb, var(--t-deep) 14.1%, transparent);                                          /* ring that keeps the pale 2:2 line visible on glass */
+  --mm-seg-label-dim: var(--mm-body);                                /* inactive labels */
+  --mm-seg-ease: cubic-bezier(.22, 1, .36, 1);
+
+  /* CTA motion and glow, as on the StudyStyle landing page buttons */
+  --mm-deep-glow: 0 .7em 1.5em -.6em color-mix(in srgb, var(--t-deep) 60%, transparent), 0 2px 6px color-mix(in srgb, var(--t-deep) 20%, transparent);
+  --mm-deep-glow-hover: 0 .9em 1.8em -.5em color-mix(in srgb, var(--t-deep) 70.2%, transparent), 0 2px 8px color-mix(in srgb, var(--t-deep) 25.1%, transparent);
+  --mm-mid-glow: 0 .5em 1.1em -.5em color-mix(in srgb, var(--t-mid) 70.2%, transparent);
+  --mm-mid-glow-hover: 0 .7em 1.4em -.5em color-mix(in srgb, var(--t-mid) 90.2%, transparent);
+  --mm-sweep: #ffffff59;        /* the light stripe that slides across a button on hover */
+
+  /* Older names, still used by the parked components */
+  --band-22: var(--mm-band-2-2);
+  --band-21: var(--mm-band-2-1);
+  --band-first: var(--mm-band-first);
+  --band-22-ink: var(--mm-ink);
+  --band-21-ink: var(--mm-ink);
+  --band-first-ink: var(--mm-on-deep);
+
+  /* Module Manager identity: icon only */
+  --mm-pink: var(--t-accent);
+  --mm-pink-soft: var(--t-soft);
+  --mm-warn: #8a3306;
+  --mm-warn-bg: #ffe6d3;
+}
+
+/* Module screen */
+:root {
+  --mm-tile-fill: linear-gradient(150deg, color-mix(in srgb, var(--t-pale) 94.1%, transparent), color-mix(in srgb, var(--t-hi) 72.2%, transparent));   /* pale-pink glass tile behind the mini gauge */
+  --mm-tile-edge: inset 0 1px #ffffffe6, inset 0 0 0 1px color-mix(in srgb, var(--t-deep) 10.2%, transparent);
+  --mm-marker-rim: #ffffffd9;
+}
+
+/* Status bar: continuous red, amber, green rail (swap these four for a rose gradient in one place) */
+:root {
+  --mm-rag-0: #ee8a90;   /* 50%  */
+  --mm-rag-1: #f2c37e;   /* 60%: 2:1 boundary */
+  --mm-rag-2: #8fd1ad;   /* 70%: 1st boundary */
+  --mm-rag-3: #6bbf94;   /* 80%  */
+  --mm-rag-grad: linear-gradient(in oklab 90deg, var(--mm-rag-0) 0%, var(--mm-rag-1) 33.333%, var(--mm-rag-2) 66.667%, var(--mm-rag-3) 100%);
+  --mm-rag-unfilled: .35;
+  --mm-rag-ring: color-mix(in srgb, var(--t-deep) 12.2%, transparent);
+  /* Module card hover / pressed: a faint wash of --mm-highlight over the glass, no rim */
+  --mm-hover-tint: 35%;
+  --mm-press-tint: 45%;
+}
+
+/* Module cards and assessment cards: near-opaque frosted white, no border, a very soft shadow for separation */
+:root {
+  --mm-mod-fill: linear-gradient(150deg, #fffffff2, #ffffffe0);
+  --mm-mod-edge: inset 0 1px #ffffff;
+  --mm-mod-shadow: 0 1px 2px color-mix(in srgb, var(--t-deep) 7.8%, transparent), 0 4px 10px -5px color-mix(in srgb, var(--t-deep) 18%, transparent);
+}
+
+/* One-page flow: class chips, tabs, rows, sheets, popovers (all built from the tokens above) */
+:root {
+  --mm-rag-third: #d2666c;          /* Third and below: deeper red */
+  --mm-cls-tint: 17%;               /* class chip fill: the class colour over the glass */
+  --mm-need-tint: 14%;              /* "To reach" cards */
+  --mm-need-ring: 40%;
+  --mm-scrim: #ffffff59;            /* foil dimmed behind sheets */
+  --mm-sheet-fill: linear-gradient(150deg, #ffffffe6, #ffffffb8);
+  --mm-sheet-shadow: 0 1.2em 2.6em -1em color-mix(in srgb, var(--t-dark) 45.1%, transparent);
+  --mm-pop-fill: linear-gradient(150deg, #fffffff7, #ffffffeb);
+  --mm-field-fill: #ffffffb3;
+  --mm-ease: cubic-bezier(.22, 1, .36, 1);
+}
+
+/* Fuller panes: level 3 glass (glass on the level 2 pane), frosted dots and pins, weighting strips, timeline */
+:root {
+  --mm-gap: 8px;                                   /* the one gap between blocks inside a pane */
+  --mm-pane-pad: 8px;                             /* the one inner padding of every level 3 pane */
+  --mm-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --mm-l3-fill: linear-gradient(150deg, #ffffffb3, #ffffff6b);
+  --mm-l3-fill-solid: #fffffff0;                   /* fallback: no backdrop-filter / reduced transparency */
+  --mm-l3-rim: #ffffffd9;
+  --mm-l3-inset: inset 1px 1px 1px #ffffffe6, inset 0 0 0 1px #ffffff40;
+  --mm-l3-shadow: 0 6px 16px -8px color-mix(in srgb, var(--t-deep) 27.8%, transparent), 0 1px 2px color-mix(in srgb, var(--t-deep) 10.2%, transparent);
+  --mm-l3-blur: blur(12px) saturate(170%);
+  --mm-l3-shine: linear-gradient(135deg, #ffffff73 0%, #fff0 38%);
+  --mm-strip-tint: 30%;                            /* marked block: class colour fill */
+  --mm-strip-ring: 55%;                            /* and its 1px border */
+  --mm-rail: color-mix(in srgb, var(--t-ink) 12.2%, transparent);                            /* ink at about 12% */
+  --mm-rail-tl: color-mix(in srgb, var(--t-ink) 14.9%, transparent);                         /* ink at about 15% (timeline) */
+  --mm-dot-size: 22px;
+  --mm-dot-alpha: 88%;                             /* class colour under the milky film */
+  --mm-dot-base: #ffffff;                         /* opaque white under the tint so the rail never shows through */
+  --mm-dot-film: linear-gradient(160deg, #ffffff4d 0%, #ffffff0f 55%, #ffffff29 100%);
+  --mm-dot-spec: radial-gradient(circle at 30% 26%, #ffffffe6 0%, #fff0 52%);
+  --mm-dot-rim: #ffffffbf;
+  --mm-dot-shadow: inset 0 1px 1px #fff, 0 4px 10px -2px color-mix(in srgb, var(--t-dark) 34.9%, transparent), 0 1px 2px color-mix(in srgb, var(--t-dark) 25.1%, transparent);
+  --mm-hairline: color-mix(in srgb, var(--t-deep) 12.2%, transparent);
+}
+
+/* ===== Colour themes. Every pink in this file is built from these roles; set data-mm-theme on <html> to switch.
+   deep = primary action / 1st-tone, dark = shadow colour, mid = secondary action, pale / hi / soft = washes, ink2 = eyebrow text,
+   accent = identity icon, g1..g3 = soft banner gradient. RAG colours (red / amber / green) never change: they mean classification. */
+:root, [data-mm-theme="rose"] {
+  --t-deep: #b2355c; --t-dark: #7a1a3c; --t-mid: #e889ab; --t-pale: #fcf0f6; --t-hi: #f4c6d8; --t-ink2: #8a2347; --t-accent: #e0457f; --t-soft: #fce3ee;
+  --t-g1: #fde4d6; --t-g2: #f9e6f0; --t-g3: #efe6ff;
+  --t-ink: #141110; --t-body: #5e534c; --t-muted: #6b6058; --t-inksoft: #3b3532;
+}
+[data-mm-theme="sage"] { /* green with sand and a hint of sky: calm, secure, organised */
+  --t-deep: #2c6650; --t-dark: #173f33; --t-mid: #8cc5aa; --t-pale: #f1f8f4; --t-hi: #cde8d9; --t-ink2: #2c6650; --t-accent: #4e8e74; --t-soft: #ddefe5;
+  --t-g1: #f3ead2; --t-g2: #e4f3ea; --t-g3: #dcebf2;
+  --t-ink: #13251d; --t-body: #5b6e65; --t-muted: #5b6e65; --t-inksoft: #26362e;
+  /* module and semester screens */
+  --mm-pos-bg: #ddefe5; --mm-pos-ink: #1f5a43; --mm-low-bg: #fbe9d6; --mm-low-ink: #7e4512;
+  --mm-bar-fill: #1fa56b; --mm-bar-low: #f08a1f; --mm-sw-cw: #1fa56b; --mm-sw-exam: #2f6f8f;
+  --mm-card-edge: #dce7e0; --mm-divider: #e3ece6;
+}
+[data-mm-theme="harbour"] { /* deep sea blue with a warm peach lift: steady, trustworthy */
+  --t-deep: #2d5b8c; --t-dark: #14304f; --t-mid: #8fb8e2; --t-pale: #f0f6fc; --t-hi: #cfe0f2; --t-ink2: #234a75; --t-accent: #3b7bc0; --t-soft: #dce9f6;
+  --t-g1: #e9f2fb; --t-g2: #f8eee6; --t-g3: #e1edf9;
+  --t-ink: #0f1a28; --t-body: #4a5666; --t-muted: #566173; --t-inksoft: #25303f;
+}
+[data-mm-theme="dusk"] { /* soft lavender with a blush: quiet, relaxed focus */
+  --t-deep: #5b4b9a; --t-dark: #2d2457; --t-mid: #b5a8e4; --t-pale: #f5f2fc; --t-hi: #ddd5f4; --t-ink2: #483a85; --t-accent: #7a63cf; --t-soft: #e9e4f8;
+  --t-g1: #f6e9ef; --t-g2: #eee9fa; --t-g3: #e3ecf8;
+  --t-ink: #17132a; --t-body: #565070; --t-muted: #625c7b; --t-inksoft: #2e2944;
+}
+[data-mm-theme="clay"] { /* warm sand and terracotta with a sage hint: grounded, unhurried */
+  --t-deep: #9a5b2e; --t-dark: #4a2a14; --t-mid: #e0b48a; --t-pale: #fbf6ef; --t-hi: #f2ddc6; --t-ink2: #7a4421; --t-accent: #c9803f; --t-soft: #f7e9d8;
+  --t-g1: #f8ecd9; --t-g2: #f3eadf; --t-g3: #e9efe6;
+  --t-ink: #1e150d; --t-body: #5e5144; --t-muted: #6b5d4f; --t-inksoft: #3a2f25;
+}
+.mm-root .ic-avatar { background: linear-gradient(135deg, var(--t-mid), var(--t-deep)); }
+
+/* Semester and module screens: white cards, soft borders, one positive and one "below" chip tone, mark bars, swatches.
+   Defaults follow the theme; Sage sets exact values above. */
+:where(:root) {
+  --mm-card-fill: #ffffff; --mm-card-edge: color-mix(in srgb, var(--t-deep) 16%, #ffffff); --mm-divider: color-mix(in srgb, var(--t-deep) 12%, #ffffff);
+  --mm-card-shadow: 0 1px 2px color-mix(in srgb, var(--t-ink) 6%, transparent), 0 8px 20px -14px color-mix(in srgb, var(--t-deep) 35%, transparent);
+  --mm-card-shadow-hi: 0 2px 4px color-mix(in srgb, var(--t-ink) 8%, transparent), 0 16px 30px -16px color-mix(in srgb, var(--t-deep) 45%, transparent);
+  --mm-pos-bg: var(--t-soft); --mm-pos-ink: var(--t-ink2); --mm-low-bg: #fbe9d6; --mm-low-ink: #7e4512;
+  --mm-bar-fill: var(--t-accent); --mm-bar-low: #f08a1f; --mm-bar-track: color-mix(in srgb, var(--t-deep) 9%, #ffffff);
+  --mm-sw-cw: var(--t-accent); --mm-sw-exam: #2f6f8f;
+}
+
+/* InternCrawl touches: orange logo tile and bright orange View Module buttons (all themes) */
+:root { --mm-orange: #ff7a1a; --mm-orange-deep: #ee6a0c; --mm-cta-orange: #ffa866; --mm-orange-wash: #ffc799; --mm-orange-glow: 0 .5em 1.1em -.5em color-mix(in srgb, #ffa866 70%, transparent); --mm-orange-glow-hover: 0 .7em 1.4em -.5em color-mix(in srgb, #ffa866 90%, transparent); }
+.mm-root svg.sm { --sm-accent: var(--mm-orange); }

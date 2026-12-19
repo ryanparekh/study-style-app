@@ -1,0 +1,9 @@
+/* Numerical reasoning module for the assessment-prep UI. Everything is scoped under .lgx (shared with the logical module's look). */
+.lgx .nfig{margin:0 0 6px;background:#fff;border:1.5px solid #d9dee3;border-radius:20px;padding:clamp(12px,2vw,22px);color:#10202f}
+.lgx .nfig figcaption{font-weight:700;font-size:15px;margin:0 0 10px}
+.lgx .nplot{width:100%;height:auto;display:block;max-height:340px}
+.lgx .leg{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;font-size:13px;margin-top:6px;color:#3b4752}.lgx .leg i{display:inline-block;width:12px;height:12px;border:1px solid #10202f;margin-right:6px;vertical-align:-1px}
+.lgx .tscroll{overflow-x:auto}.lgx .ntab{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+.lgx .ntab th,.lgx .ntab td{padding:8px 12px;border-bottom:1px solid #d9dee3;text-align:left;background:#fff;color:#10202f}.lgx .ntab thead th{background:#eef1f4;font-weight:700;border-bottom:2px solid #10202f}.lgx .ntab .r{text-align:right}.lgx .ntab tbody th{font-weight:600}
+.lgx .optlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin-top:6px}.lgx .optlist .opt{margin:0;justify-content:flex-start;gap:12px;text-align:left;font-size:15.5px}
+.lgx .fbx p{margin:6px 0}

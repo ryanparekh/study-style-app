@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module Manager components</title>
+<link rel="stylesheet" href="src/studystyle/studystyle.css"><link rel="stylesheet" href="src/theme.css"><link rel="stylesheet" href="src/components.css">
+<style>body{margin:0;padding:24px;background:var(--mm-surface);font-family:var(--font-sans);color:var(--mm-ink)}h2{font:600 13px var(--font-display);letter-spacing:.05em;text-transform:uppercase;margin:22px 0 8px}.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:var(--mm-white);border-radius:16px;padding:14px}.w{width:520px}</style></head>
+<body class="mm-root"><h1 style="font:800 22px var(--font-display)">Shared components (dev sheet)</h1><div id="out"></div>
+<script type="module">
+import * as C from './src/components.js';
+import { rulesFor } from './src/rules.js';
+const r = rulesFor('reading'), $ = (h) => `<div class="row">${h}</div>`;
+const sec = (t, h) => `<h2>${t}</h2>${h}`;
+out.innerHTML =
+  sec('Grade bar (50% to 80%): 30, 55, 65, 72.6, 95, none', [30, 55, 65, 72.6, 95, null].map((v) => $(`<div class="w">${C.gradeBar(v)}</div>`)).join('')) +
+  sec('Mini grade bar', $([48, 66, 77, 82].map((v) => `<div style="width:160px">${C.gradeBar(v, { mini: true })}</div>`).join(''))) +
+  sec('Status chips', $([75, 65, 55, 45, 35].map((v) => C.statusChipHTML(v, r)).join(''))) +
+  sec('Result chips', $([88, 62, 55, 48, 30].map((v) => C.resultChipHTML(v, r)).join(''))) +
+  sec('Percent values', $(C.percentValue(77, 'your module average') + C.percentValue(70.2) + C.percentValue(48, 'your module average', { stack: true }))) +
+  sec('Buttons', $(C.btnDeep('View Semester', 'x') + C.btnDeep('View 2nd Year', 'x') + C.btnDeep('Begin', 'x', { small: true }) + C.btnModule() + C.btnEdit())) +
+  sec('Dashed add slot', $(`<div style="width:320px;height:60px">${C.addSlot('Assignment/Exam', 'x')}</div>`));
+</script></body></html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assessment Prep UI preview main</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Caveat:wght@700&display=swap">
+<link rel="stylesheet" href="assets/styles.css">
+<link rel="stylesheet" href="assets/logical-free.css?v=20261217c">
+<link rel="stylesheet" href="assets/numerical-free.css?v=20261217c">
+<link rel="stylesheet" href="assets/pop.css?v=20261217c">
+<script>try{var t=localStorage.getItem('psyprep:v1:theme');document.documentElement.dataset.theme=t||'graphite'}catch(e){}</script>
+</head>
+<body>
+<div id="root"></div>
+<div class="pc" id="pc">
+  <b>UI preview</b>
+  <span>Assessment screen:</span>
+  <select id="pcType"><option value="numerical">Numerical</option><option value="verbal">Verbal</option><option value="logical">Logical</option><option value="situational">Situational</option></select>
+  <select id="pcMode"><option value="practice">Practice mode</option><option value="test">Test mode</option></select>
+  <select id="pcTimer"><option value="ok">Timer: plenty left</option><option value="warn">Timer: about half</option><option value="bad">Timer: nearly out</option></select>
+  <button id="pcGo">Open</button>
+  <span class="sp"></span> <a href="#/website-overview" style="color:var(--tint-3);margin-left:14px;text-decoration:underline">Saved website page</a>
+</div>
+<script src="assets/engine.js"></script>
+<script src="assets/practice.js?v=20261217c"></script>
+<script src="assets/logical-free.js?v=20261217c"></script>
+<script src="assets/numerical-free.js?v=20261217c"></script>
+<script src="assets/app.js?v=20261217c"></script>
+</body>
+</html>

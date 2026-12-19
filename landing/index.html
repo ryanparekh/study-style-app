@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <title>StudyStyle landing (Graphite theme)</title>
+    <meta name="claude:search" content="Landing page for StudyStyle, a study planner that organises revision, applications and lectures around a student's life, with a waitlist signup. Harbour blue, Sage green or Graphite grey colour themes, switchable from a Theme menu in the nav, with orange accents, animated foil backgrounds, hand-sketched icons on the hero cards and app screenshots." />
+    <meta name="description" content="StudyStyle plans your revision around your applications, lectures and the rest of your life. Join the waitlist." />
+    <script>
+      (function () {
+        var IDS = ['graphite'], KEY = 'ss-theme', theme = 'graphite';
+        function read() {
+          try { var v = localStorage.getItem(KEY); if (IDS.indexOf(v) > -1) return v; } catch (e) {}
+          var m = /(?:^|;)ss-theme=(\w+)/.exec(window.name || '');
+          return m && IDS.indexOf(m[1]) > -1 ? m[1] : null;
+        }
+        theme = read() || theme;
+        window.__ssTheme = theme;
+        document.documentElement.setAttribute('data-ss-theme', theme);
+        window.__ssSetTheme = function (id) {
+          if (IDS.indexOf(id) < 0) return;
+          try { localStorage.setItem(KEY, id); } catch (e) {}
+          window.name = (window.name || '').replace(/(?:^|;)ss-theme=\w+/, '') + ';ss-theme=' + id;
+          location.reload();
+        };
+        var sfx = 'k44';
+        var l = document.createElement('link');
+        l.rel = 'stylesheet'; l.crossOrigin = ''; l.href = './assets/index-B1m0KkvL-' + sfx + '.css';
+        document.head.appendChild(l);
+        var s = document.createElement('script');
+        s.type = 'module'; s.crossOrigin = ''; s.src = './assets/index-D2J9EGnZ-' + sfx + '.js';
+        document.head.appendChild(s);
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
