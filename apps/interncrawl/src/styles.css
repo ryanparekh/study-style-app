@@ -56,3 +56,7 @@ button.link:hover:not(:disabled), button.link:active:not(:disabled) { background
 .muted { color: var(--muted); }
 .badge { margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: var(--orange); color: var(--ink); border: 1.5px solid var(--ink); font-size: 12px; font-weight: 700; }
 code { background: var(--tint); padding: 1px 5px; border-radius: 4px; }
+
+a.link { color: var(--body); text-decoration: underline; text-underline-offset: 3px; font-weight: 500; padding: 4px 0; }
+a.link:hover { color: var(--ink); }
+.links { align-items: center; }
