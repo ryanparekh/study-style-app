@@ -22,7 +22,8 @@ Supabase dashboard → **SQL Editor** → **New query**. For each file below, in
 2. `supabase/migrations/002_profile_trigger.sql`: auto-creates a profile for each new user
 3. `supabase/migrations/003_permissions.sql`: the who-can-see-what rules
 4. `supabase/migrations/004_full_name.sql`: adds the full name to profiles
-5. `supabase/seed.sql`: optional test data (3 "TEST FIRM"s, 3 test roles)
+5. `supabase/migrations/005_waitlist.sql`: the email-only waitlist (used by `apps/waitlist`)
+6. `supabase/seed.sql`: optional test data (3 "TEST FIRM"s, 3 test roles)
 
 Remove the test data before launch by running `supabase/delete_test_data.sql`.
 
