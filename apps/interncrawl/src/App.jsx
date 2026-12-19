@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { supabase, configured } from './supabase.js'
 import logo from './assets/logo.svg'
 
@@ -54,13 +54,26 @@ function AuthScreen() {
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
+  const [sent, setSent] = useState('') // '' | 'signup' | 'reset': shows the "check your email" view
+  const [pwInvalid, setPwInvalid] = useState(false)
+  const [shakeKey, setShakeKey] = useState(0)
+  const pwRef = useRef(null)
 
-  function switchMode(m) { setMode(m); setError(''); setNotice('') }
+  // Replay the shake each time a wrong password is entered.
+  useEffect(() => {
+    const el = pwRef.current
+    if (!shakeKey || !el) return
+    el.classList.remove('shake')
+    void el.offsetWidth
+    el.classList.add('shake')
+  }, [shakeKey])
+
+  function clearForm() { setFullName(''); setEmail(''); setPassword('') }
+  function switchMode(m) { setMode(m); setError(''); setPwInvalid(false); setSent(''); clearForm() }
 
   async function submit(e) {
     e.preventDefault()
-    setError(''); setNotice('')
+    setError(''); setPwInvalid(false)
     if (mode !== 'reset' && password.length < MIN_PASSWORD) {
       setError(`Password must be at least ${MIN_PASSWORD} characters.`)
       return
@@ -73,22 +86,44 @@ function AuthScreen() {
     try {
       if (mode === 'signin') {
         const { error } = await supabase.auth.signInWithPassword({ email, password })
-        if (error) setError(friendly(error))
+        if (error) {
+          setError(friendly(error))
+          if ((error.message || '').toLowerCase().includes('invalid login')) {
+            setPwInvalid(true)
+            setShakeKey(k => k + 1)
+          }
+        }
       } else if (mode === 'signup') {
         const { data, error } = await supabase.auth.signUp({
           email, password,
           options: { emailRedirectTo: window.location.origin, data: { full_name: fullName.trim() } },
         })
         if (error) setError(friendly(error))
-        else if (!data.session) setNotice('Check your email and click the confirmation link, then sign in.')
+        else if (!data.session) { clearForm(); setSent('signup') }
       } else {
         const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin })
         if (error) setError(friendly(error))
-        else setNotice('If that email has an account, a reset link is on its way.')
+        else { clearForm(); setSent('reset') }
       }
     } finally {
       setBusy(false)
     }
+  }
+
+  if (sent) {
+    return (
+      <Shell>
+        <h1>Check your email</h1>
+        <p className="notice" role="status">
+          {sent === 'signup'
+            ? "We've sent you a confirmation link. Click it, then come back and sign in."
+            : 'If that email has an account, a reset link is on its way.'}
+        </p>
+        <div className="links">
+          <button type="button" className="link" onClick={() => switchMode('signin')}>Back to sign in</button>
+        </div>
+      </Shell>
+    )
   }
 
   const title = { signin: 'Sign in', signup: 'Create your account', reset: 'Reset your password' }[mode]
@@ -113,12 +148,12 @@ function AuthScreen() {
             <input
               type="password" required
               autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
-              value={password} onChange={e => setPassword(e.target.value)}
+              ref={pwRef} className={pwInvalid ? 'invalid' : ''} aria-invalid={pwInvalid}
+              value={password} onChange={e => { setPassword(e.target.value); setPwInvalid(false) }}
             />
           </label>
         )}
         {error && <p className="error" role="alert">{error}</p>}
-        {notice && <p className="notice" role="status">{notice}</p>}
         <button type="submit" disabled={busy}>
           {busy ? 'Please wait…' : { signin: 'Sign in', signup: 'Sign up', reset: 'Send reset link' }[mode]}
         </button>
