@@ -1,0 +1,130 @@
+/* Small additions on top of the design's own stylesheet. */
+.ic-more-h{font:700 15px/1.2 var(--font-display);color:var(--icd-ink);margin:22px 4px 8px}
+.icd-bcard .icd-btn-ghost{margin-top:8px}
+a.icd-theme-opt{text-decoration:none;color:inherit}
+.icd-theme-pop [role=group]{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+/* Graphite background without the orange/purple glow of the default foil */
+.icd[data-icd-theme=graphite] .ss-foil-static{background:repeating-linear-gradient(121deg,#fff0 0 2.2%,#ffffff73 4.6%,#fff0 6.2%),radial-gradient(38% 46% at 86% 26%,#8d9cab40,#0000 72%),radial-gradient(30% 40% at 66% 74%,#66778930,#0000 72%),linear-gradient(160deg,#f4f6f8 0%,#e8ecf0 55%,#dde3e9 100%)}
+/* Add-a-role dialog */
+.add-dlg{margin:auto;inset:0;border:0;border-radius:22px;padding:0;width:min(520px,94vw);max-height:92vh;overflow:auto;background:#fff;color:var(--t-ink,#141a20);box-shadow:0 30px 80px -20px #141a2066;font:15px/1.4 var(--font-sans)}
+.add-dlg::backdrop{background:#141a2066;backdrop-filter:blur(3px)}
+.add-dlg form{padding:24px;display:grid;gap:12px}
+.add-dlg h2{font:700 22px/1.1 var(--font-display);margin:0}
+.add-dlg p{margin:0;color:var(--t-muted,#5a6672);font-size:14px}
+.add-dlg label{display:grid;gap:5px;font-weight:600;font-size:13px}
+.add-dlg .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.add-dlg input,.add-dlg select{font:inherit;font-weight:400;padding:10px 12px;border:1px solid #1411101f;border-radius:12px;background:#f4f6f8;color:inherit;min-width:0}
+.add-dlg input:focus,.add-dlg select:focus{outline:2px solid var(--t-accent,#667789);outline-offset:1px;background:#fff}
+.add-dlg .err{color:#b3261e;font-weight:600}
+.add-dlg .acts{display:flex;justify-content:flex-end;gap:10px;margin-top:4px}
+.icd-bcard .icd-btn-ghost{background:none;border:0;box-shadow:none;padding:4px 0;font-size:12px;font-weight:600;color:var(--icd-body);text-decoration:underline;text-align:left;cursor:pointer}
+.icd-bcard .icd-btn-ghost::before,.icd-bcard .icd-btn-ghost::after{display:none}
+/* Application cards: the whole card is the click target; no pill buttons inside */
+.icd .bc-click{cursor:pointer}
+.icd .bc-click:hover{box-shadow:0 0 0 2px var(--t-accent),0 10px 24px -14px #141a2080}
+.icd .bc-click:focus-visible{outline:3px solid var(--icd-ink);outline-offset:2px}
+.icd .bc-title{display:grid;gap:2px;text-align:left}
+.icd .bc-title b{font:700 16px/1.2 var(--font-display);color:var(--icd-ink)}
+.icd .bc-title span{font-size:13px;color:var(--icd-body)}
+/* "Rejected" column header: plain text toggle, not a cartoon button */
+.icd .icd-bcol h3 button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;font:inherit;color:inherit;width:100%}
+.icd .icd-bcol h3 button::before,.icd .icd-bcol h3 button::after{display:none}
+.icd .icd-bcol h3 button:focus-visible{outline:3px solid var(--icd-ink);outline-offset:2px;border-radius:8px}
+/* Delete: a small icon on each card and a plain text link in the detail panel */
+.icd .bc-click{position:relative}
+.icd .bc-del{all:unset;box-sizing:border-box;position:absolute;top:8px;right:8px;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;color:var(--icd-muted,#5a6672);cursor:pointer;opacity:.55}
+.icd .bc-click:hover .bc-del,.icd .bc-del:focus-visible{opacity:1}
+.icd .bc-del:hover{color:#b3261e}
+.icd .bc-del:focus-visible{outline:3px solid var(--icd-ink);outline-offset:1px}
+.icd .bc-click .bc-title{padding-right:26px}
+.icd .ic-remove{all:unset;cursor:pointer;font:600 13px var(--font-sans);color:var(--icd-body);text-decoration:underline;margin:8px 4px 0;display:block}
+.icd .ic-remove:hover{color:#b3261e}
+.icd .ic-remove:focus-visible{outline:3px solid var(--icd-ink);outline-offset:2px;border-radius:4px}
+
+/* Search bar: a quiet focus ring, no cartoon shadow */
+.icd .icd-search:focus-within{box-shadow:0 0 0 1px var(--t-accent);background:#fff}
+.icd .add-dlg input:focus,.icd .add-dlg select:focus{box-shadow:none}
+.add-dlg .dlg-cancel{all:unset;cursor:pointer;font:600 14px var(--font-sans);color:var(--icd-body,#4b5763);text-decoration:underline;padding:0 8px}
+.add-dlg .dlg-cancel:hover{color:var(--icd-ink)}
+.add-dlg .dlg-cancel:focus-visible{outline:3px solid var(--icd-ink);outline-offset:2px;border-radius:4px}
+
+/* ===== Tracker: filter sidebar (left) + role list with inline drop-downs (right) ===== */
+.icd .ft-layout{display:grid;grid-template-columns:268px minmax(0,1fr);gap:28px;align-items:start;margin-top:16px}
+.icd .ft-side{position:sticky;top:0;max-height:calc(100vh - 220px);overflow-y:auto;padding-right:8px;scrollbar-width:thin;font-family:var(--font-sans)}
+.icd .ft-clear{all:unset;box-sizing:border-box;cursor:pointer;display:block;padding:4px 2px 14px;font:600 15px var(--font-sans);color:#a65d1f}
+.icd .ft-clear:disabled{opacity:.45;cursor:default}
+.icd .ft-clear:not(:disabled):hover{text-decoration:underline}
+.icd .ft-clear:focus-visible,.icd .ft-gh:focus-visible,.icd .ft-opt:focus-visible{outline:3px solid var(--icd-ink);outline-offset:2px;border-radius:8px}
+.icd .ft-group{border-top:1px solid #14111026;padding:4px 0 10px}
+.icd .ft-gh{all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;align-items:center;width:100%;padding:12px 2px;font:700 16px var(--font-sans);color:var(--icd-ink)}
+.icd .ft-opts{display:flex;flex-direction:column;gap:2px;max-height:300px;overflow-y:auto;scrollbar-width:thin;padding:0 0 4px 6px}
+.icd .ft-opt{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;padding:7px 12px 7px 10px;border-radius:999px;font:400 14px/1.25 var(--font-sans);color:var(--icd-ink);width:fit-content;max-width:100%}
+.icd .ft-opt svg{width:0;opacity:0;flex:none;margin-right:-8px}
+.icd .ft-opt em{font-style:normal;color:var(--icd-body)}
+.icd .ft-opt:hover{background:#1411100d}
+.icd .ft-opt.is-on{background:#e6eefc;color:#3d6fd1;font-weight:600}
+.icd .ft-opt.is-on svg{width:13px;opacity:1;margin-right:0}
+.icd .ft-opt.is-on em{color:inherit}
+
+.icd .ft-results{min-width:0}
+.icd .ft-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 10px}
+.icd .ft-count{margin:0;font:400 14px var(--font-sans);color:var(--icd-body)}
+.icd .ft-count b{color:var(--icd-ink);font-weight:700}
+.icd .ft-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.icd .ft-item{border-radius:14px;background:#fff;box-shadow:inset 0 0 0 1px #14111012}
+.icd .ft-item.is-open{box-shadow:inset 0 0 0 2px var(--icd-acc)}
+.icd .ft-row{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.5fr) 30px 24px;align-items:center;gap:12px;height:auto;min-height:48px;padding:6px 14px;box-shadow:none;background:transparent;border-radius:14px;box-sizing:border-box}
+.icd .ft-row.is-sel{box-shadow:none}
+.icd .ft-row:hover{background:#fbfaff}
+.icd .ft-row:focus-visible{outline:3px solid var(--icd-ink);outline-offset:2px}
+.icd .ft-row .icd-c-kind{display:block}
+.icd .ft-chev{display:grid;place-items:center;color:var(--icd-body);transition:transform .2s}
+.icd .ft-item.is-open .ft-chev{transform:rotate(180deg)}
+.icd .ft-drop{padding:4px 18px 20px;border-top:1px solid #1411100f;animation:ft-in .18s ease-out}
+@keyframes ft-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.icd .ft-drop{animation:none}.icd .ft-chev{transition:none}}
+
+/* Detail inside the drop-down: roomier, no heavy card chrome */
+.icd .ft-drop .icd-detail,.icd .ft-drop .icd-ia{width:100%}
+.icd .ft-drop .ia.icd-ia{gap:16px}
+.icd .ft-drop .ic-prep{grid-template-columns:1fr}
+.icd .ft-drop .icd-prep-area{flex-direction:row;flex-wrap:wrap;gap:10px;margin-top:12px}
+.icd .ft-drop .icd-prep-area .icd-prep-link.ft-prep{flex:1 1 0;min-width:150px;width:auto;margin:0;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;box-sizing:border-box}
+.icd .ft-drop .icd-prep-link.ft-prep b{font-size:14px}
+
+@media (max-width:900px){
+  .icd .ft-layout{grid-template-columns:minmax(0,1fr)}
+  .icd .ft-side{position:static;max-height:none;overflow:visible}
+  .icd .ft-row{grid-template-columns:minmax(0,2fr) minmax(0,1.2fr) 30px 24px}
+  .icd .ft-row .icd-c-kind,.icd .ft-row .icd-c-date{display:none}
+  .icd .ft-drop .ic-facts{grid-template-columns:1fr}
+}
+
+/* ===== Tracker polish: quieter rows, no heavy border, simpler detail ===== */
+/* Status + date read as plain text, same as the type column */
+.icd .ft-row .icd-c-st strong,.icd .ft-row .icd-c-date strong{color:inherit;background:none;padding:0;font-weight:inherit;box-shadow:none}
+/* Open row: a hairline, not a dark outline */
+.icd .ft-item.is-open{box-shadow:inset 0 0 0 1px #14111024}
+.icd .ft-row:focus-visible{outline:none;background:#f6f7f9}
+.icd .ft-row:focus-visible{outline:2px solid #14111033;outline-offset:-2px}
+.icd .ft-drop{border-top:1px solid #1411100d}
+/* Top line: facts on the left, the pastel action block only on the right */
+.icd .icd-topline{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.icd .icd-topline .ic-facts{flex:1 1 360px;min-width:0}
+.icd .icd-topline>.ia-opens,.icd .icd-topline>.ic-go{flex:none;width:auto;margin:0;padding:14px 16px}
+.icd .icd-topline>.ia-opens .icd-go-btns{min-width:200px}
+/* Buttons: rounded squares, not circles */
+.icd .icd-btn-or:after{border-radius:9px}
+/* Practice links sit on the "After you apply" line as plain links */
+.icd .icd-prep-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;margin-bottom:6px}
+.icd .icd-prep-head h6{margin:0}
+.icd .icd-prep-head .icd-prep-area{display:flex;flex-wrap:wrap;gap:6px 20px;margin:0}
+.icd .icd-plink{display:inline-flex;align-items:center;gap:5px;font:600 13.5px var(--font-sans);color:var(--icd-body);text-decoration:underline;text-underline-offset:3px;text-decoration-color:#14111033}
+.icd .icd-plink:hover{color:var(--icd-ink);text-decoration-color:currentColor}
+.icd .icd-plink:focus-visible{outline:3px solid var(--icd-ink);outline-offset:2px;border-radius:4px}
+.icd .ft-row.is-sel:after{display:none}
+.icd .ft-row.is-sel{background:#f6f7f9}
+.icd .icd-topline .ic-facts{flex:1 1 320px}
+.icd .icd-topline .ic-facts>div{padding:.7em .6em}
+.icd .icd-topline .ic-facts b{white-space:nowrap}
+.icd .icd-topline>.ic-go{gap:20px;padding:14px 16px}
