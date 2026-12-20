@@ -1,0 +1,4574 @@
+{
+  "firms": [
+    {
+      "name": "AlphaSights",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    },
+    {
+      "name": "Shell",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "workday"
+    },
+    {
+      "name": "AmplifyME",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    },
+    {
+      "name": "Citi",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "workday"
+    },
+    {
+      "name": "J.P. Morgan",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "oracle"
+    },
+    {
+      "name": "Goldman Sachs",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    },
+    {
+      "name": "CITIC CLSA",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "workday"
+    },
+    {
+      "name": "William Blair",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "greenhouse"
+    },
+    {
+      "name": "GP Bullhound",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    },
+    {
+      "name": "Standard Chartered",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    },
+    {
+      "name": "Lloyds Banking Group",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "workday"
+    },
+    {
+      "name": "RBC Capital Markets",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    },
+    {
+      "name": "Standard Bank",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    },
+    {
+      "name": "Burford Capital",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    },
+    {
+      "name": "Welltower",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    },
+    {
+      "name": "Tudor Group",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "greenhouse"
+    },
+    {
+      "name": "Ccaventus",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    },
+    {
+      "name": "Harrison Street",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "lever"
+    },
+    {
+      "name": "Balyasny Asset Management",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    },
+    {
+      "name": "Brevan Howard",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    },
+    {
+      "name": "Graham Capital Management",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "greenhouse"
+    },
+    {
+      "name": "Blackstone",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "workday"
+    },
+    {
+      "name": "Capula Investment Management",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    },
+    {
+      "name": "Vanguard",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "workday"
+    },
+    {
+      "name": "St James's Place",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    },
+    {
+      "name": "M&G",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "workday"
+    },
+    {
+      "name": "Corient",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    },
+    {
+      "name": "Fidelity International",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    },
+    {
+      "name": "EY",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    },
+    {
+      "name": "PwC",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    },
+    {
+      "name": "Control Risks",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    },
+    {
+      "name": "Plural Strategy",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "greenhouse"
+    },
+    {
+      "name": "Compass Lexecon",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "workday"
+    },
+    {
+      "name": "OC&C",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    },
+    {
+      "name": "Roland Berger",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "smartrecruiters"
+    },
+    {
+      "name": "L.E.K. Consulting",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    },
+    {
+      "name": "Oliver Wyman",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    },
+    {
+      "name": "NERA",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    },
+    {
+      "name": "Teza Technologies",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    },
+    {
+      "name": "Jain Global",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "workday"
+    },
+    {
+      "name": "Qube RT",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "greenhouse"
+    },
+    {
+      "name": "Marshall Wace",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "greenhouse"
+    },
+    {
+      "name": "Xantium",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "greenhouse"
+    },
+    {
+      "name": "iSAM",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "greenhouse"
+    },
+    {
+      "name": "DV Trading",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "greenhouse"
+    },
+    {
+      "name": "Hudson River Trading",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    },
+    {
+      "name": "Jane Street",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    },
+    {
+      "name": "Millennium Management",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    },
+    {
+      "name": "G-Research",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "workday"
+    },
+    {
+      "name": "DRW",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "greenhouse"
+    },
+    {
+      "name": "Jump Trading",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "greenhouse"
+    },
+    {
+      "name": "GSA Capital",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "greenhouse"
+    },
+    {
+      "name": "JLL",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "workday"
+    },
+    {
+      "name": "CFC",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    },
+    {
+      "name": "WTW",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "oracle"
+    },
+    {
+      "name": "S&W",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "smartrecruiters"
+    },
+    {
+      "name": "Nationwide",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "oracle"
+    },
+    {
+      "name": "Severn Trent",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    },
+    {
+      "name": "Hasbro",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "greenhouse"
+    },
+    {
+      "name": "Financial Conduct Authority",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "workday"
+    },
+    {
+      "name": "Institute of Fiscal Studies",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    },
+    {
+      "name": "Amazon",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    },
+    {
+      "name": "Revolut",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    },
+    {
+      "name": "Dare",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    },
+    {
+      "name": "Hitachi Rail",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "workday"
+    },
+    {
+      "name": "Caterpillar",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    },
+    {
+      "name": "Marsh McLennan",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    },
+    {
+      "name": "Ardian",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "workday"
+    },
+    {
+      "name": "Hewlett Packard Enterprise",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "workday"
+    },
+    {
+      "name": "Barclays",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    },
+    {
+      "name": "PIMCO",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "workday"
+    },
+    {
+      "name": "Grant Thornton UK",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    },
+    {
+      "name": "Graham (construction)",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    },
+    {
+      "name": "NCR Atleos",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "workday"
+    },
+    {
+      "name": "SRLV",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    },
+    {
+      "name": "P&G",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    },
+    {
+      "name": "Deloitte",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    },
+    {
+      "name": "Lazard",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "oracle"
+    },
+    {
+      "name": "RSM",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    },
+    {
+      "name": "Menzies LLP",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    },
+    {
+      "name": "Seagate Technology",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    },
+    {
+      "name": "Buzzacott",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    },
+    {
+      "name": "Mediobanca",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    },
+    {
+      "name": "CooperCompanies",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "oracle"
+    },
+    {
+      "name": "Yunex Traffic",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    },
+    {
+      "name": "Tikehau Capital",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    },
+    {
+      "name": "Shiseido",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    },
+    {
+      "name": "Broadstone Corporate Benefits",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    },
+    {
+      "name": "OMERS",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "workday"
+    },
+    {
+      "name": "MHA MacIntyre Hudson",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    },
+    {
+      "name": "Charles River Associates",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "greenhouse"
+    },
+    {
+      "name": "Crane Worldwide Logistics",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "workday"
+    },
+    {
+      "name": "D.E. Shaw",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    },
+    {
+      "name": "Morgan Stanley",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    },
+    {
+      "name": "Houlihan Lokey",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "workday"
+    },
+    {
+      "name": "BDO Global",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "workday"
+    },
+    {
+      "name": "Nomura",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    },
+    {
+      "name": "Citadel",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    },
+    {
+      "name": "Citadel Securities",
+      "careers_url": null,
+      "sector": null,
+      "site_type": "custom"
+    }
+  ],
+  "roles": [
+    {
+      "firm": "AlphaSights",
+      "title": "Insight Days, Client Service, 2027",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-11-05",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://www.alphasights.com/job/insight-days-client-service-2027/",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "required",
+      "eligibility": null,
+      "stages": [
+        "2 x Interview"
+      ],
+      "offers_out": false,
+      "admin_notes": "Category: Promoted, Miscellaneous | Last year opened: 18 Nov 2025 | Sponsors visa: Yes | Note: Can fast-track interview process for full-time positions | Link check 20 Dec 2026: live in Chrome, London matches",
+      "sheet_row": 2
+    },
+    {
+      "firm": "Shell",
+      "title": "Assessed Internship Programme 2027",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-09-15",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://shell.wd3.myworkdayjobs.com/en-GB/ShellCareers/job/London---Shell-Centre/Shell-Assessed-Internship-Programme-2027---United-Kingdom_R205154",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [
+        "Online assessment",
+        "HireVue video interview",
+        "Interview",
+        "Assessment centre"
+      ],
+      "offers_out": false,
+      "admin_notes": "Category: Promoted, Trading and Quant | Sponsors visa: Yes | Link check 20 Dec 2026: live in Chrome, London and 31 Jan 2027 deadline match",
+      "sheet_row": 3
+    },
+    {
+      "firm": "AmplifyME",
+      "title": "Market & Banking Finance Accelerator",
+      "type": "insight",
+      "status": "live",
+      "locations": [],
+      "opens_on": "2026-09-10",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://amplifyme.com/for-learners/finance-accelerator-free-experience",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Category: Promoted | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 4
+    },
+    {
+      "firm": "Citi",
+      "title": "Investment Banking, Real Estate, Summer Analyst, 2027",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-10-01",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://citi.wd5.myworkdayjobs.com/2/job/London--United-Kingdom/Banking--Investment-Banking--Real-Estate--Summer-Analyst--London--United-Kingdom-2027_26998422",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Category: Bulge Bracket | Last year opened: 1 Sep 2025 | Test/info prep: Plum| Link check 20 Dec 2026: live in Chrome, London matches, page says no deadline",
+      "sheet_row": 5
+    },
+    {
+      "firm": "J.P. Morgan",
+      "title": "2027 Commercial & Investment Banking - Sales - Summer Internship",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-08-31",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/job/210780555/",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "required",
+      "eligibility": null,
+      "stages": [
+        "HireVue video interview",
+        "Assessment centre"
+      ],
+      "offers_out": true,
+      "admin_notes": "Category: Bulge Bracket | Last year opened: 31 Aug 2025 | Sponsors visa: Yes | Test/info prep: J.P. Morgan Prep | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 6
+    },
+    {
+      "firm": "J.P. Morgan",
+      "title": "2027 Commercial & Investment Banking - Global Markets - Summer Internship",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-08-31",
+      "deadline": null,
+      "deadline_type": "unknown",
+      "date_certainty": "expected",
+      "apply_url": "https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/job/210780517/",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": true,
+      "admin_notes": "Category: Bulge Bracket | Sponsors visa: Yes | Test/info prep: J.P. Morgan Prep | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 7
+    },
+    {
+      "firm": "J.P. Morgan",
+      "title": "2027 Commercial & Investment Banking - Research - Summer Internship",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-08-31",
+      "deadline": null,
+      "deadline_type": "unknown",
+      "date_certainty": "expected",
+      "apply_url": "https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/job/210780476/",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": true,
+      "admin_notes": "Category: Bulge Bracket | Sponsors visa: Yes | Test/info prep: J.P. Morgan Prep | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 8
+    },
+    {
+      "firm": "J.P. Morgan",
+      "title": "2027 Global Private Bank - Investment Solutions Summer Internship",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-08-31",
+      "deadline": null,
+      "deadline_type": "unknown",
+      "date_certainty": "expected",
+      "apply_url": "https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/job/210774281/",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": true,
+      "admin_notes": "Category: Bulge Bracket | Sponsors visa: Yes | Test/info prep: J.P. Morgan Prep | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 9
+    },
+    {
+      "firm": "J.P. Morgan",
+      "title": "2027 Global Private Bank - Advisor Summer Internship",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-08-31",
+      "deadline": null,
+      "deadline_type": "unknown",
+      "date_certainty": "expected",
+      "apply_url": "https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/job/210773470/",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": true,
+      "admin_notes": "Category: Bulge Bracket | Sponsors visa: Yes | Test/info prep: J.P. Morgan Prep | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 10
+    },
+    {
+      "firm": "Goldman Sachs",
+      "title": "2027 Summer Analyst Programme",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London",
+        "Birmingham"
+      ],
+      "opens_on": "2026-08-15",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://higher.gs.com/campus?EXPERIENCE_LEVEL=Summer+Analyst&LOCATION=Birmingham%7CLondon&page=1&sort=RELEVANCE",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "required",
+      "eligibility": null,
+      "stages": [
+        "HireVue video interview",
+        "Assessment centre"
+      ],
+      "offers_out": true,
+      "admin_notes": "Category: Bulge Bracket | Last year opened: 15 Aug 2025 | Sponsors visa: Yes | Test/info prep: Goldman Sachs Prep | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 11
+    },
+    {
+      "firm": "CITIC CLSA",
+      "title": "International Internship Programme 2027",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-12-18",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://citicclsa.wd3.myworkdayjobs.com/en-US/External/job/London/CITIC-Securities-International-Internship-Programme-2027_JR003595-1",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Category: Middle Market | Last year opened: 6 Nov 2025 | Written answers required | Sponsors visa: No | Link check 20 Dec 2026: live in Chrome, London and 31 Jan 2027 deadline match",
+      "sheet_row": 12
+    },
+    {
+      "firm": "William Blair",
+      "title": "Investment Banking Summer Analyst, Secondary Advisory",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-12-17",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://www.williamblair.com/careers/job-description?gh_jid=5326167007",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "required",
+      "eligibility": null,
+      "stages": [
+        "Online assessment",
+        "HireVue video interview",
+        "Interview",
+        "Assessment centre"
+      ],
+      "offers_out": false,
+      "admin_notes": "Category: Middle Market | Last year opened: 2 Sep 2025 | Sponsors visa: Yes| Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 13
+    },
+    {
+      "firm": "William Blair",
+      "title": "Investment Banking Summer Analyst, Fund Placement",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-12-17",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://www.williamblair.com/careers/job-description?gh_jid=5329362007",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "required",
+      "eligibility": null,
+      "stages": [
+        "Online assessment",
+        "HireVue video interview",
+        "Interview",
+        "Assessment centre"
+      ],
+      "offers_out": false,
+      "admin_notes": "Category: Middle Market | Last year opened: 2 Sep 2025 | Sponsors visa: Yes | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 14
+    },
+    {
+      "firm": "GP Bullhound",
+      "title": "Future Stars Spring Week 2027 - London",
+      "type": "spring_week",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-12-09",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://app.sesametime.com/jobs/GPBullhoundCareers/03e281d8-d2f6-4628-9629-14e8f2cd66b6/overview",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "required",
+      "eligibility": null,
+      "stages": [
+        "Interview"
+      ],
+      "offers_out": false,
+      "admin_notes": "Category: Middle Market | Last year opened: 18 Nov 2025 | Sponsors visa: No | Note: Recorded video answer as part of application, Graduating in 2027 or 2028 only | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 15
+    },
+    {
+      "firm": "GP Bullhound",
+      "title": "Future Stars Spring Week 2027 – Manchester",
+      "type": "spring_week",
+      "status": "live",
+      "locations": [
+        "Manchester"
+      ],
+      "opens_on": "2026-12-09",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://app.sesametime.com/jobs/GPBullhoundCareers/c9c1a079-c6e9-4429-aa00-377fa702cc89/overview",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "required",
+      "eligibility": null,
+      "stages": [
+        "Interview"
+      ],
+      "offers_out": false,
+      "admin_notes": "Category: Middle Market | Last year opened: 18 Nov 2025 | Sponsors visa: No | Note: Recorded video answer as part of application, Graduating in 2027 or 2028 only | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 16
+    },
+    {
+      "firm": "Standard Chartered",
+      "title": "Audit Internship Programme 2027",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-11-27",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://jobs.standardchartered.com/job/Audit-Internship-Programme-UK-2027/66325-en_GB",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [
+        "2 x Online assessment",
+        "Interview",
+        "Assessment centre"
+      ],
+      "offers_out": false,
+      "admin_notes": "Category: Middle Market | Last year opened: 3 Sep 2025 | Sponsors visa: No | Test/info prep: Pymetrics | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 17
+    },
+    {
+      "firm": "Lloyds Banking Group",
+      "title": "Actuarial Intern",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "Edinburgh",
+        "Bristol"
+      ],
+      "opens_on": "2026-11-03",
+      "deadline": "2026-12-20",
+      "deadline_type": "fixed",
+      "date_certainty": "expected",
+      "apply_url": "https://lbg.wd3.myworkdayjobs.com/en-US/Undergraduate_careers/jobs?q=%27actuarial+intern%27&workerSubType=373443f4ecb00150c36b500fe411f00e",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [
+        "Online assessment",
+        "HireVue video interview"
+      ],
+      "offers_out": false,
+      "admin_notes": "Category: Middle Market, Pensions and Insurance | Last year opened: 17 Nov 2025 | Sponsors visa: No | Test/info prep: SHL | Closing date 20 Dec 2026: Lloyds' own page says applications open 3 Nov and close 20 Dec 2026 (may close early if busy) | Link check 20 Dec 2026: live in Chrome, Edinburgh and Bristol match. Closes today (20 Dec 2026)",
+      "sheet_row": 18
+    },
+    {
+      "firm": "RBC Capital Markets",
+      "title": "2027 Summer Analyst - Quantitative Analyst",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-10-12",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://rbccmgraduates.gtisolutions.co.uk/2027-summer-analyst---quantitative-analyst/407/viewdetails",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [
+        "Online assessment",
+        "Interview",
+        "Assessment centre"
+      ],
+      "offers_out": false,
+      "admin_notes": "Category: Middle Market | Last year opened: 9 Sep 2025 | Written answers required | Sponsors visa: No | Test/info prep: Cut-e | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 19
+    },
+    {
+      "firm": "RBC Capital Markets",
+      "title": "2027 Summer Analyst - Finance",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-09-11",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://rbccmgraduates.gtisolutions.co.uk/2027-summer-analyst---finance/401/viewdetails",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [
+        "Online assessment",
+        "Interview",
+        "Assessment centre"
+      ],
+      "offers_out": false,
+      "admin_notes": "Category: Middle Market | Last year opened: 9 Sep 2025 | Written answers required | Sponsors visa: No | Test/info prep: Cut-e | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 20
+    },
+    {
+      "firm": "Standard Bank",
+      "title": "Intern, Corporate & Investment Banking, International",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-10-02",
+      "deadline": null,
+      "deadline_type": "unknown",
+      "date_certainty": "expected",
+      "apply_url": "https://www.standardbank.com/sbg/standard-bank-group/careers/apply/jobs/view-all-jobs/job-detail?jobID=744000152994500",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "required",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Category: Middle Market | Note: Final-year students only | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 21
+    },
+    {
+      "firm": "Burford Capital",
+      "title": "2027 Summer Analyst",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-12-17",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://apply.workable.com/burford-capital/j/23CB1335AC/",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "required",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Category: Buy-Side | Last year opened: 3 Dec 2025 | Sponsors visa: No | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 22
+    },
+    {
+      "firm": "Welltower",
+      "title": "27 Summer Analyst – Real Estate Investments",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-11-19",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://recruiting.ultipro.com/WEL1008WLLT/JobBoard/30969ce4-3b7e-40a6-b86c-34d3616fe0ed/OpportunityDetail?opportunityId=6913fcd3-a929-4951-aaf1-fbe1d3676000",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "required",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Category: Buy-Side | Last year opened: 11 Nov 2025 | Written answers required | Sponsors visa: No | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 23
+    },
+    {
+      "firm": "Tudor Group",
+      "title": "Summer Internship 2027",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-10-27",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://job-boards.greenhouse.io/tudorgroup/jobs/8103095",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "required",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Category: Buy-Side | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 24
+    },
+    {
+      "firm": "Ccaventus",
+      "title": "2027 Summer Investment Analyst",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-10-09",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://apply.workable.com/arena-investors-lp/j/642FD77502/",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "required",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Category: Buy-Side | Last year opened: 28 Nov 2025 | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 25
+    },
+    {
+      "firm": "Harrison Street",
+      "title": "Summer 2027 Investor Solutions Group Intern",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-10-08",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://jobs.lever.co/harrisonst/98f7e3e7-9145-43a2-bc26-ee7f9fa9de0c",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Category: Buy-Side | Last year opened: 26 Sep 2025 | Written answers required | Sponsors visa: No | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 26
+    },
+    {
+      "firm": "Harrison Street",
+      "title": "Summer 2027 Asset Management Intern",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-09-18",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://jobs.lever.co/harrisonst/e79af1ff-8b36-4eae-987c-57170652a8ff",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Category: Buy-Side | Last year opened: 26 Sep 2025 | Written answers required | Sponsors visa: No | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 27
+    },
+    {
+      "firm": "Balyasny Asset Management",
+      "title": "Quantitative Researcher - Quantitative Strategies (Summer Internship)",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-09-29",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://bambusdev.my.site.com/s/details?jobReq=Quantitative-Researcher---Quantitative-Strategies--Summer-Internship-_REQ8479",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Category: Buy-Side | Last year opened: 19 Aug 2025 | Link check 20 Dec 2026: page loads but could not confirm location on page (company's own application site)",
+      "sheet_row": 28
+    },
+    {
+      "firm": "Brevan Howard",
+      "title": "2027 Summer Internship Program - Trading",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-09-07",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://careers.brevanhoward.com/gb/en/job/JR101584/2027-Summer-Internship-Program-Trading-London",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Category: Buy-Side | Last year opened: 17 Sep 2025 | Sponsors visa: Yes | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 29
+    },
+    {
+      "firm": "Graham Capital Management",
+      "title": "2027 Summer Internship",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-09-15",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://job-boards.greenhouse.io/grahamcapitalmanagement/jobs/4733835005?gh_jid=4733835005",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "required",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Category: Buy-Side | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 30
+    },
+    {
+      "firm": "Blackstone",
+      "title": "2027 Summer Analyst",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-06-15",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://blackstone.wd1.myworkdayjobs.com/en-US/Blackstone_Campus_Careers?q=2027+summer&locations=ef375a2335bb019369c586065e1f3d2b",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [
+        "Online assessment",
+        "HireVue video interview",
+        "2 x Interview",
+        "Assessment centre"
+      ],
+      "offers_out": true,
+      "admin_notes": "Category: Buy-Side | Last year opened: 9 Jun 2025 | Sponsors visa: Yes | Test/info prep: Pymetrics | Link check 20 Dec 2026: live in Chrome, London summer analyst roles listed; link is a search list, not one posting",
+      "sheet_row": 31
+    },
+    {
+      "firm": "Capula Investment Management",
+      "title": "Trading & Research Summer Internship 2027",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-04-03",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://apply.workable.com/capula-investment-management-ltd/j/A15A62A8BE/",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [
+        "5 x Interview"
+      ],
+      "offers_out": false,
+      "admin_notes": "Category: Buy-Side | Last year opened: 10 Apr 2025 | Written answers required | Sponsors visa: Yes | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 32
+    },
+    {
+      "firm": "Vanguard",
+      "title": "Investment Management Internship, Summer 2027",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-12-07",
+      "deadline": "2027-01-10",
+      "deadline_type": "fixed",
+      "date_certainty": "expected",
+      "apply_url": "https://vanguard.wd5.myworkdayjobs.com/en-US/vanguard_external/job/London-United-Kingdom/IMG-Internship_184496",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [
+        "Online assessment",
+        "2 x Interview"
+      ],
+      "offers_out": false,
+      "admin_notes": "Category: Asset Management | Last year opened: 2 Dec 2025 | Sponsors visa: Yes| Link check 20 Dec 2026: live in Chrome, London and 10 Jan 2027 deadline match",
+      "sheet_row": 33
+    },
+    {
+      "firm": "St James's Place",
+      "title": "2027 Investment Internship Programme",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-11-16",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://clientsites.sanctuarygraduates.co.uk/sjp2026/roles/620916",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Category: Asset Management | Sponsors visa: No | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 34
+    },
+    {
+      "firm": "M&G",
+      "title": "Risk & Compliance Internship",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-11-10",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://mgpru.wd3.myworkdayjobs.com/en-US/mandgprudential/job/London/Risk---Compliance-Internship--London-_R20871",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Category: Asset Management | Last year opened: 10 Dec 2025 | Written answers required | Sponsors visa: No | Link check 20 Dec 2026: live in Chrome, London and 31 Dec 2026 deadline match",
+      "sheet_row": 35
+    },
+    {
+      "firm": "Corient",
+      "title": "2027 Wealth Management Summer Intern Programme",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-10-08",
+      "deadline": null,
+      "deadline_type": "unknown",
+      "date_certainty": "expected",
+      "apply_url": "https://jobs.dayforcehcm.com/en-US/stonefleming/CANDIDATEPORTAL/jobs/911",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "required",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Category: Asset Management | Link check 20 Dec 2026: live in Chrome, London matches, no deadline on page",
+      "sheet_row": 36
+    },
+    {
+      "firm": "Fidelity International",
+      "title": "Sales & Marketing Summer Internship 2027",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-10-06",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://fidelityinternational.tal.net/vx/lang-en-GB/mobile-0/brand-5/candidate/so/pm/1/pl/1/opp/1421-Sales-Marketing-Summer-Internship-2027-London/en-GB",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [
+        "Online assessment",
+        "Interview",
+        "Assessment centre"
+      ],
+      "offers_out": false,
+      "admin_notes": "Category: Asset Management | Last year opened: 17 Sep 2025 | Sponsors visa: Yes | Test/info prep: Proprietary | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 37
+    },
+    {
+      "firm": "EY",
+      "title": "Audit Summer Internship 2027 (also covers Extended Assurance and Audit in Northern Ireland)",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London",
+        "Belfast (plus other UK locations on EY's listing)"
+      ],
+      "opens_on": "2026-10-15",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://ukstudents.ey.com/?jobs=%26program%5B%5D%3D41%26business-area%5B%5D%3D59&paged=0",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [
+        "Online assessment",
+        "HireVue video interview",
+        "Assessment centre"
+      ],
+      "offers_out": true,
+      "admin_notes": "Category: Big 4 | Last year opened: 17 Sep 2025 | Sponsors visa: Yes | Test/info prep: Cappfinity | One EY listing covers: Audit Summer Internship 2027; Extended Assurance Summer Internship – July 2027 intake (London); Audit Summer Internship – Northern Ireland – June 2027 intake (Belfast) | Link is EY's filtered job listing for this area, not one posting | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 38
+    },
+    {
+      "firm": "EY",
+      "title": "Tax Summer Internship 2027 (also covers Tax in Northern Ireland and People Advisory Services)",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "Belfast",
+        "Edinburgh (plus other UK locations on EY's listing)"
+      ],
+      "opens_on": "2026-10-15",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://ukstudents.ey.com/?jobs=%26program%5B%5D%3D41%26business-area%5B%5D%3D42&paged=0",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [
+        "Online assessment",
+        "HireVue video interview",
+        "Assessment centre"
+      ],
+      "offers_out": false,
+      "admin_notes": "Category: Big 4 | Last year opened: 17 Sep 2025 | Sponsors visa: Yes | Test/info prep: Cappfinity | One EY listing covers: Tax Summer Internship 2027; Tax Summer Internship – Northern Ireland – June 2027 intake (Belfast); People Advisory Services – Integrated Workforce Mobility Summer Internship – July 2027 intake (Edinburgh) | Link is EY's filtered job listing for this area, not one posting | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 39
+    },
+    {
+      "firm": "PwC",
+      "title": "Summer Internship - Audit, Accounting, Tax and Finance",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "Multiple UK locations (see PwC listing)"
+      ],
+      "opens_on": "2026-09-30",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://jobs.pwc.co.uk/earlycareers/uk/en/search-results?keywords=%22Summer+Internship+-+Audit%2C+Accounting%2C+Tax+and+Finance%22",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": true,
+      "admin_notes": "Category: Big 4 | Last year opened: 30 Sep 2025 | Sponsors visa: Yes | Test/info prep: SHL | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 40
+    },
+    {
+      "firm": "PwC",
+      "title": "Summer Internship - Advisory and Consulting",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "Multiple UK locations (see PwC listing)"
+      ],
+      "opens_on": "2026-09-30",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://jobs.pwc.co.uk/earlycareers/uk/en/search-results?keywords=%22Summer+Internship+-+Advisory+and+Consulting%22",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Category: Big 4 | Last year opened: 30 Sep 2025 | Sponsors visa: Yes | Test/info prep: SHL | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 41
+    },
+    {
+      "firm": "Control Risks",
+      "title": "Summer 2027 Consulting Intern Programme",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-12-10",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://apply.workable.com/control-risks-6/j/F459106615/",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Category: Consulting | Written answers required | Sponsors visa: No | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 42
+    },
+    {
+      "firm": "Plural Strategy",
+      "title": "Strategy Consulting Intern",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [],
+      "opens_on": "2026-11-25",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://www.pluralstrategy.com/job/strategy-consulting-intern-5/?gh_jid=8209088003",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Category: Consulting | Last year opened: 10 Dec 2025 | Sponsors visa: No | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 43
+    },
+    {
+      "firm": "Compass Lexecon",
+      "title": "Summer Intern | Competition Practice",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-11-10",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://fticonsulting.wd108.myworkdayjobs.com/en-US/CompassLexeconCareers/job/Summer-Intern---Competition-Practice---London_JR261342",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Category: Consulting | Last year opened: 8 Sep 2025 | Sponsors visa: Yes | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 44
+    },
+    {
+      "firm": "OC&C",
+      "title": "Associate Consultant Summer Internship 2027",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-10-03",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://careers.occstrategy.com/vacancies/392/associate-consultant-summer-internship-2027-london-office.html",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [
+        "Online assessment",
+        "HireVue video interview",
+        "Interview",
+        "Assessment centre"
+      ],
+      "offers_out": false,
+      "admin_notes": "Category: Consulting | Last year opened: 30 Sep 2025 | Sponsors visa: Yes | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 45
+    },
+    {
+      "firm": "Roland Berger",
+      "title": "Junior Consultant Summer Internship 2027",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-09-28",
+      "deadline": "2027-01-04",
+      "deadline_type": "fixed",
+      "date_certainty": "expected",
+      "apply_url": "https://jobs.smartrecruiters.com/RolandBerger/744000152107209-junior-consultant-summer-internship-2027",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "required",
+      "eligibility": null,
+      "stages": [
+        "Online assessment",
+        "Interview",
+        "Case study"
+      ],
+      "offers_out": false,
+      "admin_notes": "Category: Consulting | Last year opened: 5 Jan 2026 | Sponsors visa: No | Link check 20 Dec 2026: live, closing date matches page",
+      "sheet_row": 46
+    },
+    {
+      "firm": "L.E.K. Consulting",
+      "title": "Summer Associate 2027",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-09-18",
+      "deadline": "2027-01-03",
+      "deadline_type": "fixed",
+      "date_certainty": "expected",
+      "apply_url": "https://lek.tal.net/vx/lang-en-GB/mobile-0/appcentre-1/brand-2/user-566977/xf-ca8ef72fc76e/candidate/so/pm/1/pl/1/opp/4121-London-Office-Summer-Associate-2027/en-GB",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [
+        "Online assessment",
+        "Interview",
+        "Assessment centre"
+      ],
+      "offers_out": false,
+      "admin_notes": "Category: Consulting | Last year opened: 30 Sep 2025 | Sponsors visa: Yes | Link check 20 Dec 2026: live, closing date matches page",
+      "sheet_row": 47
+    },
+    {
+      "firm": "Oliver Wyman",
+      "title": "Summer Internship 2027",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-09-04",
+      "deadline": "2027-01-15",
+      "deadline_type": "fixed",
+      "date_certainty": "expected",
+      "apply_url": "https://careers.marsh.com/global/en/job/R_363389/Oliver-Wyman-Summer-Internship-2027-London",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "required",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Category: Consulting | Last year opened: 8 Sep 2025 | Sponsors visa: No | Test/info prep: Oliver Wyman Prep | Link check 20 Dec 2026: live in Chrome. Page gives closing date 15 Jan 2027, sheet updated (was Data not present)",
+      "sheet_row": 48
+    },
+    {
+      "firm": "NERA",
+      "title": "Summer Internship 2027",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-09-01",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://careers.marsh.com/global/en/job/R_363208/NERA-Summer-Intern-2027-London",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "required",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Category: Consulting | Last year opened: 1 Sep 2025 | Link check 20 Dec 2026: live in Chrome, London matches, no deadline on page",
+      "sheet_row": 49
+    },
+    {
+      "firm": "Teza Technologies",
+      "title": "2027 Quantitative Research Internship",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-12-04",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://jobs.ashbyhq.com/teza-technologies/97aa06da-19b6-4baf-b8e4-4cd3b7f229b8",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [
+        "2 x Interview"
+      ],
+      "offers_out": false,
+      "admin_notes": "Category: Trading and Quant | Last year opened: 20 Jan 2026 | Written answers required | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 50
+    },
+    {
+      "firm": "Jain Global",
+      "title": "Quant Research Intern (Summer 2027 – London)",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-10-14",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://jainglobal.wd5.myworkdayjobs.com/en-US/ExternalSite/job/Quant-Research-Intern--Summer-2027---London-_JR100620-2",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Category: Trading and Quant | Note: Requires MSc or PhD | Link check 20 Dec 2026: live in Chrome, London matches",
+      "sheet_row": 51
+    },
+    {
+      "firm": "Qube RT",
+      "title": "2027 - Internship, Quantitative Research",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-09-08",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://www.qube-rt.com/careers/job?gh_jid=8785833002",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "required",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Category: Trading and Quant | Last year opened: 28 Aug 2025 | Written answers required | Sponsors visa: Yes | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 52
+    },
+    {
+      "firm": "Marshall Wace",
+      "title": "Quant Research Intern - 2027",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-09-02",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://job-boards.greenhouse.io/mwinternshipprogram/jobs/8772688002",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "required",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Category: Trading and Quant | Last year opened: 30 Aug 2025 | Sponsors visa: Yes | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 53
+    },
+    {
+      "firm": "Xantium",
+      "title": "Quantitative Researcher Internship",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-08-18",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://job-boards.greenhouse.io/xantium/jobs/4371217009",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "required",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Category: Trading and Quant | Last year opened: 30 Jul 2025 | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 54
+    },
+    {
+      "firm": "iSAM",
+      "title": "Quantitative Research Internship",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-08-18",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://job-boards.eu.greenhouse.io/isam/jobs/4949792101",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Category: Trading and Quant | Written answers required | Note: Required PhD | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 55
+    },
+    {
+      "firm": "DV Trading",
+      "title": "Trading Intern - Summer 2027",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-08-12",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://job-boards.greenhouse.io/dvtrading/jobs/4719135005",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "required",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Category: Trading and Quant | Last year opened: 1 Aug 2025 | Sponsors visa: Yes| Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 56
+    },
+    {
+      "firm": "Hudson River Trading",
+      "title": "Quant Research & Trading Internship - Summer 2027",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-08-04",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://www.hudsonrivertrading.com/careers/?job-type=internship%2C&locations=london%2C&job-category=strategy-development%2C",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Category: Trading and Quant | Last year opened: 8 Oct 2025 | Sponsors visa: Yes | Link check 20 Dec 2026: page blocks automated reading; same HRT job board as before, not re-confirmed",
+      "sheet_row": 57
+    },
+    {
+      "firm": "Jane Street",
+      "title": "Quantitative Trading Intern Summer 2027",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-08-03",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://www.janestreet.com/join-jane-street/open-roles/?type=internship&location=london",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [
+        "Case study",
+        "3 x Interview",
+        "Assessment centre"
+      ],
+      "offers_out": false,
+      "admin_notes": "Category: Trading and Quant | Last year opened: 4 Aug 2025 | Written answers required | Sponsors visa: Yes | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 58
+    },
+    {
+      "firm": "Millennium Management",
+      "title": "2027 Quant Researcher Intern",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-07-31",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://campusjobs.mlp.com/careers/job/755957778828",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [
+        "Online assessment",
+        "3 x Interview"
+      ],
+      "offers_out": false,
+      "admin_notes": "Category: Trading and Quant | Sponsors visa: Yes | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 59
+    },
+    {
+      "firm": "G-Research",
+      "title": "Quant Research Internship",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-07-23",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://gresearch.wd103.myworkdayjobs.com/en-US/G-Research/job/Quant-Research-Internship_R3691",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [
+        "Online assessment",
+        "3 x Interview",
+        "Assessment centre"
+      ],
+      "offers_out": false,
+      "admin_notes": "Category: Trading and Quant | Last year opened: 22 Aug 2025 | Link check 20 Dec 2026: live in Chrome, London matches",
+      "sheet_row": 60
+    },
+    {
+      "firm": "DRW",
+      "title": "Quantitative Trading Analyst Intern",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-07-13",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://job-boards.greenhouse.io/drweng/jobs/7957243",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "required",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": true,
+      "admin_notes": "Category: Trading and Quant | Last year opened: 13 Jul 2025 | Sponsors visa: Yes | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 61
+    },
+    {
+      "firm": "Jump Trading",
+      "title": "Campus Quantitative Trader (Intern)",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-07-13",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://job-boards.greenhouse.io/embed/job_board?for=jumptrading&offices%5B%5D=58179&offices%5B%5D=2448&keyword=quantitative+intern",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "required",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Category: Trading and Quant | Last year opened: 1 Aug 2025 | Sponsors visa: Yes | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 62
+    },
+    {
+      "firm": "GSA Capital",
+      "title": "Quantitative Reseacher - Intern",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-07-02",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://job-boards.greenhouse.io/embed/job_app?for=gsacapital&token=8570661002",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "required",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Category: Trading and Quant | Last year opened: 15 Jul 2025 | Sponsors visa: Yes | Link check 20 Dec 2026: live, title and London match page",
+      "sheet_row": 63
+    },
+    {
+      "firm": "GSA Capital",
+      "title": "Women in Trading Insight Programme - 2027",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-05-27",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://job-boards.greenhouse.io/embed/job_app?for=gsacapital&token=8518528002",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Category: Trading and Quant | Last year opened: 7 Oct 2025 | Sponsors visa: Yes | Note: Open to second-year students | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 64
+    },
+    {
+      "firm": "JLL",
+      "title": "Building Surveying Intern (July 2027 Start)",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "Leeds"
+      ],
+      "opens_on": "2026-12-01",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://jll.wd1.myworkdayjobs.com/en-US/jllcareers/details/Building-Surveying-Intern---Leeds--July-2027-Start-_REQ535033?q=Building+Surveying+Intern&jobFamilyGroup=45ddfa36f2261001377c164c6f390000",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Category: Real Estate | Last year opened: 11 Nov 2025 | Written answers required | Test/info prep: Pymetrics | Link check 20 Dec 2026: live in Chrome, Leeds listed, 24 Dec 2026 deadline matches",
+      "sheet_row": 65
+    },
+    {
+      "firm": "JLL",
+      "title": "Residential Surveying Intern (July 2027 Start)",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-12-01",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://jll.wd1.myworkdayjobs.com/en-US/jllcareers/job/Residential-Surveying-Intern---London--July-2027-Start-_REQ535012",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Category: Real Estate | Last year opened: 11 Nov 2025 | Written answers required | Test/info prep: Pymetrics | Link check 20 Dec 2026: live in Chrome, London and 24 Dec 2026 deadline match",
+      "sheet_row": 66
+    },
+    {
+      "firm": "JLL",
+      "title": "Quantity Surveying Intern (July 2027 Start)",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "Manchester"
+      ],
+      "opens_on": "2026-12-01",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://jll.wd1.myworkdayjobs.com/en-US/jllcareers/details/Quantity-Surveying-Intern---Manchester--July-2027-Start-_REQ535031?q=Quantity+Surveying+Intern&jobFamilyGroup=45ddfa36f2261001377c164c6f390000",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Category: Real Estate | Last year opened: 11 Nov 2025 | Written answers required | Test/info prep: Pymetrics | Link check 20 Dec 2026: live in Chrome, Manchester listed, 24 Dec 2026 deadline matches",
+      "sheet_row": 67
+    },
+    {
+      "firm": "CFC",
+      "title": "Summer Internship 2027",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-12-07",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://cfc.pinpointhq.com/en/postings/1cd8ea58-92cd-44f9-9b0b-52777b5a4210",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [
+        "Assessment centre"
+      ],
+      "offers_out": false,
+      "admin_notes": "Category: Pensions and Insurance | Last year opened: 5 Dec 2025 | Sponsors visa: No | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 68
+    },
+    {
+      "firm": "WTW",
+      "title": "2027 Actuarial Consultant Internship Programme",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-09-01",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://eedu.fa.em3.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1003/jobs?keyword=%22internship%22&lastSelectedFacet=TITLES&location=United+Kingdom&locationId=300000000346431&locationLevel=country&mode=location&selectedLocationsFacet=300000000346893%3B300000000346431&selectedTitlesFacet=XI%3BXG",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [
+        "Online assessment",
+        "HireVue video interview",
+        "Assessment centre"
+      ],
+      "offers_out": true,
+      "admin_notes": "Category: Pensions and Insurance | Last year opened: 31 Aug 2025 | Sponsors visa: No | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 69
+    },
+    {
+      "firm": "S&W",
+      "title": "Internship Programme - July 2027",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "Multiple UK locations (see S&W listing)"
+      ],
+      "opens_on": "2026-11-03",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://careers.smartrecruiters.com/SWGroup?search=%22internship+programme%22",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "required",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Category: Accounting and Audit | Last year opened: 19 Sep 2025 | Sponsors visa: Yes | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 70
+    },
+    {
+      "firm": "Nationwide",
+      "title": "2027 Summer Internship",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [],
+      "opens_on": "2026-11-26",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://dnn.fa.em2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/Nationwide/jobs?keyword=%22summer+internship+2027%22&mode=location",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Category: Miscellaneous | Last year opened: 11 Mar 2026 | Sponsors visa: No | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 71
+    },
+    {
+      "firm": "Severn Trent",
+      "title": "Summer Placement - Finance",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "Coventry"
+      ],
+      "opens_on": "2026-11-23",
+      "deadline": "2027-01-03",
+      "deadline_type": "fixed",
+      "date_certainty": "expected",
+      "apply_url": "https://www.careers.severntrent.com/job/Coventry-Summer-Placement-Finance-Engl/1378139157/",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "required",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Category: Miscellaneous | Last year opened: 14 Nov 2025 | Sponsors visa: No | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 72
+    },
+    {
+      "firm": "Hasbro",
+      "title": "2027 Summer Internships - Finance",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-11-04",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://job-boards.greenhouse.io/hasbro/jobs/4476505009",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "required",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Category: Miscellaneous | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 73
+    },
+    {
+      "firm": "Hasbro",
+      "title": "2027 Summer Internships - Commercial",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-11-04",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://job-boards.greenhouse.io/hasbro/jobs/4479105009",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "required",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Category: Miscellaneous | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 74
+    },
+    {
+      "firm": "Financial Conduct Authority",
+      "title": "2027 Summer Internship",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London",
+        "Edinburgh",
+        "Leeds"
+      ],
+      "opens_on": "2026-11-03",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://fca.wd3.myworkdayjobs.com/en-US/FCA_earlycareers?jobFamily=12d036035e131001aaafffc882ac0000",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Category: Miscellaneous | Last year opened: 8 Oct 2025 | Link check 20 Dec 2026: live in Chrome, page lists London, Edinburgh and Leeds. Leeds added to Location",
+      "sheet_row": 75
+    },
+    {
+      "firm": "Institute of Fiscal Studies",
+      "title": "Economic Research Summer Intern",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-10-28",
+      "deadline": "2027-01-17",
+      "deadline_type": "fixed",
+      "date_certainty": "expected",
+      "apply_url": "https://app.beapplied.com/apply/modykqbj4m",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "not_required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [
+        "Online assessment",
+        "Interview"
+      ],
+      "offers_out": false,
+      "admin_notes": "Category: Miscellaneous | Written answers required | Sponsors visa: No | Link check 20 Dec 2026: live, closing date matches page",
+      "sheet_row": 76
+    },
+    {
+      "firm": "Amazon",
+      "title": "Financial Analyst Intern 2027",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-09-22",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://www.amazon.jobs/en/jobs/10554390/financial-analyst-intern-2027",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Category: Miscellaneous | Last year opened: 21 Nov 2025 | Sponsors visa: Yes | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 77
+    },
+    {
+      "firm": "Revolut",
+      "title": "Internship Programme 2027",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-05-29",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://www.revolut.com/careers/position/internship-programme-2027-strategy-operations-manager-aa3cc201-5808-4d7e-ba8e-e82e443d90d3/",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [
+        "Online assessment",
+        "Interview",
+        "Case study",
+        "Interview"
+      ],
+      "offers_out": false,
+      "admin_notes": "Category: Miscellaneous | Last year opened: 15 Jun 2025 | Sponsors visa: Yes | Link check 20 Dec 2026: live in Chrome, London in office list (Revolut also lists other countries)",
+      "sheet_row": 78
+    },
+    {
+      "firm": "Dare",
+      "title": "Trading Summer Internship 2027",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": null,
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://careers.dare.global/jobs/8862519-trading-summer-internship-2027",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "London | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 79
+    },
+    {
+      "firm": "Hitachi Rail",
+      "title": "Finance Placement 2027",
+      "type": "placement",
+      "status": "live",
+      "locations": [
+        "Datchet (Slough)"
+      ],
+      "opens_on": null,
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://hitachi.wd1.myworkdayjobs.com/hitachi/job/Datchet-Slough/Finance-Placement---1yr-Fixed-Term-Contract_R0154709",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Datchet | 1-year fixed-term placement | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 80
+    },
+    {
+      "firm": "Caterpillar",
+      "title": "Finance Placement Scheme 2027",
+      "type": "placement",
+      "status": "live",
+      "locations": [
+        "Solihull"
+      ],
+      "opens_on": null,
+      "deadline": "2027-01-10",
+      "deadline_type": "fixed",
+      "date_certainty": "expected",
+      "apply_url": "https://careers.caterpillar.com/en/jobs/r0000396940/finance-12-month-placement-scheme/",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [
+        "Assessment centre / Interview"
+      ],
+      "offers_out": false,
+      "admin_notes": "Solihull | Salary shown: £26,000 | Assessment centre / interview expected 25 Feb 2027 (in person) | Link check 20 Dec 2026: live in Chrome, Solihull and 10 Jan 2027 deadline match",
+      "sheet_row": 81
+    },
+    {
+      "firm": "Marsh McLennan",
+      "title": "Marsh Risk Summer Internship Programme 2027",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": null,
+      "deadline": "2027-01-04",
+      "deadline_type": "fixed",
+      "date_certainty": "expected",
+      "apply_url": "https://careers.marsh.com/global/en/job/R_375354/Marsh-Risk-Summer-Internship-Programme-2027",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "London | Visa sponsorship not available (per listing) | Link check 20 Dec 2026: live in Chrome, London matches. Page shows no closing date, 4 Jan 2027 is from a third-party listing and unconfirmed",
+      "sheet_row": 82
+    },
+    {
+      "firm": "Ardian",
+      "title": "Secondaries & Primaries Internship 2027",
+      "type": "off_cycle",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": null,
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://ardian.wd103.myworkdayjobs.com/ArdianCareers/job/London/Secondaries---Primaries-Intern---March-2027---London_JR1002365",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "London | Employer link names a March 2027 start | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 83
+    },
+    {
+      "firm": "St James's Place",
+      "title": "Investment Management Economics Year Placement 2027",
+      "type": "placement",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": null,
+      "deadline": "2027-01-08",
+      "deadline_type": "fixed",
+      "date_certainty": "expected",
+      "apply_url": "https://clientsites.sanctuarygraduates.co.uk/sjp2026/roles/620906",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [
+        "Assessment centre"
+      ],
+      "offers_out": false,
+      "admin_notes": "London | Face-to-face assessment centre expected 23 Feb | Salary in listing £31,800 | Link check 20 Dec 2026: live, closing date matches page",
+      "sheet_row": 84
+    },
+    {
+      "firm": "Ardian",
+      "title": "Corporate Finance Internship 2027",
+      "type": "off_cycle",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": null,
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://ardian.wd103.myworkdayjobs.com/ArdianCareers/job/London/Corporate-Finance-Intern---January-2027---London_JR1002346",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "London | Employer link names a January 2027 start | Link check 20 Dec 2026: live in Chrome, London matches",
+      "sheet_row": 85
+    },
+    {
+      "firm": "Hewlett Packard Enterprise",
+      "title": "Finance Strategy & Planning Internship 2027",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "Winnersh"
+      ],
+      "opens_on": null,
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://hpe.wd5.myworkdayjobs.com/Jobsathpe/job/Winnersh-Berkshire-United-Kingdom/Finance-Strategy---Planning-Intern_1206153",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Winnersh | Link check 20 Dec 2026: live in Chrome, Winnersh matches",
+      "sheet_row": 86
+    },
+    {
+      "firm": "Barclays",
+      "title": "Quantitative Finance Associate Off Cycle Internship Programme 2027",
+      "type": "off_cycle",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": null,
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://search.jobs.barclays/job/london/quantitative-finance-associate-off-cycle-internship-programme-2027-london/13015/100174976080",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "London | Off-cycle | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 87
+    },
+    {
+      "firm": "Barclays",
+      "title": "Sales, Trading and Structuring Off Cycle Internship Programme 2027",
+      "type": "off_cycle",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": null,
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://search.jobs.barclays/job/london/sales-trading-and-structuring-off-cycle-internship-programme-2027-london/13015/100397233712",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "London | Off-cycle | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 88
+    },
+    {
+      "firm": "S&W",
+      "title": "Audit 12-Month Placement Programme July 2027",
+      "type": "placement",
+      "status": "live",
+      "locations": [
+        "Birmingham"
+      ],
+      "opens_on": null,
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://jobs.smartrecruiters.com/SWGroup/744000159421197-12-month-placement-programme-audit-birmingham-july-2027",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Birmingham, Bristol, Southampton (link is the Birmingham posting) | CV upload is mandatory but not formally reviewed (per listing) | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 89
+    },
+    {
+      "firm": "S&W",
+      "title": "Private Client Tax Internship Programme July 2027",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "Salisbury"
+      ],
+      "opens_on": null,
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://jobs.smartrecruiters.com/SWGroup/744000159424644-internship-programme-private-client-tax-salisbury-july-2027-",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Salisbury | CV upload is mandatory but not formally reviewed (per listing) | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 90
+    },
+    {
+      "firm": "S&W",
+      "title": "Private Client Tax 12-Month Placement Programme July 2027",
+      "type": "placement",
+      "status": "live",
+      "locations": [
+        "Southampton"
+      ],
+      "opens_on": null,
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://jobs.smartrecruiters.com/SWGroup/744000159420989-12-month-placement-programme-private-client-tax-southampton-july-2027-",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Southampton | CV upload is mandatory but not formally reviewed (per listing) | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 91
+    },
+    {
+      "firm": "Citi",
+      "title": "Banking, Financing, Summer Analyst, London - United Kingdom 2027",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": null,
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://jobs.citi.com/job/london/banking-financing-summer-analyst-london-united-kingdom-2027/287/102161051408",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "London | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 92
+    },
+    {
+      "firm": "PIMCO",
+      "title": "Summer Internship Account Analyst 2027",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": null,
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://pimco.wd1.myworkdayjobs.com/en-US/pimco-careers/job/London-GBR/XMLNAME-2027-Summer-Intern---Account-Analyst--London--Arabic--French-or-Italian-Speaking-_R106802",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [
+        "Interviews (behavioural and technical)"
+      ],
+      "offers_out": false,
+      "admin_notes": "London | Listing asks for Arabic, French or Italian speaking | Applications reviewed in phases | Link check 20 Dec 2026: live in Chrome, London matches",
+      "sheet_row": 93
+    },
+    {
+      "firm": "Grant Thornton UK",
+      "title": "Tax 12 Month Placement Programme Summer 2027",
+      "type": "placement",
+      "status": "live",
+      "locations": [
+        "Birmingham",
+        "Manchester"
+      ],
+      "opens_on": null,
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://www.grantthornton.co.uk/careers/early-careers-job-search/?page=5",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Birmingham, Manchester | Salary shown: £29,000 | Link is Grant Thornton's early-careers search results page, not one posting | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 94
+    },
+    {
+      "firm": "Graham (construction)",
+      "title": "Tax & Customs Placement 2027",
+      "type": "placement",
+      "status": "live",
+      "locations": [
+        "Hillsborough (Northern Ireland)"
+      ],
+      "opens_on": null,
+      "deadline": "2027-01-08",
+      "deadline_type": "fixed",
+      "date_certainty": "expected",
+      "apply_url": "https://grahamconstructionweb.eploy.net/vacancies/24249/graham-academy--tax--customs-placement-student-year-out-placement--northern-ireland.html",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Hillsborough, Northern Ireland | Link check 20 Dec 2026: live, closing date matches page",
+      "sheet_row": 95
+    },
+    {
+      "firm": "Grant Thornton UK",
+      "title": "Private Capital Audit 12 Month Placement Programme Summer 2027",
+      "type": "placement",
+      "status": "live",
+      "locations": [
+        "Cambridge",
+        "Cardiff",
+        "Colchester",
+        "Gatwick",
+        "Leicester",
+        "Liverpool",
+        "Milton Keynes",
+        "Oxford"
+      ],
+      "opens_on": null,
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://www.grantthornton.co.uk/careers/early-careers-job-search/?page=4&pageId=6627701",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Cambridge, Cardiff, Colchester, Gatwick, Leicester, Liverpool, Milton Keynes, Oxford | Salary shown: £29,000 to £29,300 | Link is Grant Thornton's early-careers search results page, not one posting | Link check 20 Dec 2026: live, link is the Grant Thornton job search page (not one posting), some cities not confirmed on page",
+      "sheet_row": 96
+    },
+    {
+      "firm": "Grant Thornton UK",
+      "title": "Public Sector Audit 12 Month Placement Programme Summer 2027",
+      "type": "placement",
+      "status": "live",
+      "locations": [
+        "Bristol",
+        "Liverpool",
+        "Leeds",
+        "Manchester",
+        "Glasgow"
+      ],
+      "opens_on": null,
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://www.grantthornton.co.uk/careers/early-careers-job-search/?page=4",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Bristol, Liverpool, Leeds, Manchester, Glasgow | Salary shown: £29,000 to £29,150 | Link is Grant Thornton's early-careers search results page, not one posting | Link check 20 Dec 2026: live, link is the Grant Thornton job search page (not one posting), some cities not confirmed on page",
+      "sheet_row": 97
+    },
+    {
+      "firm": "EY",
+      "title": "Consulting Summer Internships – Risk, People, Business and Actuarial",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London",
+        "Belfast",
+        "Bristol (plus other UK locations on EY's listing)"
+      ],
+      "opens_on": null,
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://ukstudents.ey.com/?jobs=%26program%5B%5D%3D41%26business-area%5B%5D%3D60&paged=0",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "One EY listing covers: Risk Consulting Summer Internship – Northern Ireland – June 2027 (Belfast); People Consulting Summer Internship – July 2027 intake (London); Business Consulting Summer Internship – Northern Ireland – June 2027 intake (Belfast); Business Consulting Summer Internship – July 2027 intake (London); Actuarial Summer Internship – July 2027 intake (Bristol) | Link is EY's filtered job listing for this area, not one posting | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 98
+    },
+    {
+      "firm": "Graham (construction)",
+      "title": "Finance Placement 2027",
+      "type": "placement",
+      "status": "live",
+      "locations": [
+        "Hillsborough (Northern Ireland)"
+      ],
+      "opens_on": null,
+      "deadline": "2027-01-08",
+      "deadline_type": "fixed",
+      "date_certainty": "expected",
+      "apply_url": "https://grahamconstructionweb.eploy.net/vacancies/24215/graham-academy--financial-placement-student--northern-ireland.html",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Hillsborough, Northern Ireland | Link check 20 Dec 2026: live, closing date matches page",
+      "sheet_row": 99
+    },
+    {
+      "firm": "Graham (construction)",
+      "title": "Finance Placement (Construction) 2027",
+      "type": "placement",
+      "status": "live",
+      "locations": [
+        "Hillsborough (Northern Ireland)"
+      ],
+      "opens_on": null,
+      "deadline": "2027-01-08",
+      "deadline_type": "fixed",
+      "date_certainty": "expected",
+      "apply_url": "https://grahamconstructionweb.eploy.net/vacancies/24216/graham-academy--finance-placement-student-construction--northern-ireland.html",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Hillsborough, Northern Ireland | Link check 20 Dec 2026: live, closing date matches page",
+      "sheet_row": 100
+    },
+    {
+      "firm": "EY",
+      "title": "Summer Internships – Operations, Financial Restructuring, Economic Advisory and Capital & Debt Advisory",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": null,
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://ukstudents.ey.com/?jobs=%26program%5B%5D%3D41%26business-area%5B%5D%3D312&paged=0",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "One EY listing covers (all London, July 2027 intake): Operations Summer Internship; Financial Restructuring Summer Internship; Economic Advisory Summer Internship; Capital & Debt Advisory Summer Internship | Link is EY's filtered job listing for this area, not one posting | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 101
+    },
+    {
+      "firm": "NCR Atleos",
+      "title": "Finance Analyst Internship 2027",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "Dundee"
+      ],
+      "opens_on": null,
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://ncratleos.wd1.myworkdayjobs.com/ext_non_usalteos/job/DUNDEE-GBR/Finance-Analyst-Internship_R1154943",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Dundee | Link check 20 Dec 2026: live in Chrome, Dundee matches",
+      "sheet_row": 102
+    },
+    {
+      "firm": "SRLV",
+      "title": "Intern Placement Programme 2027",
+      "type": "placement",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": null,
+      "deadline": "2027-01-04",
+      "deadline_type": "fixed",
+      "date_certainty": "expected",
+      "apply_url": "https://srlvllp.peoplehr.net/Pages/JobBoard/Opening.aspx?v=3130c8df-00c4-4198-b4ce-027528e0213f",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "London | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 103
+    },
+    {
+      "firm": "P&G",
+      "title": "Finance & Accounting Summer Internship 2027",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": null,
+      "deadline": "2026-12-30",
+      "deadline_type": "fixed",
+      "date_certainty": "expected",
+      "apply_url": "https://www.pgcareers.com/uk/en/job/R000160018/Finance-Accounting-Summer-Internship-2027",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [
+        "Online assessment; Virtual interviews (Oct to Dec 2026); In-person assessment day (Weybridge)"
+      ],
+      "offers_out": false,
+      "admin_notes": "London | Pay shown: £2,625 per month | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 104
+    },
+    {
+      "firm": "PwC",
+      "title": "Undergraduate Work Placement 2027",
+      "type": "placement",
+      "status": "live",
+      "locations": [
+        "Belfast"
+      ],
+      "opens_on": null,
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://www.pwc.co.uk/careers/early-careers/undergraduate/undergraduate-work-placement.html",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Belfast | Link is PwC's general programme page, not one posting | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 105
+    },
+    {
+      "firm": "PwC",
+      "title": "Summer Internship Programme 2027",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "Multiple UK locations (see PwC listing)"
+      ],
+      "opens_on": null,
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://www.pwc.co.uk/careers/early-careers/undergraduate/summer-internship.html",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Aberdeen | Link is PwC's general programme page, not one posting | Link check 20 Dec 2026: live in Chrome. Programme page says applications open for selected locations, one sub-area says closed",
+      "sheet_row": 106
+    },
+    {
+      "firm": "Deloitte",
+      "title": "Tax Consulting Summer Vacation Scheme 2027",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "Bristol",
+        "Manchester",
+        "Leeds",
+        "Cambridge",
+        "Birmingham",
+        "Cardiff",
+        "Reading",
+        "Newcastle",
+        "Belfast"
+      ],
+      "opens_on": null,
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://apply.deloitte.co.uk/UKEarlyCareers/JobDetail/Tax-Consulting/22681",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [
+        "Assessment (deadlines emailed after applying); final assessment in person"
+      ],
+      "offers_out": false,
+      "admin_notes": "Bristol, Manchester, Leeds, Cambridge, Birmingham, Cardiff, Reading, Newcastle, Belfast | Link goes to the main Tax Consulting posting | Link check 20 Dec 2026: live in Chrome, but page lists Bristol only, other cities not confirmed",
+      "sheet_row": 107
+    },
+    {
+      "firm": "Deloitte",
+      "title": "Indirect Tax Consulting Summer Vacation Scheme 2027",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "Birmingham",
+        "Reading"
+      ],
+      "opens_on": null,
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://apply.deloitte.co.uk/UKEarlyCareers/JobDetail/Indirect-Tax-Consulting/24923",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [
+        "Assessment (deadlines emailed after applying); final assessment in person"
+      ],
+      "offers_out": false,
+      "admin_notes": "Birmingham, Reading | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 108
+    },
+    {
+      "firm": "EY",
+      "title": "Audit Industrial Placement – Northern Ireland – July 2027 intake",
+      "type": "placement",
+      "status": "live",
+      "locations": [
+        "Belfast"
+      ],
+      "opens_on": null,
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://ukstudents.ey.com/?jobs=%26program%5B%5D%3D78%26business-area%5B%5D%3D59%26sub-business-area%5B%5D%3D232&paged=0",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Belfast | Link is EY's filtered job listing for this area, not one posting | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 109
+    },
+    {
+      "firm": "Deloitte",
+      "title": "Tax Consulting Industrial Placement 2027",
+      "type": "placement",
+      "status": "live",
+      "locations": [
+        "Belfast"
+      ],
+      "opens_on": null,
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://apply.deloitte.co.uk/UKEarlyCareers/JobDetail/Tax-Consulting/24896",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [
+        "Assessment (deadlines emailed after applying); final assessment in person"
+      ],
+      "offers_out": false,
+      "admin_notes": "Belfast | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 110
+    },
+    {
+      "firm": "Lazard",
+      "title": "Financial Advisory Industrial Placement",
+      "type": "placement",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": null,
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://icbpjb.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/LazardStudentCareers/job/6638/",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "London | Listing mentions expected graduation year 2029 | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 111
+    },
+    {
+      "firm": "RSM",
+      "title": "Tax Placement September 2027",
+      "type": "placement",
+      "status": "live",
+      "locations": [
+        "Nottingham"
+      ],
+      "opens_on": null,
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://www.rsmuk.com/careers/jobs/ec81",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Nottingham | Salary shown: £27,500 to £30,250 | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 112
+    },
+    {
+      "firm": "RSM",
+      "title": "Audit Placement September 2027",
+      "type": "placement",
+      "status": "live",
+      "locations": [
+        "Preston",
+        "Reading",
+        "Southampton",
+        "Guildford",
+        "Hull"
+      ],
+      "opens_on": null,
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://www.rsmuk.com/careers/jobs/ec73",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Preston, Reading, Southampton, Guildford, Hull | Salary shown: £27,500 to £30,250 | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 113
+    },
+    {
+      "firm": "Goldman Sachs",
+      "title": "Internal Audit Summer Analyst 2027",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": null,
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://higher.gs.com/roles/181882",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "London | Link check 20 Dec 2026: live in Chrome. Page lists London only, Birmingham removed from Location",
+      "sheet_row": 114
+    },
+    {
+      "firm": "Goldman Sachs",
+      "title": "Office of Regulatory Relations Summer Analyst 2027",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": null,
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://higher.gs.com/roles/170160",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "London | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 115
+    },
+    {
+      "firm": "Goldman Sachs",
+      "title": "The Core Quantitative Strats Summer Analyst 2027",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": null,
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://higher.gs.com/roles/175426",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "London | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 116
+    },
+    {
+      "firm": "Goldman Sachs",
+      "title": "Asset and Wealth Management Quantitative Strats Summer Analyst 2027",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": null,
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://higher.gs.com/roles/175421",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "London | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 117
+    },
+    {
+      "firm": "Goldman Sachs",
+      "title": "FICC and Equities (Sales and Trading) Quantitative Strats Internship 2027",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": null,
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://higher.gs.com/roles/175424",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "London | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 118
+    },
+    {
+      "firm": "Lloyds Banking Group",
+      "title": "Wealth and Insurance Industrial Placement 2027",
+      "type": "placement",
+      "status": "live",
+      "locations": [
+        "Edinburgh"
+      ],
+      "opens_on": "2026-09-10",
+      "deadline": "2027-01-10",
+      "deadline_type": "fixed",
+      "date_certainty": "expected",
+      "apply_url": "https://www.lloydsbankinggrouptalent.com/our-opportunities/undergraduates/wealth-and-insurance-industrial-placement/",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Opening date and closing dates from Lloyds' own page: opens 10 Sep 2026; Edinburgh closes 10 Jan 2027 (Leeds closes 29 Nov 2026) | Edinburgh | Salary shown: £29,000 | Link check 20 Dec 2026: live in Chrome, Edinburgh and 10 Jan 2027 deadline match (Leeds closed 29 Nov)",
+      "sheet_row": 119
+    },
+    {
+      "firm": "Lloyds Banking Group",
+      "title": "Products and Partnerships Industrial Placement 2027",
+      "type": "placement",
+      "status": "live",
+      "locations": [
+        "Cardiff"
+      ],
+      "opens_on": "2026-09-10",
+      "deadline": "2027-01-10",
+      "deadline_type": "fixed",
+      "date_certainty": "expected",
+      "apply_url": "https://www.lloydsbankinggrouptalent.com/our-opportunities/undergraduates/product-and-partnerships-industrial-placement/",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Opening date and closing dates from Lloyds' own page: opens 10 Sep 2026; closes 10 Jan 2027 except London (8 Nov 2026) | Cardiff | Salary shown: £29,000 to £32,000 | Link check 20 Dec 2026: live in Chrome, closes 10 Jan 2027 except London (closed 8 Nov). Cardiff, Chester, Leeds, Manchester listed",
+      "sheet_row": 120
+    },
+    {
+      "firm": "Menzies LLP",
+      "title": "Company Secretarial - Placement Student 2027",
+      "type": "placement",
+      "status": "live",
+      "locations": [
+        "Southampton"
+      ],
+      "opens_on": null,
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://menzies.pinpointhq.com/postings/100e8840-8bd5-4b54-ad51-9a4c5808d74f",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Southampton | Salary shown: £26,230 | Link check 20 Dec 2026: page loads, title matches, Southampton not confirmed on page",
+      "sheet_row": 121
+    },
+    {
+      "firm": "Seagate Technology",
+      "title": "Finance Internship (Global Accounting) 2027",
+      "type": "placement",
+      "status": "live",
+      "locations": [
+        "Londonderry (Northern Ireland)"
+      ],
+      "opens_on": null,
+      "deadline": "2027-01-17",
+      "deadline_type": "fixed",
+      "date_certainty": "expected",
+      "apply_url": "https://seagatecareers.com/job/DerryLondonderry-Finance-Intern-Global-Accounting/15142-en_US/",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Londonderry, Northern Ireland | Listing says to show in your 'Cover Letter or CV' how you meet the criteria, so which is required is unclear | Link check 20 Dec 2026: page loads, title matches, 17 Jan 2027 deadline not shown on page",
+      "sheet_row": 122
+    },
+    {
+      "firm": "Buzzacott",
+      "title": "US & UK Tax Industrial Placement 2027",
+      "type": "placement",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": null,
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://careers.buzzacott.co.uk/jobs/8807495-us-uk-tax-industrial-placement-september-2027",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "London | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 123
+    },
+    {
+      "firm": "M&G",
+      "title": "Life Investment Office Internship 2027",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": null,
+      "deadline": "2026-12-31",
+      "deadline_type": "fixed",
+      "date_certainty": "expected",
+      "apply_url": "https://mgpru.wd3.myworkdayjobs.com/mandgprudential/job/London/Life-Investment-Office-Internship--London-_R21007",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [
+        "Online assessments",
+        "Online job simulation",
+        "Assessment centre"
+      ],
+      "offers_out": false,
+      "admin_notes": "London | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 124
+    },
+    {
+      "firm": "Mediobanca",
+      "title": "M&A Internship 2027",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": null,
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://mediobanca.intervieweb.it/annunci.php?l=ma_fig_internship__london__fluent_in_french_201&lang=it",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "London | Link name suggests French fluency is needed (not stated in the listing text I read) | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 125
+    },
+    {
+      "firm": "CooperCompanies",
+      "title": "Finance Placement 2027",
+      "type": "placement",
+      "status": "live",
+      "locations": [
+        "Fareham"
+      ],
+      "opens_on": null,
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://hcjy.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/13218",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Fareham | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 126
+    },
+    {
+      "firm": "Yunex Traffic",
+      "title": "Finance Internship 2027",
+      "type": "placement",
+      "status": "live",
+      "locations": [
+        "Bournemouth"
+      ],
+      "opens_on": null,
+      "deadline": "2026-12-31",
+      "deadline_type": "fixed",
+      "date_certainty": "expected",
+      "apply_url": "https://jobs.yunextraffic.com/job/Dorset-Finance-Intern-BH23-6BU/1376908457/",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Bournemouth | Link check 20 Dec 2026: live, closing date matches page",
+      "sheet_row": 127
+    },
+    {
+      "firm": "M&G",
+      "title": "Finance Actuarial Internship 2027",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "Stirling"
+      ],
+      "opens_on": null,
+      "deadline": "2026-12-31",
+      "deadline_type": "fixed",
+      "date_certainty": "expected",
+      "apply_url": "https://mgpru.wd3.myworkdayjobs.com/mandgprudential/job/Stirling/Finance-Actuarial-Internship--Stirling-_R20810",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [
+        "Online assessments",
+        "Online job simulation",
+        "Assessment centre"
+      ],
+      "offers_out": false,
+      "admin_notes": "Stirling | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 128
+    },
+    {
+      "firm": "Tikehau Capital",
+      "title": "Private Equity Internship 2027",
+      "type": "off_cycle",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": null,
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://tikehau-capital-career.talentview.io/jobs/ejtlql",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "London | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 129
+    },
+    {
+      "firm": "Blackstone",
+      "title": "Strategic Partners Off Cycle Internship 2027",
+      "type": "off_cycle",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": null,
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://blackstone.wd1.myworkdayjobs.com/Blackstone_Campus_Careers/job/London/XMLNAME-2027-Blackstone-Strategic-Partners-Off-Cycle-Intern--London-_45297",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "London | Off-cycle | Link check 20 Dec 2026: live in Chrome, London matches",
+      "sheet_row": 130
+    },
+    {
+      "firm": "Shiseido",
+      "title": "Finance Internship 2027",
+      "type": "placement",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": null,
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://careers.shiseido.com/job/London-Finance-Intern-12-MONTHS-FTC-LND/1467695133/",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [
+        "CV screen",
+        "Interview(s)",
+        "Possibly an assessment centre or business presentation"
+      ],
+      "offers_out": false,
+      "admin_notes": "London | Salary shown: £27,000 | 12-month fixed-term contract per link | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 131
+    },
+    {
+      "firm": "Broadstone Corporate Benefits",
+      "title": "Summer Internship Programme (Actuarial) 2027",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "Redditch"
+      ],
+      "opens_on": null,
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://broadstonepeople.my.salesforce-sites.com/recruit/fRecruit__ApplyJob?portal=Candidate+Hub&vacancyNo=VN370",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [
+        "Assessment centre"
+      ],
+      "offers_out": false,
+      "admin_notes": "Redditch | Salary shown: £25,750 | Broadstone may close the vacancy early (per listing) | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 132
+    },
+    {
+      "firm": "OMERS",
+      "title": "Infrastructure Investments Internship 2027",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": null,
+      "deadline": "2027-01-07",
+      "deadline_type": "fixed",
+      "date_certainty": "expected",
+      "apply_url": "https://omers.wd3.myworkdayjobs.com/OMERS_External/job/London-London/Intern--Infrastructure-Investments-Summer-2027_JR-8593",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "London | Link check 20 Dec 2026: live in Chrome, London matches. Page says closes 7 Jan 2027, sheet updated (was 6 Jan)",
+      "sheet_row": 133
+    },
+    {
+      "firm": "MHA MacIntyre Hudson",
+      "title": "Audit Industrial Placement 2027",
+      "type": "placement",
+      "status": "live",
+      "locations": [
+        "Maidenhead"
+      ],
+      "opens_on": null,
+      "deadline": "2027-01-11",
+      "deadline_type": "fixed",
+      "date_certainty": "expected",
+      "apply_url": "https://careers.mha.co.uk/job/Thames-Valley-Audit-Junior-(Industrial-Placement)-Thames-Valley-September-2027-ENG-SL6-3UD/1371359655/",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Maidenhead | Link check 20 Dec 2026: live, closing date matches page",
+      "sheet_row": 134
+    },
+    {
+      "firm": "Charles River Associates",
+      "title": "Risk Investigations & Analytics Internship 2027",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": null,
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://job-boards.greenhouse.io/mbarecruitingcra/jobs/8300719",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "London | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 135
+    },
+    {
+      "firm": "MHA MacIntyre Hudson",
+      "title": "Audit Junior Industrial Placement 2027",
+      "type": "placement",
+      "status": "live",
+      "locations": [
+        "Colchester"
+      ],
+      "opens_on": null,
+      "deadline": "2027-01-11",
+      "deadline_type": "fixed",
+      "date_certainty": "expected",
+      "apply_url": "https://careers.mha.co.uk/job/Colchester-Audit-Junior-(Industrial-Placement)-Colchester-September-2027-ENG-CO4-9YQ/1370621755/",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Colchester | Link check 20 Dec 2026: live in Chrome, Colchester and 11 Jan deadline match",
+      "sheet_row": 136
+    },
+    {
+      "firm": "Crane Worldwide Logistics",
+      "title": "Finance Internship 2027",
+      "type": "summer_internship",
+      "status": "live",
+      "locations": [
+        "Leicester"
+      ],
+      "opens_on": null,
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://cranecompany.wd5.myworkdayjobs.com/Careers/job/Leicester-UK/Finance-Intern_JR101818",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "unknown",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Leicester | Link check 20 Dec 2026: live in Chrome, Leicester matches",
+      "sheet_row": 137
+    },
+    {
+      "firm": "D.E. Shaw",
+      "title": "Insight Programme 2027",
+      "type": "insight",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-11-18",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://apply.deshaw.com/programs/Adv/IP27/InsightProgram2027",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Category: Buy-Side | Last year opened: 18 Nov 2025 | Written answers asked for on the application | Acceptance rate: 75/9000 (~1%) | Link check 20 Dec 2026: form page loads, details not readable by script, not re-confirmed",
+      "sheet_row": 138
+    },
+    {
+      "firm": "Morgan Stanley",
+      "title": "2027 Spring Insight: Finance, Risk & Business Services (Glasgow)",
+      "type": "spring_week",
+      "status": "live",
+      "locations": [
+        "Glasgow"
+      ],
+      "opens_on": "2026-11-04",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://morganstanley.tal.net/vx/lang-en-GB/mobile-0/brand-2/user-5764832/candidate/so/pm/1/pl/2/opp/22388-2027-Spring-Insight-Careers-Across-Finance-Risk-Business-Services-Glasgow/en-GB",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [
+        "Online assessment",
+        "HireVue video interview"
+      ],
+      "offers_out": false,
+      "admin_notes": "Category: Bulge Bracket | Last year opened: 14 Jan 2026 | Test/info prep: Cut-e | Written answers asked for on the application | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 139
+    },
+    {
+      "firm": "Morgan Stanley",
+      "title": "2027 Spring Insight: Operations (Glasgow)",
+      "type": "spring_week",
+      "status": "live",
+      "locations": [
+        "Glasgow"
+      ],
+      "opens_on": "2026-10-22",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://morganstanley.tal.net/vx/lang-en-GB/mobile-0/brand-2/candidate/so/pm/1/pl/2/opp/22398-2027-Spring-Insight-Operations-Glasgow/en-GB",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [
+        "Online assessment",
+        "HireVue video interview"
+      ],
+      "offers_out": false,
+      "admin_notes": "Category: Bulge Bracket | Last year opened: 14 Jan 2026 | Test/info prep: Cut-e | Written answers asked for on the application | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 140
+    },
+    {
+      "firm": "Houlihan Lokey",
+      "title": "2027 Black Heritage M&A Insight Day",
+      "type": "insight",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-12-08",
+      "deadline": "2027-01-03",
+      "deadline_type": "fixed",
+      "date_certainty": "expected",
+      "apply_url": "https://hl.wd1.myworkdayjobs.com/en-US/Campus/job/London-UK/XMLNAME-2027-Black-Heritage-M-A-Insight-Day_R3837",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "required",
+      "eligibility": "Black Heritage",
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Category: Middle Market | Last year opened: 5 Dec 2025 | Test/info prep: Suited | Eligibility: Black Heritage | Link check 20 Dec 2026: live in Chrome, London and 3 Jan deadline match",
+      "sheet_row": 141
+    },
+    {
+      "firm": "BDO Global",
+      "title": "Explore BDO Insight Programme",
+      "type": "insight",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-12-04",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://bdouk.wd3.myworkdayjobs.com/BDO_Early_in_Career/job/London/Explore-BDO-Insight-Programme_R21820",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [
+        "Online assessment",
+        "HireVue video interview"
+      ],
+      "offers_out": false,
+      "admin_notes": "Category: Middle Market | Test/info prep: Cut-e | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 142
+    },
+    {
+      "firm": "Nomura",
+      "title": "2027 - Women's Immersion Programme - Global Markets & Investment Banking",
+      "type": "insight",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-08-31",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://nomuracampus.tal.net/vx/lang-en-GB/mobile-0/appcentre-1/brand-4/user-598163/xf-1181ef381c7b/candidate/so/pm/1/pl/1/opp/1477-2027-Women-s-Immersion-Programme-Global-Markets-Investment-Banking-London/en-GB",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": "Women",
+      "stages": [
+        "Online assessment",
+        "Interview"
+      ],
+      "offers_out": true,
+      "admin_notes": "Category: Middle Market | Last year opened: 31 Aug 2025 | Test/info prep: Cut-e | Eligibility: Women | Written answers asked for on the application | Offers already out, so places may be gone | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 143
+    },
+    {
+      "firm": "Nomura",
+      "title": "2027 - Discover Nomura Programme - Insight Programme",
+      "type": "insight",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-08-31",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://nomuracampus.tal.net/vx/lang-en-GB/mobile-0/appcentre-1/brand-4/user-598163/xf-1181ef381c7b/candidate/so/pm/1/pl/1/opp/1478-2027-Discover-Nomura-Programme-Insight-Programme/en-GB",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [
+        "Online assessment",
+        "Interview"
+      ],
+      "offers_out": false,
+      "admin_notes": "Category: Middle Market | Last year opened: 31 Aug 2025 | Test/info prep: Cut-e | Written answers asked for on the application | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 144
+    },
+    {
+      "firm": "Nomura",
+      "title": "2027 - Explore Nomura - SEO Programme",
+      "type": "insight",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-08-31",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://nomuracampus.tal.net/vx/lang-en-GB/mobile-0/appcentre-1/brand-4/user-598163/xf-1181ef381c7b/candidate/so/pm/1/pl/1/opp/1476-2027-Explore-Nomura-SEO-Programme-London/en-GB",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": "SEO London",
+      "stages": [
+        "Online assessment",
+        "Interview"
+      ],
+      "offers_out": false,
+      "admin_notes": "Category: Middle Market | Last year opened: 31 Aug 2025 | Test/info prep: Cut-e | Eligibility: SEO London | Written answers asked for on the application | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 145
+    },
+    {
+      "firm": "Capula Investment Management",
+      "title": "Discover Capula - London",
+      "type": "insight",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-12-09",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://apply.workable.com/capula-investment-management-ltd/j/67C15133C9/",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [
+        "Online assessment",
+        "Interview"
+      ],
+      "offers_out": false,
+      "admin_notes": "Category: Buy-Side | Last year opened: 11 Feb 2026 | Written answers asked for on the application | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 146
+    },
+    {
+      "firm": "Citadel",
+      "title": "Fixed Income and Macro Central Bank Challenge",
+      "type": "insight",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-11-23",
+      "deadline": "2027-01-29",
+      "deadline_type": "fixed",
+      "date_certainty": "expected",
+      "apply_url": "https://www.citadel.com/careers/programs-and-events/the-fixed-income-macro-central-bank-challenge/",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Category: Buy-Side | Last year opened: 27 Jan 2026 | Test/info prep: Wonderlic | Link check 20 Dec 2026: live in Chrome. London competition 15-17 Apr 2027, deadline 29 Jan 2027 match (New York has a separate competition)",
+      "sheet_row": 147
+    },
+    {
+      "firm": "Citadel",
+      "title": "Discover Citadel | Citadel Securities",
+      "type": "insight",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-10-05",
+      "deadline": "2027-01-29",
+      "deadline_type": "fixed",
+      "date_certainty": "expected",
+      "apply_url": "https://www.citadelsecurities.com/careers/programs-and-events/discover-citadel-securities/",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Category: Buy-Side | Last year opened: 31 Oct 2025 | Test/info prep: Wonderlic | Acceptance rate: 72/3500 (~2%) | Link check 20 Dec 2026: live in Chrome, Discover EMEA is in London, 29 Jan 2027 deadline matches",
+      "sheet_row": 148
+    },
+    {
+      "firm": "Fidelity International",
+      "title": "2027 Spring Insight Programme",
+      "type": "spring_week",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-11-13",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://fidelityinternational.tal.net/vx/lang-en-GB/mobile-0/brand-5/candidate/so/pm/1/pl/1/opp/1451-2027-Spring-Insight-Programme-London-UK/en-GB",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [
+        "Online assessment",
+        "Interview"
+      ],
+      "offers_out": false,
+      "admin_notes": "Category: Asset Management | Last year opened: 1 Dec 2025 | Test/info prep: Proprietary | Written answers asked for on the application | Closing date 31 Jan from Fidelity's own page (year not stated) | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 149
+    },
+    {
+      "firm": "Fidelity International",
+      "title": "2027 Women in Investment Management Spring Insight Programme",
+      "type": "spring_week",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-11-13",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://fidelityinternational.tal.net/vx/lang-en-GB/mobile-0/brand-5/candidate/so/pm/1/pl/1/opp/1452-2027-Women-in-Investment-Management-Spring-Insight-Programme-London-UK/en-GB",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": "Women",
+      "stages": [
+        "Online assessment",
+        "Interview"
+      ],
+      "offers_out": false,
+      "admin_notes": "Category: Asset Management | Last year opened: 1 Dec 2025 | Test/info prep: Proprietary | Eligibility: Women | Written answers asked for on the application | Closing date 31 Jan from Fidelity's own page (year not stated) | Link not opened separately (same Fidelity site as the row above) | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 150
+    },
+    {
+      "firm": "EY",
+      "title": "Discover EY – Black Heritage in Business – 2027",
+      "type": "insight",
+      "status": "live",
+      "locations": [
+        "Multiple UK locations (see EY listing)"
+      ],
+      "opens_on": "2026-10-15",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://ukstudents.ey.com/?jobs=%26program%5B%5D%3D73%26sub-business-area%5B%5D%3D224&paged=0",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": "Black Heritage",
+      "stages": [
+        "Online assessment",
+        "HireVue video interview"
+      ],
+      "offers_out": true,
+      "admin_notes": "Category: Big 4 | Last year opened: 12 Oct 2025 | Test/info prep: Cappfinity | Eligibility: Black Heritage | Link is a filtered EY job list, not one posting | Offers already out, so places may be gone | Link check 20 Dec 2026: page loads, listing filter, location not confirmed",
+      "sheet_row": 151
+    },
+    {
+      "firm": "PwC",
+      "title": "Black Talent in Business",
+      "type": "insight",
+      "status": "live",
+      "locations": [
+        "Multiple UK locations (see PwC listing)"
+      ],
+      "opens_on": "2026-10-07",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://jobs.pwc.co.uk/earlycareers/uk/en/search-results?keywords=%22black+talent+in+business%22",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": "Black Heritage",
+      "stages": [
+        "Online assessment",
+        "HireVue video interview",
+        "Assessment centre"
+      ],
+      "offers_out": false,
+      "admin_notes": "Category: Big 4 | Last year opened: 5 Oct 2025 | Test/info prep: SHL | Eligibility: Black Heritage | Link is a PwC search-results page, not one posting | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 152
+    },
+    {
+      "firm": "PwC",
+      "title": "Women in Business",
+      "type": "insight",
+      "status": "live",
+      "locations": [
+        "Multiple UK locations (see PwC listing)"
+      ],
+      "opens_on": "2026-10-07",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://jobs.pwc.co.uk/earlycareers/uk/en/search-results?keywords=%22women+in+business%22",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": "Women",
+      "stages": [
+        "Online assessment",
+        "HireVue video interview",
+        "Assessment centre"
+      ],
+      "offers_out": false,
+      "admin_notes": "Category: Big 4 | Last year opened: 5 Oct 2025 | Test/info prep: SHL | Eligibility: Women | Link is a PwC search-results page, not one posting | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 153
+    },
+    {
+      "firm": "PwC",
+      "title": "Advancing Social Mobility",
+      "type": "insight",
+      "status": "live",
+      "locations": [
+        "Multiple UK locations (see PwC listing)"
+      ],
+      "opens_on": "2026-10-07",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://jobs.pwc.co.uk/earlycareers/uk/en/search-results?keywords=%22advancing+social+mobility%22",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": "Social Mobility",
+      "stages": [
+        "Online assessment",
+        "HireVue video interview",
+        "Assessment centre"
+      ],
+      "offers_out": false,
+      "admin_notes": "Category: Big 4 | Last year opened: 5 Oct 2025 | Test/info prep: SHL | Eligibility: Social Mobility | Link is a PwC search-results page, not one posting | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 154
+    },
+    {
+      "firm": "Citadel Securities",
+      "title": "Citadel Securities Spark",
+      "type": "insight",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-12-16",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://www.citadelsecurities.com/careers/programs-and-events/citadel-securities-spark/apply-london/",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Category: Trading and Quant | Link check 20 Dec 2026: live in Chrome, London and dates match. Page shows deadline 19 Feb 2027",
+      "sheet_row": 155
+    },
+    {
+      "firm": "DRW",
+      "title": "Discover DRW",
+      "type": "insight",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-12-14",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://job-boards.greenhouse.io/drweng/jobs/8485009",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [
+        "Online assessment",
+        "Interview"
+      ],
+      "offers_out": false,
+      "admin_notes": "Category: Trading and Quant | Last year opened: 15 Dec 2025 | Written answers asked for on the application | Acceptance rate: 20/1400 (~1%) | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 156
+    },
+    {
+      "firm": "Hudson River Trading",
+      "title": "Explore HRT",
+      "type": "insight",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-12-12",
+      "deadline": null,
+      "deadline_type": "unknown",
+      "date_certainty": "expected",
+      "apply_url": "https://www.hudsonrivertrading.com/hrt-job/explore-hrt/",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [
+        "Online assessment"
+      ],
+      "offers_out": false,
+      "admin_notes": "Category: Trading and Quant | Last year opened: 6 Feb 2026 | Link check 20 Dec 2026: live in Chrome, London listed (also New York, Singapore)",
+      "sheet_row": 157
+    },
+    {
+      "firm": "GSA Capital",
+      "title": "General Trading & Technology Insight Programme - 2027",
+      "type": "insight",
+      "status": "live",
+      "locations": [
+        "London"
+      ],
+      "opens_on": "2026-10-08",
+      "deadline": null,
+      "deadline_type": "rolling",
+      "date_certainty": "expected",
+      "apply_url": "https://job-boards.greenhouse.io/embed/job_app?for=gsacapital&token=8870173002",
+      "source_note": null,
+      "verified": false,
+      "last_checked_on": "2026-12-20",
+      "cv_requirement": "required",
+      "cover_letter_requirement": "not_required",
+      "eligibility": null,
+      "stages": [],
+      "offers_out": false,
+      "admin_notes": "Category: Trading and Quant | Last year opened: 7 Oct 2025 | Link check 20 Dec 2026: live, title, location and deadline match page",
+      "sheet_row": 158
+    }
+  ]
+}

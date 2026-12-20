@@ -279,3 +279,18 @@ a.icd-theme-opt{text-decoration:none;color:inherit}
 .icd .ic-titles h1 .ic-crawl,.ia .ic-titles h1 .ic-crawl,.icdd.icdd .ic-titles h1 .ic-crawl{display:inline;color:#f07a30;font-size:inherit}
 .icd .ft-row .icd-c-kind{overflow:visible;padding:0 0 6px;margin-bottom:-6px}
 .icd .ft-row .icd-c-kind .ft-kind{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* "Offers out" tag: a quiet label, not an alert. */
+.offers-tag { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: #f3ece4; color: #8a5a2b; font-size: 11px; font-weight: 600; font-style: normal; vertical-align: 1px; }
+.offers-note { margin: 4px 0 0; color: #8a5a2b; font-size: 13px; font-weight: 600; }
+
+/* Sub-options under "Internships" in the Job types filter. */
+.ft-sub { margin-left: 18px; }
+
+/* "New" tag for roles opened in the last 3 days, and the small "opened ... ago" line. */
+.new-tag { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: #e3f3e8; color: #1f7a3d; font-size: 11px; font-weight: 700; font-style: normal; vertical-align: 1px; }
+.opened-ago { display: block; color: #8b8b95; font-size: 12px; font-weight: 500; }
+
+/* Filter built into the Date column heading. */
+.date-filter { font: inherit; color: inherit; background: transparent; border: 0; padding: 0 14px 0 0; cursor: pointer; font-weight: inherit; text-transform: inherit; letter-spacing: inherit; }
+.date-filter:focus-visible { outline: 2px solid #e8742f; outline-offset: 2px; border-radius: 4px; }

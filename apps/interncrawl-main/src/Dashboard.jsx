@@ -25,8 +25,11 @@ const COLS = [
 const OUTCOME = ['outcome', 'offer', 'rejected']
 const colOf = dbStage => (OUTCOME.includes(dbStage) ? 'outcome' : (COLS.find(c => c.db === dbStage) || COLS[0]).id)
 const dbOf = id => COLS.find(c => c.id === id).db
-const KINDS = [['summer_internship', 'Internship'], ['placement', 'Placement'], ['spring_week', 'Spring week'], ['graduate', 'Graduate'], ['other', 'Other']]
-const KIND_LABEL = Object.fromEntries(KINDS)
+const KINDS = [['summer_internship', 'Summer internship'], ['off_cycle', 'Off-cycle internship'], ['placement', 'Placement'], ['spring_week', 'Spring week'], ['insight', 'Insight'], ['graduate', 'Graduate'], ['other', 'Other']]
+// "Internships" is a group in the filter: Summer internship and Off-cycle internship sit under it.
+const INTERN_SUB = ['summer_internship', 'off_cycle']
+// Short names for the small type pill (the filter uses the full names).
+const KIND_LABEL = { ...Object.fromEntries(KINDS), summer_internship: 'Internship', off_cycle: 'Off-cycle' }
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const DAY = 86400000
 
@@ -55,6 +58,9 @@ function viewRole(r, history, now) {
     checked: r.last_checked_on, lastYear: past ? fmt(past.opened_on) : null, raw: r,
     certainty: r.date_certainty || null, eligibility: r.eligibility || null,
     cv: r.cv_requirement, coverLetter: r.cover_letter_requirement, otherReq: r.other_requirements || null,
+    offersOut: !!r.offers_out,
+    openedAgo: r.opens_on && r.status === 'live' ? Math.max(0, Math.round((startOfToday() - parseDate(r.opens_on)) / DAY)) : null,
+    isNew: !!r.opens_on && r.status === 'live' && (startOfToday() - parseDate(r.opens_on)) / DAY <= 3,
   }
 }
 // The same shape for a role the student added themselves (it lives only in applications).
@@ -113,6 +119,7 @@ export default function Dashboard({ session }) {
   const [locs, setLocs] = useState(new Set())
   const [open, setOpen] = useState({ status: true, sector: true, firm: false, loc: true, type: true })
   const [view, setView] = useState('all')
+  const [dateF, setDateF] = useState('all') // all | recent (opened in the past week) | closing (closes within two weeks)
   const [asked, setAsked] = useState(null) // role the student just went to apply for
   const [modal, setModal] = useState(null) // { roleId } or { appId }: the role panel shown full screen
   const [over, setOver] = useState(null)
@@ -204,12 +211,15 @@ export default function Dashboard({ session }) {
   // ---- Tracker data
   const views = useMemo(() => (data?.roles || []).map(r => viewRole(r, data.history, now)).filter(v => v.state !== 'closed'), [data, now])
   const counts = { all: views.length, live: views.filter(v => v.state === 'live').length, opening: views.filter(v => v.state === 'opening').length }
+  const isRecent = v => v.state === 'live' && v.openedAgo != null && v.openedAgo <= 7
+  const isClosing = v => { if (v.state !== 'live' || !v.deadline) return false; const n = Math.round((parseDate(v.deadline) - startOfToday()) / DAY); return n >= 0 && n <= 14 }
   const sectorOf = v => v.raw.firms?.sector || 'Other'
   const locsOf = v => (v.raw.locations || [])
   const q = filter.trim().toLowerCase()
   // Does a role pass every filter except the one named in `skip`? (used for the counts beside each option)
   const passes = (v, skip) =>
     (skip === 'view' || view === 'all' || v.state === view) &&
+    (skip === 'date' || skip === 'view' || dateF === 'all' || (dateF === 'recent' ? isRecent(v) : isClosing(v))) &&
     (skip === 'type' || !kinds.size || kinds.has(v.raw.type)) &&
     (skip === 'sector' || !sectors.size || sectors.has(sectorOf(v))) &&
     (skip === 'firm' || !firmsSel.size || firmsSel.has(v.firm)) &&
@@ -225,11 +235,13 @@ export default function Dashboard({ session }) {
     firm: facet('firm', v => [v.firm]).sort((a, b) => a[0].localeCompare(b[0])),
     loc: facet('loc', locsOf).sort((a, b) => a[0].localeCompare(b[0])),
     type: KINDS.map(([k, label]) => [k, label, views.filter(v => passes(v, 'type') && v.raw.type === k).length]).filter(t => t[2] > 0 || kinds.has(t[0])),
+    recent: views.filter(v => passes(v, 'date') && isRecent(v)).length,
+    internships: views.filter(v => passes(v, 'type') && INTERN_SUB.includes(v.raw.type)).length,
     view: Object.fromEntries(['all', 'live', 'opening'].map(id => [id, views.filter(v => passes(v, 'view') && (id === 'all' || v.state === id)).length])),
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), [views, view, kinds, sectors, firmsSel, locs, filter])
-  const activeFilters = kinds.size + sectors.size + firmsSel.size + locs.size + (view !== 'all' ? 1 : 0)
-  const clearFilters = () => { setKinds(new Set()); setSectors(new Set()); setFirmsSel(new Set()); setLocs(new Set()); setView('all'); setFilter('') }
+  }), [views, view, dateF, kinds, sectors, firmsSel, locs, filter])
+  const activeFilters = kinds.size + sectors.size + firmsSel.size + locs.size + (view !== 'all' ? 1 : 0) + (dateF !== 'all' ? 1 : 0)
+  const clearFilters = () => { setKinds(new Set()); setSectors(new Set()); setFirmsSel(new Set()); setLocs(new Set()); setView('all'); setDateF('all'); setFilter('') }
   const flip = (set, setter) => k => setter(prev => { const n = new Set(prev); n.has(k) ? n.delete(k) : n.add(k); return n })
   const rows = useMemo(() => {
     const far = 8.64e15
@@ -239,11 +251,12 @@ export default function Dashboard({ session }) {
     const op = v => v.opensAt ?? far
     if (sort === 'closing') list = [...list].sort(by(dl))
     else if (sort === 'opening') list = [...list].sort(by(op))
+    else if (sort === 'newest') list = [...list].sort((a, b) => (b.opensAt && b.state === 'live' ? b.opensAt : -1) - (a.opensAt && a.state === 'live' ? a.opensAt : -1))
     else if (sort === 'firm') list = [...list].sort(by(v => v.firm.toLowerCase()))
-    else list = [...list].sort((a, b) => (a.state === 'live' ? 0 : 1) - (b.state === 'live' ? 0 : 1) || (a.state === 'live' ? dl(a) - dl(b) : op(a) - op(b)))
+    else list = [...list].sort((a, b) => (a.offersOut ? 1 : 0) - (b.offersOut ? 1 : 0) || (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0) || (a.state === 'live' ? 0 : 1) - (b.state === 'live' ? 0 : 1) || (a.state === 'live' ? dl(a) - dl(b) : op(a) - op(b)))
     return list
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [views, view, kinds, sectors, firmsSel, locs, filter, sort])
+  }, [views, view, dateF, kinds, sectors, firmsSel, locs, filter, sort])
   const selected = rows.find(v => v.id === sel) || null
 
   // ---- Applications board: roles from watched firms not yet applied for (plus anything saved).
@@ -348,13 +361,21 @@ export default function Dashboard({ session }) {
                       <aside className="ft-side" aria-label="Filters">
                         <button type="button" className="ft-clear" disabled={!activeFilters} onClick={clearFilters}>Clear all filters{activeFilters ? ` (${activeFilters})` : ''}</button>
                         <FacetGroup title="Status" open={open.status} onToggle={() => setOpen(o => ({ ...o, status: !o.status }))}>
-                          {[['all', 'All'], ['live', 'Live'], ['opening', 'Opening soon']].map(([id, label]) => (
-                            <FacetOpt key={id} on={view === id} count={facets.view[id]} onClick={() => setView(id)}>{label}</FacetOpt>
+                          {[['all', 'All'], ['live', 'Live'], ['recent', 'Opened recently']].map(([id, label]) => (
+                            <FacetOpt key={id} on={id === 'recent' ? dateF === 'recent' : view === id && dateF !== 'recent'} count={id === 'recent' ? facets.recent : facets.view[id]}
+                              onClick={() => { if (id === 'recent') { setView('all'); setDateF(dateF === 'recent' ? 'all' : 'recent') } else { setView(id); if (dateF === 'recent') setDateF('all') } }}>{label}</FacetOpt>
                           ))}
                         </FacetGroup>
                         <FacetGroup title="Job types" open={open.type} onToggle={() => setOpen(o => ({ ...o, type: !o.type }))}>
                           <FacetOpt on={!kinds.size} onClick={() => setKinds(new Set())}>All</FacetOpt>
-                          {facets.type.map(([k, label, n]) => <FacetOpt key={k} on={kinds.has(k)} count={n} onClick={() => flip(kinds, setKinds)(k)}>{label}</FacetOpt>)}
+                          {facets.internships > 0 && (
+                            <FacetOpt on={INTERN_SUB.every(k => kinds.has(k))} count={facets.internships}
+                              onClick={() => setKinds(prev => { const n = new Set(prev); const all = INTERN_SUB.every(k => n.has(k)); INTERN_SUB.forEach(k => (all ? n.delete(k) : n.add(k))); return n })}>Internships</FacetOpt>
+                          )}
+                          {facets.type.filter(t => INTERN_SUB.includes(t[0])).map(([k, label, n]) => (
+                            <div className="ft-sub" key={k}><FacetOpt on={kinds.has(k)} count={n} onClick={() => flip(kinds, setKinds)(k)}>{label}</FacetOpt></div>
+                          ))}
+                          {facets.type.filter(t => !INTERN_SUB.includes(t[0])).map(([k, label, n]) => <FacetOpt key={k} on={kinds.has(k)} count={n} onClick={() => flip(kinds, setKinds)(k)}>{label}</FacetOpt>)}
                         </FacetGroup>
                         <FacetGroup title="Sectors" open={open.sector} onToggle={() => setOpen(o => ({ ...o, sector: !o.sector }))}>
                           <FacetOpt on={!sectors.size} onClick={() => setSectors(new Set())}>All</FacetOpt>
@@ -375,7 +396,7 @@ export default function Dashboard({ session }) {
                           <p className="ft-count" role="status"><b>{rows.length}</b> {rows.length === 1 ? 'role' : 'roles'}</p>
                           <label className="icd-sort"><span className="sr-only">Sort roles</span>
                             <select value={sort} onChange={e => setSort(e.target.value)}>
-                              <option value="recommended">Recommended</option><option value="closing">Closing soonest</option>
+                              <option value="recommended">Recommended</option><option value="newest">Recently opened</option><option value="closing">Closing soonest</option>
                               <option value="opening">Opening soonest</option><option value="firm">Firm A–Z</option>
                             </select>
                           </label>
@@ -383,7 +404,7 @@ export default function Dashboard({ session }) {
                         {data && rows.length === 0 && <p className="icd-bcol-empty" style={{ padding: 18 }}>{views.length ? 'No roles match those filters.' : 'No roles have been added yet.'}</p>}
                         {rows.length > 0 && (
                           <div className="icd-lhead ft-lhead" aria-hidden="true">
-                            <span>Role</span><span>Type</span><span>Status</span><span>Date</span><span>Link</span><span className="icd-lh-star">Add to watchlist</span><span />
+                            <span>Role</span><span>Type</span><span>Status</span><span><select className="date-filter" aria-label="Filter by date" value={dateF} onChange={e => setDateF(e.target.value)}><option value="all">Date</option><option value="recent">Opened recently</option><option value="closing">Closing soon</option></select></span><span>Link</span><span className="icd-lh-star">Add to watchlist</span><span />
                           </div>
                         )}
                         <ul className="ft-list" onKeyDown={onListKey}>
@@ -398,10 +419,10 @@ export default function Dashboard({ session }) {
                                 <div id={'opt-' + v.id} role="button" tabIndex={0} aria-expanded={isOpen} aria-controls={'det-' + v.id} className={'icd-row ft-row' + (isOpen ? ' is-sel' : '')}
                                   onClick={() => setSel(isOpen ? null : v.id)}
                                   onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSel(isOpen ? null : v.id) } }}>
-                                  <span className="icd-row-t"><b>{v.firm}</b><span>{v.position}</span></span>
+                                  <span className="icd-row-t"><b>{v.firm}{v.isNew && <em className="new-tag">New</em>}{v.offersOut && <em className="offers-tag">Offers out</em>}</b><span>{v.position}</span></span>
                                   <span className="icd-c-kind"><span className="ft-kind" data-kind={v.kindKey}>{v.kind}</span></span>
                                   <span className="icd-c-st"><strong className={stClass}>{stText}</strong></span>
-                                  <span className="icd-c-date"><span>{d.text}</span></span>
+                                  <span className="icd-c-date"><span>{d.text}</span>{v.openedAgo != null && <small className="opened-ago">{v.openedAgo === 0 ? 'Opened today' : v.openedAgo === 1 ? 'Opened yesterday' : `Opened ${v.openedAgo} days ago`}</small>}</span>
                                   <span className="icd-c-go">
                                     {v.link && <a className="icd-link" href={v.link} target="_blank" rel="noopener noreferrer" aria-label={`Open ${v.firm} ${v.position} on their site`}
                                       onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}>View ↗</a>}
@@ -596,7 +617,7 @@ function RolePanel({ v, now, app, busy, asked, onAsk, onNo, onApplied }) {
     ['Deadline', v.deadlineType === 'rolling' ? 'Rolling' : v.deadline ? fmt(v.deadline) : CHECK],
     ...(v.eligibility ? [['Eligible', v.eligibility]] : []),
     ['CV', reqText(v.cv)],
-    ['Cover letter', reqText(v.coverLetter)],
+    ...(v.coverLetter === 'required' || v.coverLetter === 'not_required' ? [['Cover letter', reqText(v.coverLetter)]] : []),
     ...(v.otherReq ? [['Also needed', v.otherReq]] : []),
     ...(v.lastYear ? [['Last year', `Opened ${v.lastYear}`]] : []),
   ]
@@ -640,6 +661,7 @@ function RolePanel({ v, now, app, busy, asked, onAsk, onNo, onApplied }) {
         <div className="rp-id">
           <h3 className="rp-firm">{v.firm}</h3>
           <p className="rp-sub">{v.position}{v.location ? ` · ${v.location}` : ''}</p>
+          {v.offersOut && <p className="offers-note">Offers out: places may be filled</p>}
         </div>
         <span className={'rp-status ' + stClass}>{stText}</span>
       </div>

@@ -4,6 +4,8 @@ export const TYPE_LABEL = {
   spring_week: 'Spring week',
   summer_internship: 'Summer internship',
   placement: 'Placement',
+  insight: 'Insight',
+  off_cycle: 'Off-cycle',
   graduate: 'Graduate',
   other: 'Other',
 }

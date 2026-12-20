@@ -9,9 +9,12 @@ const Dashboard = lazy(() => import('./Dashboard.jsx'))
 // Override with VITE_STUDYSTYLE_SIGNIN_URL (e.g. a full address in dev).
 const SIGNIN_URL = import.meta.env.VITE_STUDYSTYLE_SIGNIN_URL || '/signin/'
 
-// While this is false, nobody needs to sign in: the dashboard opens straight away
-// with sample data (nothing is saved). Set it back to true to bring sign-in back.
-const REQUIRE_SIGNIN = false
+// Real data is only readable by signed-in students, so sign-in is required. For design
+// work on this computer only, adding ?mock to the address skips sign-in and shows the
+// cleaned sheet as sample data (nothing is read from or saved to Supabase). The
+// ?mock shortcut does not exist in the production build.
+const MOCK = import.meta.env.DEV && new URLSearchParams(window.location.search).has('mock')
+const REQUIRE_SIGNIN = !MOCK
 
 function signInAddress() {
   const back = window.location.pathname + window.location.search + window.location.hash

@@ -23,6 +23,14 @@ const tables = {
   role_history: [{ firm_id: 'f4', title: 'Audit Summer Internship', type: 'summer_internship', opened_on: day(-365), closed_on: day(-340), year: new Date().getFullYear() - 1 }],
   profiles: [{ id: 'preview', full_name: 'Preview', is_admin: false }],
 }
+// Open the page with ?mock to see the real roles from the cleaned sheet (nothing is saved).
+if (import.meta.env.DEV && typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('mock')) {
+  const m = await import('./previewData.js')
+  const byId = Object.fromEntries(m.mockFirms.map(f => [f.id, f]))
+  tables.firms = m.mockFirms
+  tables.roles = m.mockRoles.map(r => ({ ...r, firms: byId[r.firm_id] }))
+  tables.role_history = []
+}
 let n = 0
 
 function builder(table) {
