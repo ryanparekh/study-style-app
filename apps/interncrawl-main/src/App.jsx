@@ -19,6 +19,9 @@ export default function App() {
   const [session, setSession] = useState(null)
   const [ready, setReady] = useState(false)
   const [recovering, setRecovering] = useState(false) // arrived from a password-reset email
+  // 'checking' | 'needed' | 'done': has this student told us their year and what they want?
+  const [about, setAbout] = useState('checking')
+  const userId = session?.user?.id
 
   useEffect(() => {
     if (!configured) { setReady(true); return }
@@ -33,6 +36,18 @@ export default function App() {
     return () => sub.subscription.unsubscribe()
   }, [])
 
+  // Students who signed in with Google skip the create-account form, so on first sign-in
+  // we ask the same questions once. "Skip for now" is remembered on this browser only.
+  useEffect(() => {
+    if (!REQUIRE_SIGNIN || !userId) return
+    if (localStorage.getItem('ic-skip-about-' + userId)) { setAbout('done'); return }
+    let live = true
+    setAbout('checking')
+    supabase.from('profiles').select('year_of_study').eq('id', userId).maybeSingle()
+      .then(({ data }) => { if (live) setAbout(data && !data.year_of_study ? 'needed' : 'done') })
+    return () => { live = false }
+  }, [userId])
+
   if (!configured && REQUIRE_SIGNIN) {
     return (
       <Shell>
@@ -46,6 +61,8 @@ export default function App() {
   if (REQUIRE_SIGNIN && !ready) return <Shell><p className="muted">Loading…</p></Shell>
   if (REQUIRE_SIGNIN && recovering && session) return <Shell><NewPassword onDone={() => setRecovering(false)} /></Shell>
   if (REQUIRE_SIGNIN && !session) return <Shell><AuthForms /></Shell>
+  if (REQUIRE_SIGNIN && about === 'checking') return <Shell><p className="muted">Loading…</p></Shell>
+  if (REQUIRE_SIGNIN && about === 'needed') return <Shell><AboutYou session={session} onDone={() => setAbout('done')} /></Shell>
   return <Suspense fallback={<Shell><p className="muted">Loading…</p></Shell>}><Dashboard session={REQUIRE_SIGNIN ? session : null} /></Suspense>
 }
 
@@ -163,6 +180,50 @@ function AuthForms() {
         <button type="submit" disabled={busy || !email || !password}>{busy ? 'Signing in…' : 'Sign in'}</button>
       </form>
       <div className="links"><button type="button" className="link" onClick={() => go('signup')}>Create an account</button></div>
+    </>
+  )
+}
+
+// One-off "tell us about yourself" step, shown to students who have no year of study saved
+// (mainly first-time Google sign-ins). Saved to their own profile row only.
+function AboutYou({ session, onDone }) {
+  const meta = session.user.user_metadata || {}
+  const [name, setName] = useState(meta.full_name || meta.name || '')
+  const [year, setYear] = useState('')
+  const [wants, setWants] = useState(new Set())
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const flip = k => setWants(prev => { const n = new Set(prev); n.has(k) ? n.delete(k) : n.add(k); return n })
+  async function save(e) {
+    e.preventDefault(); setBusy(true); setError('')
+    const { error: err } = await supabase.from('profiles')
+      .update({ full_name: name.trim().slice(0, 100) || null, year_of_study: year, target_roles: [...wants] })
+      .eq('id', session.user.id)
+    if (err) { setError('Could not save that. Please try again.'); setBusy(false) } else onDone()
+  }
+  function skip() { localStorage.setItem('ic-skip-about-' + session.user.id, '1'); onDone() }
+  return (
+    <>
+      <h1>A little about you</h1>
+      <p className="muted">This helps us tailor the dashboard to you.</p>
+      <form onSubmit={save}>
+        <label>Full name<input type="text" autoComplete="name" required maxLength={100} value={name} onChange={e => setName(e.target.value)} /></label>
+        <label>Year of study
+          <select required value={year} onChange={e => setYear(e.target.value)}>
+            <option value="" disabled>Choose one</option>
+            {YEARS.map(y => <option key={y} value={y}>{y}</option>)}
+          </select>
+        </label>
+        <fieldset className="wants">
+          <legend>What are you looking for? <span className="muted">(pick any)</span></legend>
+          {WANTS.map(([k, label]) => (
+            <label key={k} className="want"><input type="checkbox" checked={wants.has(k)} onChange={() => flip(k)} />{label}</label>
+          ))}
+        </fieldset>
+        {error && <p className="error" role="alert">{error}</p>}
+        <button type="submit" disabled={busy || !name.trim() || !year}>{busy ? 'Saving…' : 'Continue'}</button>
+      </form>
+      <div className="links"><button type="button" className="link" onClick={skip}>Skip for now</button></div>
     </>
   )
 }
