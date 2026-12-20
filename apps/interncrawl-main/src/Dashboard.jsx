@@ -124,6 +124,7 @@ export default function Dashboard({ session }) {
   const [modal, setModal] = useState(null) // { roleId } or { appId }: the role panel shown full screen
   const [over, setOver] = useState(null)
   const searchRef = useRef(null)
+  const seeded = useRef(false) // job-type filter is pre-set from their sign-up choices only once
 
   const load = useCallback(async () => {
     const [roles, firms, watch, apps, hist, prof] = await Promise.all([
@@ -132,12 +133,18 @@ export default function Dashboard({ session }) {
       supabase.from('watchlist').select('firm_id'),
       supabase.from('applications').select('*').order('created_at', { ascending: false }),
       supabase.from('role_history').select('firm_id, title, type, opened_on, closed_on, year'),
-      supabase.from('profiles').select('full_name, is_admin').eq('id', userId).single(),
+      supabase.from('profiles').select('full_name, is_admin, target_roles').eq('id', userId).single(),
     ])
     const failed = [roles, firms, watch, apps, hist].find(r => r.error)
     if (failed) { setError(`Could not load your data: ${failed.error.message}`); return }
     setError('')
     setProfile(prof.data)
+    // Start with the kinds of role they said they want. They can untick or clear it any time.
+    if (!seeded.current) {
+      seeded.current = true
+      const want = (prof.data?.target_roles || []).filter(k => KINDS.some(([key]) => key === k))
+      if (want.length) setKinds(new Set(want))
+    }
     setData({ roles: roles.data, firms: firms.data, watched: new Set(watch.data.map(w => w.firm_id)), applications: apps.data, history: hist.data })
   }, [userId])
   useEffect(() => { load() }, [load])
