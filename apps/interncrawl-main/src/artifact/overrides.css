@@ -99,3 +99,183 @@ a.icd-theme-opt{text-decoration:none;color:inherit}
   .icd .ft-row .icd-c-kind,.icd .ft-row .icd-c-date{display:none}
   .icd .ft-drop .ic-facts{grid-template-columns:1fr}
 }
+
+/* =====================================================================
+   Ported from the reviewed 8082 page (20 Dec 2026)
+   ===================================================================== */
+/* Roles list: hairline rows instead of cards; the open role is a soft grey surface, no border */
+.icd .ft-list{gap:0}
+.icd .ft-item{background:transparent;box-shadow:none;border-radius:12px;border-top:1px solid #14111014}
+.icd .ft-item:first-child{border-top:0}
+.icd .ft-item.is-open{box-shadow:none;background:#f6f7f9}
+.icd .ft-row,.icd .ft-lhead{grid-template-columns:minmax(0,2.2fr) minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.4fr) 56px 76px 24px}
+.icd .ft-row:hover,.icd .ft-row.is-sel{background:#f6f7f9}
+.icd .ft-row.is-sel:after{display:none}
+.icd .ft-row:focus-visible{outline:2px solid #14111033;outline-offset:-2px}
+.icd .ft-lhead{display:grid;gap:12px;align-items:end;padding:0 14px 6px;font:700 12.5px/1.15 var(--font-sans);color:var(--icd-body);letter-spacing:.01em;text-transform:none}
+.icd .ft-lhead .icd-lh-star{text-align:center}
+.icd .ft-drop{padding:4px 12px 14px;border-top:0}
+/* Type: soft colour blocks, like the practice links */
+.icd .ft-kind{--pc:#8a93a0;display:inline-block;max-width:100%;box-sizing:border-box;padding:5px 11px;border-radius:10px;font:700 13px/1.2 var(--font-sans);color:var(--icd-ink);background:color-mix(in srgb,var(--pc) 16%,transparent);box-shadow:0 4px 10px -4px color-mix(in srgb,var(--pc) 55%,transparent),0 1px 3px -1px color-mix(in srgb,var(--pc) 30%,transparent)}
+.icd .ft-kind[data-kind=placement]{--pc:#2f9e6a}
+.icd .ft-kind[data-kind=summer_internship]{--pc:#d9a21b}
+.icd .ft-kind[data-kind=spring_week]{--pc:#e0524a}
+.icd .ft-kind[data-kind=graduate]{--pc:#8a6ad8}
+/* Status and date: plain text; status is a coloured word */
+.icd .ft-row .icd-c-st strong{background:none;box-shadow:none;padding:0;border-radius:0;font-weight:700}
+.icd .ft-row .icd-c-st strong.is-livet,.icd .rp-status.is-livet{color:#238a58}
+.icd .ft-row .icd-c-st strong.is-opent,.icd .rp-status.is-opent{color:#6b7280}
+.icd .ft-row .icd-c-st strong.is-appt,.icd .rp-status.is-appt{color:#2f6fd6}
+.icd .ft-row .icd-c-date strong{color:inherit;background:none;padding:0;font-weight:inherit}
+.icd .ft-row .icd-c-go{text-align:left}
+.icd .ft-row .icd-c-go .icd-link{font-size:13px}
+.icd .ft-row .icd-c-star{justify-content:center}
+@media (max-width:900px){
+  .icd .ft-lhead{display:none}
+  .icd .ft-row{grid-template-columns:minmax(0,2fr) minmax(0,1.2fr) 40px 24px}
+  .icd .ft-row .icd-c-go{display:none}
+}
+/* ===== Role panel, design B: About this role | Your steps ===== */
+.icd .rp{background:#fff;border-radius:14px;padding:32px 40px;display:flex;flex-direction:column;gap:24px;font-family:var(--font-sans);color:#141110}
+.icd .rp-head{display:flex;align-items:center;gap:16px}
+.icd .rp-tile{flex:none;width:56px;height:56px;border-radius:12px;background:#ececec;display:grid;place-items:center;font:800 24px/1 var(--font-display);color:#141110}
+.icd .rp-id{flex:1;min-width:0}
+.icd .rp-firm{margin:0;font:800 30px/1.1 var(--font-display);letter-spacing:-.01em;color:#141110}
+.icd .rp-sub{margin:4px 0 0;font:400 15px/1.35 var(--font-sans);color:#5b6577}
+.icd .rp-status{flex:none;font:700 15px var(--font-sans);background:none;padding:0;box-shadow:none}
+.icd .rp-body{display:grid;grid-template-columns:5fr 7fr;gap:40px;align-items:start}
+.icd .rp-about{background:#faf7f2;border-radius:16px;padding:22px 26px}
+.icd .rp-h{margin:0;font:800 20px/1.2 var(--font-display);color:#141110;letter-spacing:0;text-transform:none}
+.icd .rp-rows{margin:8px 0 0}
+.icd .rp-row{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:11px 0;border-bottom:1px solid #e5e0d8}
+.icd .rp-row:last-child{border-bottom:0}
+.icd .rp-row dt{font:400 15px var(--font-sans);color:#5b6577}
+.icd .rp-row dd{margin:0;font:600 15px var(--font-sans);color:#141110;text-align:right}
+.icd .rp-steps .rp-h{margin-bottom:14px}
+.icd .rp-ol{list-style:none;margin:0;padding:0}
+.icd .rp-step{margin:0}
+.icd .rp-sq{display:block;margin:4px 0 4px 14px}
+.icd .rp-line{display:flex;align-items:center;gap:16px}
+.icd .rp-num{flex:none;width:44px;height:44px;box-sizing:border-box;border:2px solid #141110;display:grid;place-items:center;font:800 20px/1 var(--font-display);color:#141110;border-radius:14px 9px 15px 10px / 10px 14px 9px 15px}
+.icd .rp-step:nth-child(2) .rp-num{border-radius:10px 15px 9px 14px / 14px 9px 15px 10px}
+.icd .rp-step:nth-child(3) .rp-num{border-radius:15px 10px 14px 9px / 9px 15px 10px 14px}
+.icd .rp-step:nth-child(4) .rp-num{border-radius:10px 15px 9px 14px / 14px 9px 15px 10px}
+.icd .rp-step.is-cur .rp-num{border-color:#e8742f;background:#fbe5d9}
+.icd .rp-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.icd .rp-txt>b{font:800 18px/1.2 var(--font-display);color:#141110}
+.icd .rp-sl{font:400 14px/1.4 var(--font-sans);color:#5b6577}
+.icd .rp-cd{font-weight:700;color:#b4400f;font-variant-numeric:tabular-nums}
+.icd .rp-ask{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.icd .rp-ask>b{font:600 14px var(--font-sans);color:#141110}
+.icd .rp-ask-b{display:flex;gap:8px;flex-wrap:wrap}
+.icd .rp-yes,.icd .rp-no{all:unset;box-sizing:border-box;cursor:pointer;font:600 14px var(--font-sans);padding:8px 14px;border-radius:10px}
+.icd .rp-yes{background:#141110;color:#fff}
+.icd .rp-no{background:#f1efec;color:#141110}
+.icd .rp-yes:focus-visible,.icd .rp-no:focus-visible,.icd .rp-btn:focus-visible{outline:3px solid #141110;outline-offset:2px}
+.icd .rp-btn{flex:none;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;padding:12px 18px;border-radius:12px;font:600 15px var(--font-sans);text-decoration:none;--bg:#eee;--fg:#141110;--ar:#141110;background:var(--bg);color:var(--fg);transition:transform .15s}
+.icd .rp-btn svg{stroke:var(--ar);flex:none}
+.icd .rp-btn:hover{transform:translateY(-1px)}
+.icd .rp-btn[data-k=apply]{--bg:#c4470a;--fg:#fff;--ar:#fff}
+.icd .rp-btn[data-k=test]{--bg:#d7ebe0;--fg:#16382b;--ar:#1f6b4f;box-shadow:0 6px 16px rgba(40,120,90,.15)}
+.icd .rp-btn[data-k=hirevue]{--bg:#f4e7d3;--fg:#4a3208;--ar:#8a5a12;box-shadow:0 6px 16px rgba(138,90,18,.15)}
+.icd .rp-btn[data-k=assessment]{--bg:#f7dfe5;--fg:#5a1428;--ar:#a3304f;box-shadow:0 6px 16px rgba(163,48,79,.15)}
+@media (prefers-reduced-motion:reduce){.icd .rp-btn{transition:none}.icd .rp-btn:hover{transform:none}}
+@media (max-width:860px){
+  .icd .rp{padding:24px 20px}
+  .icd .rp-body{grid-template-columns:1fr;gap:28px}
+  .icd .rp-head{flex-wrap:wrap}
+  .icd .rp-line{flex-wrap:wrap}
+  .icd .rp-txt{flex:1 1 calc(100% - 60px)}
+  .icd .rp-btn{flex:1 1 100%;justify-content:center;min-height:44px;margin-left:60px}
+}
+@media (max-width:480px){.icd .rp-btn{margin-left:0}}
+.icd .rp-ask-b{flex-wrap:nowrap}
+.icd .rp-yes,.icd .rp-no{padding:7px 11px;font-size:13.5px;white-space:nowrap}
+/* "Did you apply?" buttons: bolder, Yes in orange */
+.icd .rp-yes,.icd .rp-no{font-weight:700}
+.icd .rp-yes{background:#c4470a;color:#fff}
+.icd .rp-yes:hover{background:#a93d08}
+
+/* ===== Applied status + full-screen role panel from the Applications board ===== */
+.rp-modal{position:fixed;inset:0;z-index:1000;background:rgba(20,17,16,.45);backdrop-filter:blur(3px);display:grid;place-items:center;padding:32px;overflow-y:auto;animation:rp-fade .18s ease-out}
+.rp-modal-box{position:relative;width:min(1180px,100%);max-height:calc(100vh - 64px);overflow-y:auto;border-radius:20px;background:#fff;box-shadow:0 30px 80px -20px rgba(20,17,16,.5)}
+.rp-modal-box .rp{border-radius:20px;padding:40px 48px}
+.rp-close{all:unset;box-sizing:border-box;position:absolute;top:16px;right:16px;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;cursor:pointer;color:#141110;background:#f1efec;z-index:1}
+.rp-close:hover{background:#e6e3de}
+.rp-close:focus-visible{outline:3px solid #141110;outline-offset:2px}
+.rp-modal-box .rp-head{padding-right:48px}
+@keyframes rp-fade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.rp-modal{animation:none}}
+@media (max-width:860px){.rp-modal{padding:0}.rp-modal-box{width:100%;max-height:100vh;min-height:100vh;border-radius:0}.rp-modal-box .rp{border-radius:0;padding:64px 20px 28px}}
+.icd.rp-portal{min-height:0;padding:0;position:static;background:none}
+
+/* Status colours: Opening soon = grey, Applied = blue */
+
+/* ===== Applications board: Watchlist | Applied | Online test | Interview | Assessment | Outcome ===== */
+.icd .icd-board.icd-board-6{grid-template-columns:repeat(6,minmax(170px,1fr));grid-auto-flow:row;grid-auto-columns:auto;overflow-x:auto}
+.icd .icd-board-6 .icd-bcol.is-watchcol{background:color-mix(in srgb,#f6f7f9 70%,transparent)}
+.icd .icd-board-6 .icd-bcol.is-watchcol .icd-bcol-empty{border-style:dashed}
+.icd .icd-board-6 .icd-bcard.is-watch dd.is-livet{color:#238a58;font-weight:700}
+.icd .icd-board-6 .icd-bcard.is-watch dd.is-opent{color:#6b7280;font-weight:700}
+.icd .icd-bresult{display:flex;flex-direction:column;gap:4px;margin:8px 0 6px}
+.icd .icd-bresult>span{font:700 11px var(--font-sans);letter-spacing:.06em;text-transform:uppercase;color:var(--icd-body)}
+.icd .icd-bresult select{width:100%;font:700 13px var(--font-sans);color:#141110;cursor:pointer;border:0;border-radius:10px;padding:7px 10px;background:#f1efec}
+.icd .icd-bresult.is-offer select{background:#d7ebe0;color:#16382b}
+.icd .icd-bresult.is-rej select{background:#f7dfe5;color:#5a1428}
+.icd .icd-bresult select:focus-visible{outline:3px solid #141110;outline-offset:2px}
+
+/* Final status colours (Live green, Opening soon grey, Applied blue) */
+.icd .rp-status.is-livet{color:#238a58}
+.icd .rp-status.is-opent{color:#6b7280}
+.icd .rp-status.is-appt{color:#2f6fd6}
+
+/* The sign-in screens' cartoon button style (styles.css) must not reach these dashboard controls */
+.icd .icd-star,.icd .icd-help-btn,.icd .ic-avatar.icd-profile-btn,
+.icd .icd-star:hover:not(:disabled),.icd .icd-help-btn:hover:not(:disabled),.icd .ic-avatar.icd-profile-btn:hover:not(:disabled),
+.icd .icd-star:active:not(:disabled),.icd .icd-help-btn:active:not(:disabled),.icd .ic-avatar.icd-profile-btn:active:not(:disabled){box-shadow:none;transform:none}
+.icd .ic-avatar.icd-profile-btn:hover,.icd .ic-avatar.icd-profile-btn[aria-expanded=true]{box-shadow:var(--icd-deep-glow);transform:scale(1.08)}
+
+/* No cartoon (hard offset) shadows anywhere on the dashboard. Buttons use the soft glow instead. */
+.icd .icd-add-btn,.icd .icd-add-btn:hover,.icd .icd-add-btn:active,.icd .icd-add-btn:active:not(:disabled){box-shadow:var(--icd-deep-glow);transform:none;border:0}
+.icd .icd-help-btn{padding:0}
+.icd .icd-toast button,.icd .icd-toast button:hover:not(:disabled),.icd .icd-toast button:active:not(:disabled){box-shadow:none;transform:none}
+
+/* No hard-shadow focus rings on fields, and no press-nudge on the tabs */
+.icd input:focus,.icd select:focus,.icd textarea:focus,.icd .add-dlg input:focus,.icd .add-dlg select:focus,
+.add-dlg input:focus,.add-dlg select:focus,.rp-portal select:focus{box-shadow:none}
+.icd .icd-tabs button,.icd .icd-tabs button:hover:not(:disabled),.icd .icd-tabs button:active:not(:disabled){transform:none;box-shadow:none}
+
+/* ===== Graphite foil background: a CSS version of the prismatic foil on 8082 =====
+   Pale slate base, diagonal fluted-glass streaks, and rainbow tints that drift slowly. */
+.icd[data-icd-theme=graphite] .ss-foil-static{
+  background:linear-gradient(160deg,#eef1f5 0%,#e4e9ef 55%,#d6dde6 100%)!important;overflow:hidden}
+.icd[data-icd-theme=graphite] .ss-foil-static::before,
+.icd[data-icd-theme=graphite] .ss-foil-static::after{content:"";position:absolute;inset:-25% -15%;pointer-events:none}
+/* fluted streaks */
+.icd[data-icd-theme=graphite] .ss-foil-static::before{
+  background:repeating-linear-gradient(121deg,#fff0 0 16px,#ffffff8c 30px,#9aa8bb29 46px,#fff0 66px)}
+/* prism tints: rainbow bands that sit mostly near the edges */
+.icd[data-icd-theme=graphite] .ss-foil-static::after{
+  background:
+   linear-gradient(121deg,#0000 0 2%,#6fb0f08f 4.5%,#6fe3c48a 7%,#b08cf28c 9.5%,#f598cf85 12%,#f8de8a70 14.5%,#0000 18%),
+   linear-gradient(121deg,#0000 0 38%,#6fb0f052 40%,#b08cf257 42%,#f598cf4d 44%,#0000 46.5%),
+   linear-gradient(121deg,#0000 0 66%,#6fe3c457 68%,#6fb0f070 70.5%,#b08cf270 73%,#f598cf66 75.5%,#0000 78%),
+   linear-gradient(121deg,#0000 0 82%,#6fb0f08a 84%,#6fe3c485 86.5%,#b08cf28a 89%,#f598cf80 91.5%,#f8de8a6b 94%,#0000 98%),
+   radial-gradient(40% 50% at 100% 100%,#b08cf24d,#0000 70%),radial-gradient(35% 45% at 0% 0%,#6fb0f04d,#0000 70%);
+  animation:ss-foil-drift 38s ease-in-out infinite alternate}
+@keyframes ss-foil-drift{from{transform:translate3d(-2.5%,0,0)}to{transform:translate3d(2.5%,-1.5%,0)}}
+@media (prefers-reduced-motion:reduce){.icd[data-icd-theme=graphite] .ss-foil-static::after{animation:none}}
+
+/* Plain graphite grey, same base as Assessment Prep's graphite theme (--bg-base) */
+.icd[data-icd-theme=graphite] .ss-foil-static{background:#e8ecf0!important}
+.icd[data-icd-theme=graphite] .ss-foil-static::before,.icd[data-icd-theme=graphite] .ss-foil-static::after{content:none;animation:none}
+
+/* Selected filter option: rounded square (not a pill), peach tint, orange tick */
+.icd .ft-opt{border-radius:10px}
+.icd .ft-opt.is-on{background:#fde8dc;color:#a4501c}
+.icd .ft-opt.is-on svg{color:#f07a30;stroke:#f07a30}
+.icd .ft-opt:focus-visible{border-radius:10px}
+.ic-titles h1 .ic-crawl,.icd h1 .ic-crawl{color:#f07a30}
+.icd .ic-titles h1 .ic-crawl,.ia .ic-titles h1 .ic-crawl,.icdd.icdd .ic-titles h1 .ic-crawl{display:inline;color:#f07a30;font-size:inherit}
+.icd .ft-row .icd-c-kind{overflow:visible;padding:0 0 6px;margin-bottom:-6px}
+.icd .ft-row .icd-c-kind .ft-kind{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

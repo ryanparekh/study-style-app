@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { supabase as realDb } from './supabase.js'
 import { previewDb } from './lib/previewClient.js'
 import { isoToday, safeUrl, parseDate, startOfToday, TYPE_LABEL } from './lib/format.js'
@@ -8,8 +9,9 @@ import './artifact/artifact.css'
 import './artifact/overrides.css'
 
 const SIGNIN_URL = import.meta.env.VITE_STUDYSTYLE_SIGNIN_URL || '/signin/'
-const ROLE_COLUMNS =
-  'id, firm_id, title, type, status, locations, opens_on, deadline, deadline_type, date_certainty, apply_url, source_note, last_checked_on, firms(id, name, sector, careers_url)'
+// "*" so newer columns (cv_requirement, eligibility, ...) come through once their
+// migration has run, without breaking the page before it has.
+const ROLE_COLUMNS = '*, firms(id, name, sector, careers_url)'
 
 // Board stages (the design's names) <-> database stages.
 const COLS = [
@@ -17,10 +19,11 @@ const COLS = [
   { id: 'test', db: 'online_test', label: 'Online test', prep: ['Online test practice', '/apps/test-prep'] },
   { id: 'hirevue', db: 'video_interview', label: 'Interview', prep: ['Interview practice', '/apps/interview-prep'] },
   { id: 'assessment', db: 'assessment_centre', label: 'Assessment', prep: ['Assessment centre prep', '/apps/assessment-prep'] },
-  { id: 'offer', db: 'offer', label: 'Offer' },
-  { id: 'rejected', db: 'rejected', label: 'Rejected' },
+  { id: 'outcome', db: 'outcome', label: 'Outcome' },
 ]
-const colOf = dbStage => (COLS.find(c => c.db === dbStage) || COLS[0]).id // "saved" shows under Applied
+// Offer and rejected live in the Outcome column, picked from its Result drop-down.
+const OUTCOME = ['outcome', 'offer', 'rejected']
+const colOf = dbStage => (OUTCOME.includes(dbStage) ? 'outcome' : (COLS.find(c => c.db === dbStage) || COLS[0]).id)
 const dbOf = id => COLS.find(c => c.id === id).db
 const KINDS = [['summer_internship', 'Internship'], ['placement', 'Placement'], ['spring_week', 'Spring week'], ['graduate', 'Graduate'], ['other', 'Other']]
 const KIND_LABEL = Object.fromEntries(KINDS)
@@ -34,27 +37,36 @@ const fmt = s => {
   return `${d.getDate()} ${MON[d.getMonth()]}${y}`
 }
 const pad = n => String(n).padStart(2, '0')
+const isApplied = app => !!app && app.stage !== 'saved'
 const letter = name => (name || '?').trim().charAt(0).toUpperCase()
-const host = u => { try { return new URL(u).hostname.replace(/^www\./, '') } catch { return '' } }
-
-function countdown(ms) {
-  const t = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(t / 86400), h = Math.floor(t % 86400 / 3600), m = Math.floor(t % 3600 / 60)
-  return d >= 1 ? [[pad(d), 'days'], [pad(h), 'hrs'], [pad(m), 'mins']] : [[pad(h), 'hrs'], [pad(m), 'mins'], [pad(t % 60), 'secs']]
-}
 
 // One shape for the screens, built from a roles row.
 function viewRole(r, history, now) {
   const opensAt = r.opens_on ? parseDate(r.opens_on).getTime() : null
   const state = r.status === 'closed' ? 'closed' : r.status === 'live' ? 'live' : 'opening'
   const past = history
-    .filter(h => h.firm_id === r.firm_id && h.opened_on)
+    .filter(h => h.firm_id === r.firm_id && h.opened_on && (!h.type || h.type === r.type))
     .sort((a, b) => (a.title === r.title ? -1 : 0) - (b.title === r.title ? -1 : 0) || b.opened_on.localeCompare(a.opened_on))[0]
   return {
     id: r.id, firmId: r.firm_id, firm: r.firms?.name || 'Employer', position: r.title,
-    location: (r.locations || []).join(', '), kind: KIND_LABEL[r.type] || TYPE_LABEL[r.type] || 'Other',
+    location: (r.locations || []).join(', '), kind: KIND_LABEL[r.type] || TYPE_LABEL[r.type] || 'Other', kindKey: r.type,
     state, opensAt, deadline: r.deadline_type === 'fixed' ? r.deadline : null, deadlineType: r.deadline_type,
     expected: r.date_certainty === 'expected', link: safeUrl(r.apply_url), source: r.source_note,
     checked: r.last_checked_on, lastYear: past ? fmt(past.opened_on) : null, raw: r,
+    certainty: r.date_certainty || null, eligibility: r.eligibility || null,
+    cv: r.cv_requirement, coverLetter: r.cover_letter_requirement, otherReq: r.other_requirements || null,
+  }
+}
+// The same shape for a role the student added themselves (it lives only in applications).
+function viewApp(a) {
+  const opensAt = a.opens_on ? parseDate(a.opens_on).getTime() : null
+  return {
+    id: a.id, firmId: null, firm: a.firm_name || 'Employer', position: a.title || 'Role',
+    location: (a.locations || []).join(', '), kind: KIND_LABEL[a.type] || 'Other', kindKey: a.type,
+    state: opensAt && opensAt > Date.now() ? 'opening' : 'live', opensAt,
+    deadline: a.deadline_type === 'fixed' ? a.deadline : null, deadlineType: a.deadline_type || 'unknown',
+    link: safeUrl(a.apply_url), lastYear: null, certainty: null, eligibility: null,
+    cv: a.cv_requirement, coverLetter: a.cover_letter_requirement, otherReq: a.other_requirements || null, raw: a,
   }
 }
 
@@ -66,10 +78,7 @@ function closesText(v) {
 function dateCell(v, now) {
   if (v.state === 'opening') {
     if (!v.opensAt) return { text: 'Opening date not listed' }
-    const ms = v.opensAt - now
-    if (ms <= 0) return { text: 'Opens today' }
-    if (ms < DAY) { const [[h], [m], [s]] = countdown(ms); return { text: `Opens in ${h}:${m}:${s}` } }
-    if (ms < 14 * DAY) return { text: `Opens in ${Math.floor(ms / DAY)}d ${Math.floor(ms % DAY / 3600000)}h` }
+    if (v.opensAt - now <= 0) return { text: 'Opens today' }
     return { text: `Opens ${fmt(new Date(v.opensAt))}` }
   }
   if (v.state === 'closed') return { text: 'Closed' }
@@ -81,18 +90,11 @@ function dateCell(v, now) {
   }
   return { text: closesText(v) }
 }
-function nextLine(v, app) {
-  if (app) return app.stage === 'applied' ? 'Next: online test' : app.stage === 'offer' ? 'Congratulations on the offer' : 'Next: your next stage'
-  if (v.state === 'live') return v.deadline ? `Next: apply before ${fmt(v.deadline)}` : 'Next: apply now'
-  if (v.state === 'opening') return v.opensAt ? `Next: it opens ${fmt(new Date(v.opensAt))}. We'll alert you` : "Next: we'll alert you when it opens"
-  return 'Closed'
-}
-
 export default function Dashboard({ session }) {
   const preview = !session
   const supabase = preview ? previewDb : realDb
   const userId = session ? session.user.id : 'preview'
-  const [tab, setTab] = useState(() => (window.location.hash.slice(1) || 'tracker'))
+  const [tab, setTab] = useState(() => (window.location.hash.slice(1) === 'applications' ? 'applications' : 'tracker'))
   const [data, setData] = useState(null)
   const [profile, setProfile] = useState(null)
   const [error, setError] = useState('')
@@ -112,7 +114,7 @@ export default function Dashboard({ session }) {
   const [open, setOpen] = useState({ status: true, sector: true, firm: false, loc: true, type: true })
   const [view, setView] = useState('all')
   const [asked, setAsked] = useState(null) // role the student just went to apply for
-  const [showRej, setShowRej] = useState(false)
+  const [modal, setModal] = useState(null) // { roleId } or { appId }: the role panel shown full screen
   const [over, setOver] = useState(null)
   const searchRef = useRef(null)
 
@@ -172,6 +174,12 @@ export default function Dashboard({ session }) {
     if (existing) return supabase.from('applications').update({ stage: 'applied', applied_on: existing.applied_on || isoToday() }).eq('id', existing.id)
     return supabase.from('applications').insert({ user_id: userId, role_id: roleId, stage: 'applied', applied_on: isoToday() })
   })
+  // A watchlist card dragged onto a stage column: record it as an application at that stage.
+  const applyAt = (roleId, dbStage) => run(() => {
+    const existing = appByRole.get(roleId)
+    if (existing) return supabase.from('applications').update({ stage: dbStage, applied_on: existing.applied_on || isoToday() }).eq('id', existing.id)
+    return supabase.from('applications').insert({ user_id: userId, role_id: roleId, stage: dbStage, applied_on: isoToday() })
+  })
   const setStage = (id, dbStage) => run(() => {
     const cur = data.applications.find(a => a.id === id)
     const patch = { stage: dbStage }
@@ -183,12 +191,8 @@ export default function Dashboard({ session }) {
     run(() => supabase.from('applications').delete().eq('id', id))
   }
 
-  // Clicking a card opens that application: the role's page in the Tracker, or the
-  // student's own link for a role they added themselves.
-  const openApp = a => {
-    if (a.role_id && rolesById.has(a.role_id)) { setSel(a.role_id); clearFilters(); setTab('tracker') }
-    else if (safeUrl(a.apply_url)) window.open(safeUrl(a.apply_url), '_blank', 'noopener,noreferrer')
-  }
+  // Clicking a card on the board opens the role panel full screen.
+  const openApp = a => setModal(a.role_id && rolesById.has(a.role_id) ? { roleId: a.role_id } : { appId: a.id })
   async function addOwn(values) {
     const { error: err } = await supabase.from('applications').insert({ user_id: userId, applied_on: isoToday(), ...values })
     if (err) return err.message
@@ -242,6 +246,20 @@ export default function Dashboard({ session }) {
   }, [views, view, kinds, sectors, firmsSel, locs, filter, sort])
   const selected = rows.find(v => v.id === sel) || null
 
+  // ---- Applications board: roles from watched firms not yet applied for (plus anything saved).
+  const watchItems = useMemo(() => {
+    if (!data) return []
+    const seen = new Set()
+    const out = []
+    for (const v of views) if (data.watched.has(v.firmId) && !isApplied(appByRole.get(v.id))) { out.push(v); seen.add(v.id) }
+    for (const a of data.applications) if (a.stage === 'saved' && a.role_id && !seen.has(a.role_id) && rolesById.has(a.role_id)) out.push(viewRole(rolesById.get(a.role_id), data.history, now))
+    return out
+  }, [data, views, appByRole, rolesById, now])
+  const modalApp = modal ? (modal.roleId ? appByRole.get(modal.roleId) : data?.applications.find(a => a.id === modal.appId)) : null
+  const modalView = !modal || !data ? null
+    : modal.roleId ? (rolesById.has(modal.roleId) ? viewRole(rolesById.get(modal.roleId), data.history, now) : null)
+      : modalApp ? viewApp(modalApp) : null
+
   useEffect(() => {
     if (tab === 'tracker' && sel) requestAnimationFrame(() => document.getElementById('opt-' + sel)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }))
   }, [sel, tab])
@@ -257,9 +275,8 @@ export default function Dashboard({ session }) {
   const first = (profile?.full_name || '').trim().split(/\s+/)[0]
   const initial = letter(profile?.full_name || session?.user.email || 'Preview')
   const today = new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })
-  const nApps = data?.applications.length ?? 0
-  const nWatch = data?.watched.size ?? 0
-  const tabs = [['tracker', 'Tracker', counts.all], ['applications', 'Applications', nApps], ['firms', 'Watchlist', nWatch]]
+  const nApps = data?.applications.filter(a => a.stage !== 'saved').length ?? 0
+  const tabs = [['tracker', 'Tracker', counts.all], ['applications', 'Applications', nApps]]
   const tabIndex = Math.max(0, tabs.findIndex(t => t[0] === tab))
 
   return (
@@ -307,7 +324,7 @@ export default function Dashboard({ session }) {
               <div className="icd-main">
                 <header className="ic-head icd-head">
                   <div className="ic-titles">
-                    <h1>InternCrawl</h1>
+                    <h1>Intern<span className="ic-crawl">Crawl</span></h1>
                     <span>Openings straight from employers' own careers sites, checked every day</span>
                   </div>
                   <span className="ic-pill icd-sync" role="status">{preview ? 'Preview: sample data' : busy ? 'Saving…' : error ? 'Needs attention' : data ? 'Everything synced' : 'Loading…'}</span>
@@ -364,20 +381,31 @@ export default function Dashboard({ session }) {
                           </label>
                         </div>
                         {data && rows.length === 0 && <p className="icd-bcol-empty" style={{ padding: 18 }}>{views.length ? 'No roles match those filters.' : 'No roles have been added yet.'}</p>}
+                        {rows.length > 0 && (
+                          <div className="icd-lhead ft-lhead" aria-hidden="true">
+                            <span>Role</span><span>Type</span><span>Status</span><span>Date</span><span>Link</span><span className="icd-lh-star">Add to watchlist</span><span />
+                          </div>
+                        )}
                         <ul className="ft-list" onKeyDown={onListKey}>
                           {rows.map(v => {
                             const d = dateCell(v, now)
                             const watched = data.watched.has(v.firmId)
                             const isOpen = selected?.id === v.id
+                            const app = appByRole.get(v.id)
+                            const [stClass, stText] = isApplied(app) ? ['is-appt', 'Applied'] : v.state === 'live' ? ['is-livet', 'Live'] : ['is-opent', 'Opening soon']
                             return (
                               <li key={v.id} className={'ft-item' + (isOpen ? ' is-open' : '')}>
                                 <div id={'opt-' + v.id} role="button" tabIndex={0} aria-expanded={isOpen} aria-controls={'det-' + v.id} className={'icd-row ft-row' + (isOpen ? ' is-sel' : '')}
                                   onClick={() => setSel(isOpen ? null : v.id)}
                                   onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSel(isOpen ? null : v.id) } }}>
                                   <span className="icd-row-t"><b>{v.firm}</b><span>{v.position}</span></span>
-                                  <span className="icd-c-kind">{v.kind}</span>
-                                  <span className="icd-c-st"><strong className={v.state === 'live' ? 'is-livet' : 'is-opent'}>{v.state === 'live' ? 'Live' : 'Opening soon'}</strong></span>
-                                  <span className="icd-c-date">{d.hot ? <strong className="is-soon">{d.text}</strong> : <span>{d.text}</span>}</span>
+                                  <span className="icd-c-kind"><span className="ft-kind" data-kind={v.kindKey}>{v.kind}</span></span>
+                                  <span className="icd-c-st"><strong className={stClass}>{stText}</strong></span>
+                                  <span className="icd-c-date"><span>{d.text}</span></span>
+                                  <span className="icd-c-go">
+                                    {v.link && <a className="icd-link" href={v.link} target="_blank" rel="noopener noreferrer" aria-label={`Open ${v.firm} ${v.position} on their site`}
+                                      onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}>View ↗</a>}
+                                  </span>
                                   <span className="icd-c-star">
                                     <button type="button" className="icd-star" aria-pressed={watched} tabIndex={-1} disabled={busy} aria-label={watched ? `Stop watching ${v.firm}` : `Save ${v.firm} to your watchlist`} title={watched ? 'On your watchlist' : 'Save to your watchlist'}
                                       onClick={e => { e.stopPropagation(); toggleWatch(v.firmId, v.firm) }}>
@@ -388,9 +416,9 @@ export default function Dashboard({ session }) {
                                 </div>
                                 {isOpen && (
                                   <div id={'det-' + v.id} className="ft-drop">
-                                    <Detail v={v} now={now} app={appByRole.get(v.id)} watched={watched} busy={busy}
+                                    <RolePanel v={v} now={now} app={app} busy={busy}
                                       asked={asked === v.id} onAsk={() => setAsked(v.id)} onNo={() => setAsked(null)}
-                                      onApplied={() => { setAsked(null); markApplied(v.id) }} onRemove={() => removeApp(appByRole.get(v.id).id)} onWatch={() => toggleWatch(v.firmId, v.firm)} />
+                                      onApplied={() => { setAsked(null); markApplied(v.id) }} />
                                   </div>
                                 )}
                               </li>
@@ -402,76 +430,96 @@ export default function Dashboard({ session }) {
                   </div>
                 )}
 
-                {tab === 'applications' && (
+                {tab === 'applications' && data && (
                   <div id="panel-applications" role="tabpanel" aria-labelledby="tab-applications" className="icd-panel">
-                    {nApps === 0 ? (
+                    {nApps === 0 && watchItems.length === 0 ? (
                       <div className="icd-board-empty">
                         <h2>No applications yet</h2>
-                        <p>When you apply for a role, mark it applied from the Tracker and it will show up here. You can also add one you found yourself.</p>
+                        <p>Star a role in the Tracker to watch it, or mark it applied and it will show up here. You can also add one you found yourself.</p>
                         <button type="button" className="icd-btn-mid" onClick={() => setTab('tracker')}>Go to Tracker</button>
                       </div>
                     ) : (
-                      <div className="icd-board" role="group" aria-label="Applications by stage">
+                      <div className="icd-board icd-board-6" role="group" aria-label="Applications by stage">
+                        <section className={'icd-bcol is-watchcol'} aria-label={`Watchlist, ${watchItems.length}`} data-stage="watch">
+                          <h3>Watchlist <em>{watchItems.length}</em></h3>
+                          <div className="icd-bcol-in">
+                            {watchItems.length === 0 && <p className="icd-bcol-empty">Star a role in the Tracker to watch it</p>}
+                            {watchItems.map(v => (
+                              <article key={v.id} className="icd-bcard bc-click is-watch" draggable tabIndex={0} role="button" aria-label={`${v.firm}, ${v.position}. Open this role`}
+                                onDragStart={e => e.dataTransfer.setData('text/plain', 'role:' + v.id)}
+                                onClick={() => setModal({ roleId: v.id })} onKeyDown={e => { if (e.key === 'Enter' && e.target === e.currentTarget) setModal({ roleId: v.id }) }}>
+                                <div className="bc-title"><b>{v.firm}</b><span>{v.position}</span></div>
+                                <dl>
+                                  <div><dt>Status</dt><dd className={v.state === 'live' ? 'is-livet' : 'is-opent'}>{v.state === 'live' ? 'Live' : 'Opening soon'}</dd></div>
+                                  <div><dt>{v.state === 'live' ? 'Deadline' : 'Opens'}</dt><dd>{v.state === 'live' ? (v.deadlineType === 'rolling' ? 'Rolling' : v.deadline ? fmt(v.deadline) : 'Not listed') : v.opensAt ? fmt(new Date(v.opensAt)) : 'Not listed'}</dd></div>
+                                </dl>
+                              </article>
+                            ))}
+                          </div>
+                        </section>
                         {COLS.map(c => {
-                          const cards = data.applications.filter(a => colOf(a.stage) === c.id)
-                          const rej = c.id === 'rejected'
+                          const cards = data.applications.filter(a => a.stage !== 'saved' && colOf(a.stage) === c.id)
                           return (
-                            <section key={c.id} className={'icd-bcol' + (rej ? ' is-rej' : '') + (over === c.id ? ' is-over' : '')} aria-label={`${c.label}, ${cards.length}`} data-stage={c.id}
+                            <section key={c.id} className={'icd-bcol' + (over === c.id ? ' is-over' : '')} aria-label={`${c.label}, ${cards.length}`} data-stage={c.id}
                               onDragOver={e => { e.preventDefault(); setOver(c.id) }} onDragLeave={() => setOver(null)}
-                              onDrop={e => { e.preventDefault(); setOver(null); const id = e.dataTransfer.getData('text/plain'); const a = data.applications.find(x => x.id === id); if (a && colOf(a.stage) !== c.id) setStage(id, c.db) }}>
-                              {rej ? (
-                                <h3><button type="button" aria-expanded={showRej} onClick={() => setShowRej(s => !s)}>{c.label} <em>{cards.length}</em><span aria-hidden="true">›</span></button></h3>
-                              ) : (
-                                <h3>{c.label} <em>{cards.length}</em></h3>
-                              )}
+                              onDrop={e => {
+                                e.preventDefault(); setOver(null)
+                                const id = e.dataTransfer.getData('text/plain')
+                                if (id.startsWith('role:')) { applyAt(id.slice(5), c.db); return }
+                                const a = data.applications.find(x => x.id === id)
+                                if (a && colOf(a.stage) !== c.id) setStage(id, c.db)
+                              }}>
+                              <h3>{c.label} <em>{cards.length}</em></h3>
                               {c.prep && (
                                 <a className="icd-prep-link" data-stage={c.id} href={c.prep[1]} target="_blank" rel="noopener noreferrer"><span><b>{c.prep[0]}</b></span>
                                   <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 14L14 6M7 6h7v7" /></svg></a>
                               )}
-                              {(!rej || showRej) && (
-                                <div className="icd-bcol-in">
-                                  {cards.length === 0 && <p className="icd-bcol-empty">Drop a card here</p>}
-                                  {cards.map(a => {
-                                    const r = a.role_id ? rolesById.get(a.role_id) : null
-                                    const v = r ? viewRole(r, data.history, now) : null
-                                    const firm = v?.firm || a.firm_name || 'Employer'
-                                    const pos = v?.position || a.title || 'Role'
-                                    const dl = v ? closesText(v).replace(/^Closes /, '') : a.deadline_type === 'rolling' ? 'Rolling' : a.deadline ? fmt(a.deadline) : 'Not listed'
-                                    const since = a.applied_on ? Math.round((startOfToday() - parseDate(a.applied_on)) / DAY) : null
-                                    return (
-                                      <article key={a.id} className={'icd-bcard bc-click' + (sel === a.role_id && a.role_id ? ' is-sel' : '')} draggable tabIndex={0} role="link" aria-label={`${firm}, ${pos}. Open this application`}
-                                        onDragStart={e => e.dataTransfer.setData('text/plain', a.id)}
-                                        onClick={() => openApp(a)} onKeyDown={e => { if (e.key === 'Enter' && e.target === e.currentTarget) openApp(a) }}>
-                                        <div className="bc-title"><b>{firm}</b><span>{pos}</span></div>
-                                        <button type="button" className="bc-del" aria-label={`Remove ${firm} ${pos} from your applications`} title="Remove" disabled={busy}
-                                          onClick={e => { e.stopPropagation(); removeApp(a.id) }} onKeyDown={e => e.stopPropagation()}>
-                                          <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 6h12M8 6V4h4v2M6 6l.7 10h6.6L14 6M8.5 9v4M11.5 9v4" /></svg>
-                                        </button>
-                                        <dl>
-                                          <div><dt>Next deadline</dt><dd>{dl}</dd></div>
-                                          <div><dt>Applied</dt><dd>{since === null ? '—' : since === 0 ? 'Today' : `${since}d ago`}</dd></div>
-                                        </dl>
-                                        <label className="icd-bmove" onClick={e => e.stopPropagation()}><span className="sr-only">Move {firm} {pos} to stage</span>
+                              <div className="icd-bcol-in">
+                                {cards.length === 0 && <p className="icd-bcol-empty">Drop a card here</p>}
+                                {cards.map(a => {
+                                  const r = a.role_id ? rolesById.get(a.role_id) : null
+                                  const v = r ? viewRole(r, data.history, now) : null
+                                  const firm = v?.firm || a.firm_name || 'Employer'
+                                  const pos = v?.position || a.title || 'Role'
+                                  const dl = v ? closesText(v).replace(/^Closes /, '') : a.deadline_type === 'rolling' ? 'Rolling' : a.deadline ? fmt(a.deadline) : 'Not listed'
+                                  const since = a.applied_on ? Math.round((startOfToday() - parseDate(a.applied_on)) / DAY) : null
+                                  const out = c.id === 'outcome'
+                                  return (
+                                    <article key={a.id} className={'icd-bcard bc-click' + (sel === a.role_id && a.role_id ? ' is-sel' : '')} draggable tabIndex={0} role="button" aria-label={`${firm}, ${pos}. Open this application`}
+                                      onDragStart={e => e.dataTransfer.setData('text/plain', a.id)}
+                                      onClick={() => openApp(a)} onKeyDown={e => { if (e.key === 'Enter' && e.target === e.currentTarget) openApp(a) }}>
+                                      <div className="bc-title"><b>{firm}</b><span>{pos}</span></div>
+                                      <button type="button" className="bc-del" aria-label={`Remove ${firm} ${pos} from your applications`} title="Remove" disabled={busy}
+                                        onClick={e => { e.stopPropagation(); removeApp(a.id) }} onKeyDown={e => e.stopPropagation()}>
+                                        <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 6h12M8 6V4h4v2M6 6l.7 10h6.6L14 6M8.5 9v4M11.5 9v4" /></svg>
+                                      </button>
+                                      <dl>
+                                        <div><dt>Next deadline</dt><dd>{dl}</dd></div>
+                                        <div><dt>Applied</dt><dd>{since === null ? '—' : since === 0 ? 'Today' : `${since}d ago`}</dd></div>
+                                      </dl>
+                                      {out ? (
+                                        <label className={'icd-bresult' + (a.stage === 'offer' ? ' is-offer' : a.stage === 'rejected' ? ' is-rej' : '')} onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}>
+                                          <span>Result</span>
+                                          <select value={a.stage} disabled={busy} onChange={e => setStage(a.id, e.target.value)}>
+                                            <option value="outcome">Waiting to hear</option><option value="offer">Offer</option><option value="rejected">Rejected</option>
+                                          </select>
+                                        </label>
+                                      ) : (
+                                        <label className="icd-bmove" onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}><span className="sr-only">Move {firm} {pos} to stage</span>
                                           <select value={colOf(a.stage)} disabled={busy} onChange={e => setStage(a.id, dbOf(e.target.value))}>
                                             {COLS.map(x => <option key={x.id} value={x.id}>{x.label}</option>)}
                                           </select>
                                         </label>
-                                      </article>
-                                    )
-                                  })}
-                                </div>
-                              )}
+                                      )}
+                                    </article>
+                                  )
+                                })}
+                              </div>
                             </section>
                           )
                         })}
                       </div>
                     )}
-                  </div>
-                )}
-
-                {tab === 'firms' && data && (
-                  <div id="panel-firms" role="tabpanel" aria-labelledby="tab-firms" className="icd-panel">
-                    <FirmsTable data={data} now={now} busy={busy} onWatch={toggleWatch} goTracker={() => setTab('tracker')} />
                   </div>
                 )}
               </div>
@@ -481,11 +529,18 @@ export default function Dashboard({ session }) {
       </main>
       {toast && (
         <div className="icd-toast" role="status"><span>{toast}</span>
-          <button type="button" onClick={() => { setTab('firms'); setToast(null) }}>View watchlist</button>
+          <button type="button" onClick={() => { setTab('applications'); setToast(null) }}>View watchlist</button>
           <button type="button" aria-label="Dismiss" onClick={() => setToast(null)}>×</button>
         </div>
       )}
       <AddRole open={adding} onClose={() => setAdding(false)} onSave={addOwn} />
+      {modalView && (
+        <RoleModal v={modalView} onClose={() => { setModal(null); setAsked(null) }}>
+          <RolePanel v={modalView} now={now} app={modalApp} busy={busy}
+            asked={asked === modalView.id} onAsk={() => setAsked(modalView.id)} onNo={() => setAsked(null)}
+            onApplied={() => { setAsked(null); markApplied(modalView.id) }} />
+        </RoleModal>
+      )}
     </div>
   )
 }
@@ -510,137 +565,142 @@ function FacetOpt({ on, count, onClick, children }) {
   )
 }
 
-function Detail({ v, now, app, watched, busy, asked, onAsk, onNo, onApplied, onWatch, onRemove }) {
-  const kf = ['applied', 'test', 'hirevue', 'assessment', 'offer']
-  const labels = { test: 'Online test', hirevue: 'Interview', assessment: 'Assessment' }
-  const cur = app ? kf.indexOf(colOf(app.stage)) : -1
-  const applied = !!app && app.stage !== 'saved'
-  const info = [
-    ...(v.lastYear ? [['Last year opened', v.lastYear]] : []),
-    ['Deadline', v.state === 'opening' && !v.deadline && v.deadlineType === 'fixed' ? 'Not listed' : closesText(v).replace(/^Closes /, '')],
-    ['Role type', v.kind],
+// ---- Role panel (design B): "About this role" on the left, "Your steps" on the right.
+// Takes one role view and the student's application for it (if any).
+const CHECK = 'Check the application page'
+const ukDate = ms => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' })
+const reqText = v => (v === 'required' ? 'Required' : v === 'not_required' ? 'Not needed' : CHECK)
+// Which step is current, from the application's stage. Earlier steps get a tick.
+const stepOf = app => {
+  const s = app?.stage
+  if (!s || s === 'saved') return 0
+  if (s === 'applied' || s === 'online_test') return 1
+  if (s === 'video_interview') return 2
+  if (s === 'assessment_centre') return 3
+  if (s === 'offer' || s === 'outcome') return 4
+  return -1
+}
+const ARROW = <svg width="18" height="18" viewBox="0 0 24 24" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>
+const SQUIGGLE = (
+  <svg className="rp-sq" viewBox="0 0 16 40" preserveAspectRatio="none" width="16" height="26" aria-hidden="true">
+    <path d="M8 2 C 2 9, 14 14, 8 20 S 2 31, 8 34" fill="none" stroke="#e8742f" strokeWidth="2" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+    <path d="M3 30 L8 37 L13 30" fill="none" stroke="#e8742f" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+  </svg>
+)
+
+function RolePanel({ v, now, app, busy, asked, onAsk, onNo, onApplied }) {
+  const applied = isApplied(app)
+  const live = v.state === 'live'
+  const rows = [
+    ['Opens', v.opensAt ? (live ? `Opened ${ukDate(v.opensAt)}` : ukDate(v.opensAt) + (v.certainty ? ` · ${v.certainty}` : '')) : CHECK],
+    ['Deadline', v.deadlineType === 'rolling' ? 'Rolling' : v.deadline ? fmt(v.deadline) : CHECK],
+    ...(v.eligibility ? [['Eligible', v.eligibility]] : []),
+    ['CV', reqText(v.cv)],
+    ['Cover letter', reqText(v.coverLetter)],
+    ...(v.otherReq ? [['Also needed', v.otherReq]] : []),
+    ...(v.lastYear ? [['Last year', `Opened ${v.lastYear}`]] : []),
   ]
+
+  let applyLine
+  if (applied) applyLine = app.applied_on ? `Applied on ${fmt(app.applied_on)}` : 'Applied'
+  else if (live && asked) {
+    applyLine = (
+      <span className="rp-ask">
+        <b>Back from their site? Did you apply?</b>
+        <span className="rp-ask-b">
+          <button type="button" className="rp-yes" disabled={busy} onClick={onApplied}>Yes, I applied</button>
+          <button type="button" className="rp-no" onClick={onNo}>Not yet</button>
+        </span>
+      </span>
+    )
+  } else if (live) applyLine = v.deadlineType === 'rolling' ? 'Rolling, apply early' : v.deadline ? `Closes ${fmt(v.deadline)}` : 'Check the application page for the deadline'
+  else if (!v.opensAt) applyLine = 'Opening date not listed'
+  else {
+    const ms = v.opensAt - now
+    if (ms <= 0) applyLine = 'Opening any moment' // only the admin marks a role live
+    else if (ms < 48 * 3600000) {
+      const t = Math.floor(ms / 1000)
+      applyLine = <span>Opens in <b className="rp-cd">{pad(Math.floor(t / 3600))} : {pad(Math.floor(t % 3600 / 60))} : {pad(t % 60)}</b></span>
+    } else applyLine = `Opens ${ukDate(v.opensAt)}` + (v.certainty ? ` (${v.certainty})` : '')
+  }
+
+  const cur = stepOf(app)
+  const steps = [
+    { k: 'apply', name: 'Apply', line: applyLine, btn: v.link ? ['View application', v.link] : null },
+    { k: 'test', name: 'Online test', line: 'Timed numerical, verbal and logical.', btn: ['Online test practice', '/apps/test-prep'] },
+    { k: 'hirevue', name: 'Interview', line: 'Rehearse common questions aloud.', btn: ['Interview practice', '/apps/interview-prep'] },
+    { k: 'assessment', name: 'Assessment centre', line: 'Group tasks and what to expect.', btn: ['Assessment centre prep', '/apps/assessment-prep'] },
+  ]
+  const [stClass, stText] = applied ? ['is-appt', 'Applied'] : live ? ['is-livet', 'Live'] : ['is-opent', 'Opening soon']
+
   return (
-    <div className="ic-detail icd-detail">
-      <div className="ia icd-ia">
-        <div className="ic-who">
-          <span className="ic-logo" aria-hidden="true">{letter(v.firm)}</span>
-          <div><b>{v.firm}</b><p className="icd-next">{nextLine(v, applied ? app : null)}</p><span>{v.position}{v.location ? ` · ${v.location}` : ''}</span></div>
-          {applied ? <span className="icd-pill is-done">Applied ✓</span> : v.state === 'live' ? <span className="icd-pill is-live">Live now</span> : <span className="icd-pill">Opening soon</span>}
+    <div className="rp">
+      <div className="rp-head">
+        <span className="rp-tile" aria-hidden="true">{letter(v.firm)}</span>
+        <div className="rp-id">
+          <h3 className="rp-firm">{v.firm}</h3>
+          <p className="rp-sub">{v.position}{v.location ? ` · ${v.location}` : ''}</p>
         </div>
-
-        {v.state === 'opening' && !applied && (
-          <div className="ia-opens">
-            <div className="ia-opens-text">
-              {v.opensAt ? (
-                <div className="ia-count" role="timer">{countdown(v.opensAt - now).map(([n, u]) => <div key={u}><b>{n}</b><span>{u}</span></div>)}</div>
-              ) : <h5 aria-level="3">Opening date not listed</h5>}
-            </div>
-            <div className="icd-go-btns">
-              {v.link && <button type="button" className="icd-btn-or" onClick={() => window.open(v.link, '_blank', 'noopener,noreferrer')}>View application</button>}
-              {watched
-                ? <span className="icd-onlist" role="status"><svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9" /></svg>On your watchlist</span>
-                : <button type="button" className="icd-btn-mid" disabled={busy} onClick={onWatch}>Add to watchlist</button>}
-            </div>
-          </div>
-        )}
-
-        {v.state === 'live' && !applied && (
-          <div className="ic-go">
-            <div className="ic-go-text"><h5 aria-level="3">It's live. Go now.</h5><span>{asked ? 'Back from their site?' : closesText(v)}</span></div>
-            <div className="icd-go-btns">
-              {asked ? (
-                <>
-                  <b>Did you apply?</b>
-                  <div><button type="button" className="icd-btn-mid" disabled={busy} onClick={onApplied}>Yes, I applied</button><button type="button" className="icd-btn-soft" onClick={onNo}>Not yet</button></div>
-                </>
-              ) : v.link ? (
-                <button type="button" className="icd-btn-or icd-lg" onClick={() => { window.open(v.link, '_blank', 'noopener,noreferrer'); onAsk() }}>Apply now</button>
-              ) : <span className="ic-note">No application link yet</span>}
-            </div>
-          </div>
-        )}
-
-        {applied && (
-          <div className="ia-opens ia-applied-block" role="status"><div className="ia-opens-text"><h5 aria-level="3">Applied ✓</h5>
-            <span>{app.stage === 'applied' ? "Next up: online test. We'll keep you posted." : `Current stage: ${COLS.find(c => c.db === app.stage)?.label}`}</span></div></div>
-        )}
-
-        {app && <button type="button" className="ic-remove" disabled={busy} onClick={onRemove}>Remove from my applications</button>}
-
-        {(v.source || v.checked) && (
-          <p className="icd-srcline">{v.checked ? `Checked ${fmt(v.checked)}` : ''}{v.checked && v.source ? ' · ' : ''}{v.source}</p>
-        )}
-        {v.state === 'opening' && v.expected && <p className="icd-srcline">This date is expected, not confirmed by the firm.</p>}
-
-        <div className="ic-facts">{info.map(([k, val]) => <div key={k}><span>{k}</span><b>{val}</b></div>)}</div>
-
-        <div className="ic-prep">
-          <div>
-            <h6 aria-level="3">After you apply</h6>
-            <p className={'ic-stages' + (applied ? ' is-applied' : '')}>
-              {['test', 'hirevue', 'assessment'].map((s, i) => (
-                <span key={s}>{i > 0 && <em aria-hidden="true">→</em>}<b className={cur === kf.indexOf(s) ? 'is-cur' : cur === 0 && i === 0 ? 'is-next' : ''}>{labels[s]}</b></span>
-              ))}
-            </p>
-            <span className="ic-note">We track each stage once you tell us you've applied.</span>
-            <div className="icd-prep-area" aria-label="Preparation">
-              {COLS.filter(c => c.prep).map(c => (
-                <a key={c.id} className="icd-prep-link ft-prep" data-stage={c.id === 'test' ? 'test' : c.id} href={c.prep[1]} target="_blank" rel="noopener noreferrer"><span><b>{c.prep[0]}</b></span>
-                  <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 14L14 6M7 6h7v7" /></svg></a>
-              ))}
-            </div>
-          </div>
-        </div>
+        <span className={'rp-status ' + stClass}>{stText}</span>
+      </div>
+      <div className="rp-body">
+        <section className="rp-about" aria-label="About this role">
+          <h4 className="rp-h">About this role</h4>
+          <dl className="rp-rows">
+            {rows.map(([k, val]) => <div className="rp-row" key={k}><dt>{k}</dt><dd>{val}</dd></div>)}
+          </dl>
+        </section>
+        <section className="rp-steps" aria-label="Your steps">
+          <h4 className="rp-h">Your steps</h4>
+          <ol className="rp-ol">
+            {steps.map((s, i) => (
+              <li key={s.k} className={'rp-step' + (i === cur ? ' is-cur' : '') + (i < cur ? ' is-done' : '')}>
+                {i > 0 && SQUIGGLE}
+                <div className="rp-line">
+                  <span className="rp-num" aria-hidden="true">{i < cur ? '✓' : i + 1}</span>
+                  <div className="rp-txt">
+                    <b>{s.name}{i < cur ? <span className="sr-only"> (done)</span> : i === cur ? <span className="sr-only"> (current step)</span> : null}</b>
+                    {s.line != null && <span className="rp-sl">{s.line}</span>}
+                  </div>
+                  {s.btn && (
+                    <a className="rp-btn" data-k={s.k} href={s.btn[1]} target="_blank" rel="noopener noreferrer"
+                      onClick={s.k === 'apply' && live && !applied ? onAsk : undefined}>{s.btn[0]}{ARROW}</a>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
       </div>
     </div>
   )
 }
 
-function FirmsTable({ data, now, busy, onWatch, goTracker }) {
-  const rowsFor = firms => firms.map(f => {
-    const rs = data.roles.filter(r => r.firm_id === f.id && r.status !== 'closed')
-    const live = rs.filter(r => r.status === 'live').length
-    const soon = rs.filter(r => r.status === 'opening_soon').length
-    const last = rs.map(r => r.last_checked_on).filter(Boolean).sort().pop()
-    return { f, live, soon, last }
-  })
-  const mine = rowsFor(data.firms.filter(f => data.watched.has(f.id)))
-  const others = rowsFor(data.firms.filter(f => !data.watched.has(f.id)))
-  const table = (list, watching) => (
-    <div className="icd-firms-wrap">
-      <table className="icd-ftable">
-        <caption className="sr-only">{watching ? 'Firms you watch' : 'Firms you can watch'}</caption>
-        <thead><tr><th scope="col">Firm</th><th scope="col">Careers page</th><th scope="col">Last checked</th><th scope="col">Matching roles</th><th scope="col">Status</th><th scope="col"><span className="sr-only">Actions</span></th></tr></thead>
-        <tbody>
-          {list.map(({ f, live, soon, last }) => (
-            <tr key={f.id}>
-              <th scope="row"><span className="ic-logo" aria-hidden="true">{letter(f.name)}</span><b>{f.name}</b></th>
-              <td>{safeUrl(f.careers_url) ? <a className="icd-link" href={safeUrl(f.careers_url)} target="_blank" rel="noopener noreferrer">{host(f.careers_url)} ↗</a> : '—'}</td>
-              <td>{last ? fmt(last) : 'Not yet'}</td>
-              <td>{live + soon === 0 ? '—' : <>{live > 0 && <span className="icd-cnt is-live">{live} Live</span>} {soon > 0 && <span className="icd-cnt">{soon} Opening soon</span>}</>}</td>
-              <td><span className="icd-st is-ok">{watching ? 'OK' : 'Not watching'}</span></td>
-              <td className="icd-fact">
-                {watching
-                  ? <button type="button" className="icd-btn-ghost icd-sm" disabled={busy} onClick={() => onWatch(f.id, f.name)}>Stop watching</button>
-                  : <button type="button" className="icd-btn-soft icd-sm" disabled={busy} onClick={() => onWatch(f.id, f.name)}>Watch</button>}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  )
-  return (
-    <>
-      {mine.length === 0 ? (
-        <div className="icd-board-empty">
-          <h2>You aren't watching any firms yet</h2>
-          <p>Star a role in the Tracker, or watch a firm below, and we'll tell you when it opens.</p>
-          <button type="button" className="icd-btn-mid" onClick={goTracker}>Go to Tracker</button>
+// The role panel over the whole page (from the Applications board). Esc, × or a
+// click outside closes it; focus goes back to the card that opened it.
+function RoleModal({ v, onClose, children }) {
+  const closeRef = useRef(null)
+  useEffect(() => {
+    const back = document.activeElement
+    closeRef.current?.focus()
+    const onKey = e => { if (e.key === 'Escape') onClose() }
+    document.addEventListener('keydown', onKey)
+    const overflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = overflow; back?.focus?.() }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  return createPortal(
+    <div className="icd rp-portal" data-icd-theme="graphite">
+      <div className="rp-modal" onMouseDown={e => { if (e.target === e.currentTarget) onClose() }}>
+        <div className="rp-modal-box" role="dialog" aria-modal="true" aria-label={`${v.firm}, ${v.position}`}>
+          <button ref={closeRef} type="button" className="rp-close" aria-label="Close" onClick={onClose}>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+          {children}
         </div>
-      ) : table(mine, true)}
-      {others.length > 0 && <><h2 className="ic-more-h">More firms</h2>{table(others, false)}</>}
-    </>
+      </div>
+    </div>,
+    document.body,
   )
 }

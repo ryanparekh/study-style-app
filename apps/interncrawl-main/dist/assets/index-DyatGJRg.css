@@ -187,3 +187,7 @@
 .icd .icd-bresult.is-offer select{background:#d7ebe0;color:#16382b}
 .icd .icd-bresult.is-rej select{background:#f7dfe5;color:#5a1428}
 .icd .icd-bresult select:focus-visible{outline:3px solid #141110;outline-offset:2px}
+.ic-titles h1 .ic-crawl,.icd h1 .ic-crawl{color:#f07a30}
+.icd .ic-titles h1 .ic-crawl,.ia .ic-titles h1 .ic-crawl,.icdd.icdd .ic-titles h1 .ic-crawl{display:inline;color:#f07a30;font-size:inherit}
+.icd .ft-row .icd-c-kind{overflow:visible;padding:0 0 6px;margin-bottom:-6px}
+.icd .ft-row .icd-c-kind .ft-kind{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

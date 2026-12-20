@@ -11,11 +11,11 @@ const role = (id, f, title, type, status, o = {}) => ({
 const tables = {
   firms: F,
   roles: [
-    role('r1', F[3], 'Audit Summer Internship', 'summer_internship', 'live', { deadline: day(12) }),
+    role('r1', F[3], 'Audit Summer Internship', 'summer_internship', 'live', { deadline: day(12), eligibility: 'Penultimate years', cv_requirement: 'required', cover_letter_requirement: 'not_required', other_requirements: 'Online test within 5 days of applying' }),
     role('r2', F[0], 'Spring Week', 'spring_week', 'live', { deadline: day(2), locations: ['London', 'Edinburgh'] }),
     role('r3', F[3], 'Tax Placement Year', 'placement', 'live', { deadline_type: 'rolling' }),
     role('r4', F[1], 'Insight Week', 'spring_week', 'live', { deadline: day(30) }),
-    role('r5', F[0], 'Summer Analyst Programme', 'summer_internship', 'opening_soon', { opens_on: day(3), date_certainty: 'expected' }),
+    role('r5', F[0], 'Summer Analyst Programme', 'summer_internship', 'opening_soon', { opens_on: day(3), date_certainty: 'expected', eligibility: 'Penultimate years' }),
     role('r6', F[2], 'Vacation Scheme', 'summer_internship', 'opening_soon', { opens_on: day(9), date_certainty: 'expected' }),
     role('r7', F[1], 'Graduate Analyst', 'graduate', 'opening_soon', { opens_on: day(40), date_certainty: 'expected' }),
   ],
