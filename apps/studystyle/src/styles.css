@@ -72,3 +72,19 @@ a.app:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 .app.soon b { color: var(--muted); }
 .app em { font: 600 11px 'DM Sans', system-ui, sans-serif; font-style: normal; padding: 2px 8px; border-radius: 999px; background: #e3e8ee; color: var(--muted); }
 .links { align-items: center; }
+
+/* Flat look: no ink outlines, no hard offset shadows, no press-nudge, no pills. */
+.card { border: 1px solid #e1e6ec; border-radius: 16px; box-shadow: 0 12px 36px -16px rgba(15, 23, 32, .22); }
+input { border: 1px solid #c9d0d8; }
+input:focus { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(255, 122, 26, .18); }
+input.invalid, input.invalid:focus { border-color: #c62828; box-shadow: 0 0 0 3px rgba(198, 40, 40, .14); }
+button { border: 0; border-radius: 10px; box-shadow: none; transition: background-color .12s; }
+button:hover:not(:disabled) { background: var(--orange-deep); transform: none; box-shadow: none; }
+button:active:not(:disabled) { background: #cf5a08; transform: none; box-shadow: none; }
+button.link, button.link:hover:not(:disabled), button.link:active:not(:disabled) { background: none; box-shadow: none; transform: none; }
+.badge { border: 0; border-radius: 6px; }
+.app { border: 1px solid #e1e6ec; border-radius: 14px; box-shadow: none; }
+a.app:hover { background: #fff6ee; border-color: #ffc9a3; transform: none; box-shadow: none; }
+a.app:active { transform: none; box-shadow: none; background: #ffeedd; }
+.app.soon { border-color: #e1e6ec; }
+.app em { border-radius: 6px; }
