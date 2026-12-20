@@ -195,4 +195,19 @@ dialog.modal h2 { font-size: 22px; }
 select, input[type="search"], input[type="date"] { font: inherit; font-weight: 400; color: var(--ink); padding: 10px 12px; border: 2px solid #c9d0d8; border-radius: 10px; background: #fff; }
 select:focus, input[type="search"]:focus, input[type="date"]:focus { outline: none; border-color: var(--ink); box-shadow: 3px 3px 0 var(--orange); }
 select.stage-select { padding: 8px 10px; }
+
+/* White "Continue with Google" button: same outline and shadow as the orange one. */
+button.alt { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; background: #fff; margin-bottom: 14px; }
+button.alt:hover:not(:disabled) { background: #f6f7f9; }
+.or { text-align: center; margin: 0 0 14px; font-size: 13px; }
+
+/* Create-account form: dropdown, the "what are you looking for" tick list, and the
+   "Forgotten password?" link tucked under the password field. */
+select { font: inherit; font-weight: 400; color: var(--ink); padding: 10px 12px; border: 2px solid #c9d0d8; border-radius: 10px; background: #fff; }
+fieldset.wants { border: 0; margin: 0; padding: 0; display: grid; gap: 6px; }
+fieldset.wants legend { font-size: 14px; font-weight: 600; color: var(--ink); padding: 0; margin-bottom: 6px; }
+label.want { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+label.want input { width: 18px; height: 18px; padding: 0; accent-color: var(--orange-deep); }
+.pw { display: grid; gap: 2px; }
+button.link.forgot { justify-self: end; font-size: 13px; }
 }
