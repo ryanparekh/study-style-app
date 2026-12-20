@@ -1,0 +1,217 @@
+/* GENERATED from styles.css by prefixing every rule with ".shell" (the sign-in wrapper).
+   Why: the dashboard's stylesheet stays loaded after you sign out and its resets beat the
+   low-priority layer in styles.css, which broke the sign-in screens. These prefixed copies
+   win over those resets. Regenerate if you change the sign-in rules in styles.css. */
+main.shell { background: var(--paper); color: var(--body); font: 16px/1.5 'DM Sans', system-ui, sans-serif; }
+.shell h1,
+.shell .brand { font-family: 'Bricolage Grotesque', 'DM Sans', system-ui, sans-serif; color: var(--ink) }
+main.shell { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; gap: 20px }
+.shell .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 24px; letter-spacing: -0.02em }
+.shell .brand img { display: block; border-radius: 9px }
+.shell .card { width: 100%; max-width: 400px; background: #fff; border: 2px solid var(--ink); border-radius: 18px; padding: 28px; box-shadow: 6px 6px 0 var(--ink) }
+.shell h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 18px }
+.shell form { display: grid; gap: 14px }
+.shell label { display: grid; gap: 4px; font-size: 14px; font-weight: 600; color: var(--ink) }
+.shell input { font: inherit; font-weight: 400; color: var(--ink); padding: 10px 12px; border: 2px solid #c9d0d8; border-radius: 10px; background: #fff }
+.shell input:focus { outline: none; border-color: var(--ink); box-shadow: 3px 3px 0 var(--orange) }
+.shell input.invalid,
+.shell input.invalid:focus { border-color: #c62828; box-shadow: 3px 3px 0 #c62828 }
+.shell input.shake { animation: shake .45s cubic-bezier(.36, .07, .19, .97) }
+@media (prefers-reduced-motion: reduce) {
+.shell input.shake { animation: none }
+}
+.shell button { font: inherit; font-weight: 700; padding: 12px 16px; color: var(--ink); background: var(--orange); border: 2px solid var(--ink); border-radius: 999px; box-shadow: 4px 4px 0 var(--ink); cursor: pointer; transition: transform .12s, box-shadow .12s, background-color .12s }
+.shell button:hover:not(:disabled) { background: #ff8a33; transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--ink) }
+.shell button:active:not(:disabled) { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--ink) }
+.shell button:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px }
+.shell button:disabled { opacity: .6; cursor: default }
+.shell button.link { background: none; border: 0; box-shadow: none; border-radius: 4px; padding: 4px 0; font-weight: 500; color: var(--body); text-decoration: underline; text-underline-offset: 3px }
+.shell button.link:hover:not(:disabled),
+.shell button.link:active:not(:disabled) { background: none; box-shadow: none; transform: none; color: var(--ink) }
+.shell .links { display: flex; justify-content: space-between; margin-top: 16px }
+.shell .error { color: #b3261e; margin: 0; font-size: 14px }
+.shell .notice { color: #1b6e3c; margin: 0; font-size: 14px }
+.shell .muted { color: var(--muted) }
+.shell .badge { margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: var(--orange); color: var(--ink); border: 1.5px solid var(--ink); font-size: 12px; font-weight: 700 }
+.shell code { background: var(--tint); padding: 1px 5px; border-radius: 4px }
+.shell a.link { color: var(--body); text-decoration: underline; text-underline-offset: 3px; font-weight: 500; padding: 4px 0 }
+.shell a.link:hover { color: var(--ink) }
+.shell .links { align-items: center }
+.shell .dash { max-width: 1240px; margin: 0 auto; padding: 20px 20px 64px }
+.shell .dash .brand { justify-content: flex-start }
+.shell .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap }
+.shell .top-actions { display: flex; align-items: center; gap: 16px; flex-wrap: wrap }
+.shell .top-actions button:not(.link) { padding: 9px 18px }
+.shell .who { font-weight: 600; color: var(--ink) }
+.shell .lede { margin: 8px 0 18px; color: var(--muted) }
+.shell .small { font-size: 13px }
+.shell .count { display: inline-block; min-width: 22px; padding: 0 7px; border-radius: 999px; background: #e3e8ee; color: var(--body); font-size: 12px; font-weight: 700; text-align: center }
+.shell .banner-error { padding: 10px 14px; border: 2px solid #c62828; border-radius: 12px; background: #fdecea; margin: 12px 0 }
+.shell .empty-note { padding: 28px 8px }
+.shell h2 { font-family: 'Bricolage Grotesque', 'DM Sans', system-ui, sans-serif; color: var(--ink); letter-spacing: -0.01em; margin: 0; font-size: 20px }
+.shell button.tab,
+.shell button.subtab,
+.shell button.chip,
+.shell button.star,
+.shell button.row-main,
+.shell button.ghost { background: none; border: 0; box-shadow: none; border-radius: 0; padding: 0; color: inherit; font: inherit; transition: background-color .12s, border-color .12s }
+.shell button.tab:hover:not(:disabled),
+.shell button.subtab:hover:not(:disabled),
+.shell button.chip:hover:not(:disabled),
+.shell button.star:hover:not(:disabled),
+.shell button.row-main:hover:not(:disabled),
+.shell button.tab:active:not(:disabled),
+.shell button.subtab:active:not(:disabled),
+.shell button.chip:active:not(:disabled),
+.shell button.star:active:not(:disabled),
+.shell button.row-main:active:not(:disabled) { transform: none; box-shadow: none; background: none }
+.shell .tabs { display: inline-flex; gap: 4px; padding: 5px; background: #e9edf1; border-radius: 14px; margin-bottom: 18px; max-width: 100%; overflow-x: auto }
+.shell button.tab { padding: 9px 18px; border-radius: 10px; font-weight: 700; color: var(--muted); white-space: nowrap }
+.shell button.tab:hover:not(:disabled) { color: var(--ink) }
+.shell button.tab.on,
+.shell button.tab.on:hover:not(:disabled) { background: #fff; color: var(--ink); box-shadow: 0 0 0 2px var(--ink) }
+.shell .tracker { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr); gap: 24px; align-items: start }
+@media (max-width: 960px) {
+.shell .tracker { grid-template-columns: 1fr }
+}
+.shell .filters { display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-bottom: 10px }
+.shell .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px }
+.shell button.chip { padding: 6px 14px; border: 2px solid #c9d0d8; border-radius: 999px; background: #fff; font-weight: 600; font-size: 14px; color: var(--body) }
+.shell button.chip:hover:not(:disabled) { border-color: var(--ink); background: #fff }
+.shell button.chip.on,
+.shell button.chip.on:hover:not(:disabled) { background: var(--ink); border-color: var(--ink); color: #fff }
+.shell .subtabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px }
+.shell button.subtab { padding: 6px 12px; border-radius: 10px; background: #e9edf1; font-weight: 600; font-size: 14px; color: var(--body) }
+.shell button.subtab:hover:not(:disabled) { background: #dfe5eb }
+.shell button.subtab.on,
+.shell button.subtab.on:hover:not(:disabled) { background: #fff; box-shadow: 0 0 0 2px var(--ink); color: var(--ink) }
+.shell .rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px }
+.shell .row { display: grid; grid-template-columns: 1fr auto; align-items: center; background: #fff; border: 2px solid #d7dde4; border-radius: 12px }
+.shell .row:hover { border-color: var(--ink) }
+.shell .row.selected { outline: 2px dashed var(--orange); outline-offset: 2px; border-color: var(--ink) }
+.shell button.row-main { display: grid; grid-template-columns: minmax(0, 2.2fr) 1.2fr 1fr 1.4fr; gap: 12px; align-items: center; text-align: left; padding: 12px 14px; cursor: pointer; width: 100% }
+.shell button.row-main:focus-visible,
+.shell button.star:focus-visible,
+.shell button.chip:focus-visible,
+.shell button.tab:focus-visible,
+.shell button.subtab:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; border-radius: 10px }
+.shell .role { display: grid; min-width: 0 }
+.shell .role b { color: var(--ink) }
+.shell .role span { font-size: 14px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.shell .type { font-size: 14px; color: var(--body) }
+.shell .status { font-weight: 700; color: var(--ink); font-size: 14px }
+.shell .status.opening_soon { color: var(--orange-deep) }
+.shell .status.closed { color: var(--muted) }
+.shell .when { font-size: 14px; color: var(--body) }
+.shell .when.urgent { color: var(--orange-deep); font-weight: 700 }
+.shell button.star { padding: 8px 14px; font-size: 22px; line-height: 1; color: #9aa6b2; cursor: pointer }
+.shell button.star:hover:not(:disabled) { color: var(--orange) }
+.shell button.star.on { color: var(--orange) }
+@media (max-width: 640px) {
+.shell button.row-main { grid-template-columns: 1fr 1fr; row-gap: 4px }
+.shell .role { grid-column: 1 / -1 }
+}
+.shell .panel { background: #fff; border: 2px solid var(--ink); border-radius: 18px; box-shadow: 5px 5px 0 var(--ink); padding: 20px }
+.shell .detail { position: sticky; top: 16px; display: grid; gap: 14px }
+@media (max-width: 960px) {
+.shell .detail { position: static }
+}
+.shell .detail.empty { color: var(--muted) }
+.shell .detail-head { display: flex; gap: 14px; align-items: flex-start }
+.shell .detail-head p { margin: 2px 0 0 }
+.shell .next { font-weight: 700; color: var(--body) }
+.shell .tile { flex: none; width: 52px; height: 52px; border-radius: 14px; background: #e9edf1; display: grid; place-items: center; font: 800 22px 'Bricolage Grotesque', system-ui, sans-serif; color: var(--ink) }
+.shell .banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 14px 16px; border-radius: 14px; background: #eef1f4 }
+.shell .banner.live { background: #ffe9d6 }
+.shell .banner div { display: grid }
+.shell .banner strong { font: 800 20px 'Bricolage Grotesque', system-ui, sans-serif; color: var(--ink) }
+.shell .banner span { font-size: 14px; color: var(--body) }
+.shell a.cta { display: inline-block; padding: 11px 20px; font-weight: 700; color: var(--ink); background: var(--orange); border: 2px solid var(--ink); border-radius: 999px; box-shadow: 4px 4px 0 var(--ink); text-decoration: none; transition: transform .12s, box-shadow .12s }
+.shell a.cta:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--ink); background: #ff8a33 }
+.shell a.cta:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--ink) }
+.shell .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0 }
+.shell .facts div { border: 2px solid #e1e6ec; border-radius: 12px; padding: 10px 12px }
+.shell .facts dt { font-size: 12px; color: var(--muted) }
+.shell .facts dd { margin: 2px 0 0; font-weight: 700; color: var(--ink); font-size: 15px }
+.shell .actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center }
+.shell .actions button:not(.ghost) { padding: 10px 18px }
+.shell button.ghost { padding: 9px 16px; border: 2px solid var(--ink); border-radius: 999px; background: #fff; font-weight: 700; color: var(--ink); cursor: pointer }
+.shell button.ghost:hover:not(:disabled) { background: var(--tint) }
+.shell .inline-stage { display: flex; align-items: center; gap: 8px; font-size: 14px }
+.shell select.stage-select { padding: 8px 10px; font-size: 14px; border-radius: 10px }
+.shell .watchlist { display: grid; gap: 28px }
+.shell .watchlist section { display: grid; gap: 12px }
+.shell .cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)) }
+.shell .card-item { background: #fff; border: 2px solid #d7dde4; border-radius: 14px; padding: 14px 16px; display: grid; gap: 10px; align-content: start }
+.shell .card-top { display: flex; justify-content: space-between; align-items: center; gap: 12px }
+.shell .card-top button:not(.ghost) { padding: 8px 16px }
+.shell .mini { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px }
+.shell .mini li { display: flex; justify-content: space-between; gap: 12px; font-size: 14px }
+.shell .board { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(240px, 1fr); gap: 14px; overflow-x: auto; padding-bottom: 12px; align-items: start }
+.shell .column { background: #eef1f4; border-radius: 16px; padding: 12px; display: grid; gap: 10px; align-content: start; min-height: 120px }
+.shell .column h2 { font-size: 16px; display: flex; gap: 8px; align-items: center }
+.shell .drop { border: 2px dashed #c9d0d8; border-radius: 12px; padding: 16px 10px; text-align: center; color: var(--muted); font-size: 14px }
+.shell .app-card { background: #fff; border: 2px solid #d7dde4; border-radius: 14px; padding: 12px; display: grid; gap: 6px }
+.shell .app-card b { color: var(--ink) }
+.shell .app-card > span { font-size: 14px }
+.shell .meta { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap }
+.shell .card-actions { display: flex; gap: 14px; flex-wrap: wrap; align-items: center }
+.shell .card-actions .link { font-size: 13px }
+.shell button.link.danger { color: #b3261e }
+.shell textarea { font: inherit; padding: 8px 10px; border: 2px solid #c9d0d8; border-radius: 10px; resize: vertical; width: 100% }
+.shell textarea:focus { outline: none; border-color: var(--ink); box-shadow: 3px 3px 0 var(--orange) }
+.shell dialog.modal { border: 2px solid var(--ink); border-radius: 18px; box-shadow: 6px 6px 0 var(--ink); padding: 24px; width: min(520px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow-y: auto; color: var(--body); background: #fff }
+.shell dialog.modal::backdrop { background: rgba(14, 17, 20, .45) }
+.shell dialog.modal form { gap: 12px }
+.shell dialog.modal h2 { font-size: 22px }
+.shell .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px }
+@media (max-width: 480px) {
+.shell .two { grid-template-columns: 1fr }
+}
+.shell .modal-actions { display: flex; justify-content: flex-end; align-items: center; gap: 16px; margin-top: 4px }
+.shell select,
+.shell input[type="search"],
+.shell input[type="date"] { font: inherit; font-weight: 400; color: var(--ink); padding: 10px 12px; border: 2px solid #c9d0d8; border-radius: 10px; background: #fff }
+.shell select:focus,
+.shell input[type="search"]:focus,
+.shell input[type="date"]:focus { outline: none; border-color: var(--ink); box-shadow: 3px 3px 0 var(--orange) }
+.shell select.stage-select { padding: 8px 10px }
+.shell button.alt { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; background: #fff; margin-bottom: 14px }
+.shell button.alt:hover:not(:disabled) { background: #f6f7f9 }
+.shell .or { text-align: center; margin: 0 0 14px; font-size: 13px }
+.shell select { font: inherit; font-weight: 400; color: var(--ink); padding: 10px 12px; border: 2px solid #c9d0d8; border-radius: 10px; background: #fff }
+.shell fieldset.wants { border: 0; margin: 0; padding: 0; display: grid; gap: 6px }
+.shell fieldset.wants legend { font-size: 14px; font-weight: 600; color: var(--ink); padding: 0; margin-bottom: 6px }
+.shell label.want { display: flex; align-items: center; gap: 8px; font-weight: 500 }
+.shell label.want input { width: 18px; height: 18px; padding: 0; accent-color: var(--orange-deep) }
+.shell .pw { display: grid; gap: 2px }
+.shell button.link.forgot { justify-self: end; font-size: 13px }
+.shell .card,
+.shell .panel,
+.shell dialog.modal { border: 1px solid #e1e6ec; border-radius: 16px; box-shadow: 0 12px 36px -16px rgba(15, 23, 32, .22) }
+.shell input,
+.shell select,
+.shell textarea { border: 1px solid #c9d0d8 }
+.shell input:focus,
+.shell select:focus,
+.shell textarea:focus,
+.shell input[type="search"]:focus,
+.shell input[type="date"]:focus,
+.shell select:focus { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(255, 122, 26, .18) }
+.shell input.invalid,
+.shell input.invalid:focus { border-color: #c62828; box-shadow: 0 0 0 3px rgba(198, 40, 40, .14) }
+.shell button { border: 0; border-radius: 10px; box-shadow: none; transition: background-color .12s }
+.shell button:hover:not(:disabled) { background: var(--orange-deep); transform: none; box-shadow: none }
+.shell button:active:not(:disabled) { background: #cf5a08; transform: none; box-shadow: none }
+.shell button.link,
+.shell button.link:hover:not(:disabled),
+.shell button.link:active:not(:disabled) { background: none }
+.shell button.alt { background: #fff; border: 1px solid #d7dde4 }
+.shell button.alt:hover:not(:disabled),
+.shell button.alt:active:not(:disabled) { background: #f6f7f9 }
+.shell button.ghost { border: 1px solid #d7dde4; border-radius: 10px }
+.shell a.cta,
+.shell a.cta:hover,
+.shell a.cta:active { border: 0; border-radius: 10px; box-shadow: none; transform: none }
+.shell a.cta:hover { background: var(--orange-deep) }
+.shell .badge { border: 0; border-radius: 6px }
