@@ -18,10 +18,14 @@ const tables = {
     role('r5', F[0], 'Summer Analyst Programme', 'summer_internship', 'opening_soon', { opens_on: day(3), date_certainty: 'expected', eligibility: 'Penultimate years' }),
     role('r6', F[2], 'Vacation Scheme', 'summer_internship', 'opening_soon', { opens_on: day(9), date_certainty: 'expected' }),
     role('r7', F[1], 'Graduate Analyst', 'graduate', 'opening_soon', { opens_on: day(40), date_certainty: 'expected' }),
+    // Closed roles, to try the Closed tab: c1 closed 3 days ago, c2 closed 31 days ago (hidden unless you watch Sample Consulting).
+    role('c1', F[0], 'Closed Spring Week', 'spring_week', 'closed', { deadline: day(-3), closed_at: new Date(Date.now() - 3 * 864e5).toISOString(), closed_reason: 'deadline_passed' }),
+    role('c2', F[1], 'Old Closed Internship', 'summer_internship', 'closed', { deadline: day(-31), closed_at: new Date(Date.now() - 31 * 864e5).toISOString(), closed_reason: 'deadline_passed' }),
   ],
-  watchlist: [], applications: [],
+  watchlist: [], applications: [], role_admin_notes: [],
   role_history: [{ firm_id: 'f4', title: 'Audit Summer Internship', type: 'summer_internship', opened_on: day(-365), closed_on: day(-340), year: new Date().getFullYear() - 1 }],
-  profiles: [{ id: 'preview', full_name: 'Preview', is_admin: false }],
+  // Add ?admin to the address to see the admin buttons (Close role / Reopen role) in the preview.
+  profiles: [{ id: 'preview', full_name: 'Preview', is_admin: typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('admin') }],
 }
 // Open the page with ?mock to see the real roles from the cleaned sheet (nothing is saved).
 if (import.meta.env.DEV && typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('mock')) {
@@ -29,7 +33,18 @@ if (import.meta.env.DEV && typeof window !== 'undefined' && new URLSearchParams(
   const byId = Object.fromEntries(m.mockFirms.map(f => [f.id, f]))
   tables.firms = m.mockFirms
   tables.roles = m.mockRoles.map(r => ({ ...r, firms: byId[r.firm_id] }))
-  tables.role_history = []
+  // Two closed roles to try the Closed tab: c1 closed 3 days ago, c2 closed 31 days ago (hidden unless you watch its employer or apply).
+  const live = tables.roles.filter(r => r.status !== 'closed')
+  const f1 = live[0].firms, f2 = live.find(r => r.firm_id !== f1.id).firms
+  const stamp = n => new Date(Date.now() - n * 864e5).toISOString()
+  tables.roles.push(
+    { ...live[0], id: 'c1', firm_id: f1.id, firms: f1, title: 'Closed Spring Week', type: 'spring_week', status: 'closed', deadline_type: 'fixed', deadline: day(-3), closed_at: stamp(3), closed_reason: 'deadline_passed' },
+    { ...live[0], id: 'c2', firm_id: f2.id, firms: f2, title: 'Old Closed Internship', type: 'summer_internship', status: 'closed', deadline_type: 'fixed', deadline: day(-31), closed_at: stamp(31), closed_reason: 'deadline_passed' },
+  )
+  tables.role_history = [
+    { id: 'h1', role_id: 'c1', firm_id: tables.roles.find(r => r.id === 'c1').firm_id, title: 'Closed Spring Week', event: 'closed', reason: 'deadline_passed', closed_on: day(-3), opened_on: null },
+  ]
+  tables.role_admin_notes = [{ role_id: tables.roles[0].id, notes: 'Sample admin note: checked the careers page.', updated_at: new Date().toISOString() }]
 }
 let n = 0
 
@@ -57,4 +72,8 @@ function builder(table) {
   return b
 }
 
-export const previewDb = { from: builder, auth: { signOut: async () => {} } }
+const students = [
+  { student_id: 's1', email: 'sample.student@example.com', full_name: 'Sample Student', year_of_study: 'Penultimate year', target_roles: ['summer_internship', 'spring_week'], joined_at: new Date(Date.now() - 20 * 864e5).toISOString(), last_sign_in_at: new Date().toISOString(), watching_n: 3, saved_n: 1, applied_n: 2 },
+  { student_id: 's2', email: 'another.sample@example.com', full_name: 'Another Sample', year_of_study: 'Final year', target_roles: ['graduate'], joined_at: new Date(Date.now() - 5 * 864e5).toISOString(), last_sign_in_at: null, watching_n: 0, saved_n: 0, applied_n: 0 },
+]
+export const previewDb = { from: builder, rpc: async name => (name === 'admin_student_summary' ? { data: students, error: null } : { data: null, error: { message: 'Unknown function' } }), auth: { signOut: async () => {} } }

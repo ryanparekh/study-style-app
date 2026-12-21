@@ -59,6 +59,7 @@ function viewRole(r, history, now) {
     certainty: r.date_certainty || null, eligibility: r.eligibility || null,
     cv: r.cv_requirement, coverLetter: r.cover_letter_requirement, otherReq: r.other_requirements || null,
     offersOut: !!r.offers_out,
+    closedAt: r.closed_at ? new Date(r.closed_at).getTime() : null, closedReason: r.closed_reason || null,
     openedAgo: r.opens_on && r.status === 'live' ? Math.max(0, Math.round((startOfToday() - parseDate(r.opens_on)) / DAY)) : null,
     isNew: !!r.opens_on && r.status === 'live' && (startOfToday() - parseDate(r.opens_on)) / DAY <= 3,
   }
@@ -87,7 +88,7 @@ function dateCell(v, now) {
     if (v.opensAt - now <= 0) return { text: 'Opens today' }
     return { text: `Opens ${fmt(new Date(v.opensAt))}` }
   }
-  if (v.state === 'closed') return { text: 'Closed' }
+  if (v.state === 'closed') return { text: v.closedAt ? fmt(new Date(v.closedAt)) : 'Date not recorded' }
   if (v.deadline) {
     const n = Math.round((parseDate(v.deadline) - startOfToday()) / DAY)
     if (n === 0) return { text: 'Closes today', hot: true }
@@ -119,6 +120,7 @@ export default function Dashboard({ session }) {
   const [locs, setLocs] = useState(new Set())
   const [open, setOpen] = useState({ status: true, sector: true, firm: false, loc: true, type: true })
   const [view, setView] = useState('all')
+  const [listTab, setListTab] = useState('open') // 'open' (live + opening soon) or 'closed'
   const [dateF, setDateF] = useState('all') // all | recent (opened in the past week) | closing (closes within two weeks)
   const [asked, setAsked] = useState(null) // role the student just went to apply for
   const [modal, setModal] = useState(null) // { roleId } or { appId }: the role panel shown full screen
@@ -205,6 +207,10 @@ export default function Dashboard({ session }) {
     run(() => supabase.from('applications').delete().eq('id', id))
   }
 
+  // Admin only (the database rules enforce it too). A trigger in the database writes the role_history row.
+  const closeRole = id => run(() => supabase.from('roles').update({ status: 'closed', closed_at: new Date().toISOString(), closed_reason: 'manual' }).eq('id', id))
+  const reopenRole = (id, deadline) => run(() => supabase.from('roles').update({ status: 'live', closed_at: null, closed_reason: null, ...(deadline ? { deadline, deadline_type: 'fixed' } : {}) }).eq('id', id))
+
   // Clicking a card on the board opens the role panel full screen.
   const openApp = a => setModal(a.role_id && rolesById.has(a.role_id) ? { roleId: a.role_id } : { appId: a.id })
   async function addOwn(values) {
@@ -216,7 +222,14 @@ export default function Dashboard({ session }) {
   }
 
   // ---- Tracker data
-  const views = useMemo(() => (data?.roles || []).map(r => viewRole(r, data.history, now)).filter(v => v.state !== 'closed'), [data, now])
+  const allViews = useMemo(() => (data?.roles || []).map(r => viewRole(r, data.history, now)), [data, now])
+  const views = useMemo(() => allViews.filter(v => v.state !== 'closed'), [allViews])
+  // Closed: roles that closed in the last 30 days, plus any closed role whose employer is on the student's
+  // watchlist or that they have an application for (those stay visible with no time limit).
+  // Older closed roles stay in the database but are not shown.
+  const closedViews = useMemo(() => allViews.filter(v => v.state === 'closed' && (
+    (v.closedAt != null && now - v.closedAt <= 30 * DAY) || data.watched.has(v.firmId) || appByRole.has(v.id))), [allViews, data, appByRole, now])
+  const pool = listTab === 'closed' ? closedViews : views
   const counts = { all: views.length, live: views.filter(v => v.state === 'live').length, opening: views.filter(v => v.state === 'opening').length }
   const isRecent = v => v.state === 'live' && v.openedAgo != null && v.openedAgo <= 7
   const isClosing = v => { if (v.state !== 'live' || !v.deadline) return false; const n = Math.round((parseDate(v.deadline) - startOfToday()) / DAY); return n >= 0 && n <= 14 }
@@ -234,36 +247,39 @@ export default function Dashboard({ session }) {
     (!q || `${v.firm} ${v.position} ${v.kind} ${v.location}`.toLowerCase().includes(q))
   const facet = (skip, keysOf) => {
     const m = new Map()
-    for (const v of views) if (passes(v, skip)) for (const k of new Set(keysOf(v))) m.set(k, (m.get(k) || 0) + 1)
+    for (const v of pool) if (passes(v, skip)) for (const k of new Set(keysOf(v))) m.set(k, (m.get(k) || 0) + 1)
     return [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
   }
   const facets = useMemo(() => ({
     sector: facet('sector', v => [sectorOf(v)]).sort((a, b) => a[0].localeCompare(b[0])),
     firm: facet('firm', v => [v.firm]).sort((a, b) => a[0].localeCompare(b[0])),
     loc: facet('loc', locsOf).sort((a, b) => a[0].localeCompare(b[0])),
-    type: KINDS.map(([k, label]) => [k, label, views.filter(v => passes(v, 'type') && v.raw.type === k).length]).filter(t => t[2] > 0 || kinds.has(t[0])),
+    type: KINDS.map(([k, label]) => [k, label, pool.filter(v => passes(v, 'type') && v.raw.type === k).length]).filter(t => t[2] > 0 || kinds.has(t[0])),
     recent: views.filter(v => passes(v, 'date') && isRecent(v)).length,
-    internships: views.filter(v => passes(v, 'type') && INTERN_SUB.includes(v.raw.type)).length,
+    closed: closedViews.filter(v => passes(v, 'view')).length,
+    internships: pool.filter(v => passes(v, 'type') && INTERN_SUB.includes(v.raw.type)).length,
     view: Object.fromEntries(['all', 'live', 'opening'].map(id => [id, views.filter(v => passes(v, 'view') && (id === 'all' || v.state === id)).length])),
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), [views, view, dateF, kinds, sectors, firmsSel, locs, filter])
-  const activeFilters = kinds.size + sectors.size + firmsSel.size + locs.size + (view !== 'all' ? 1 : 0) + (dateF !== 'all' ? 1 : 0)
-  const clearFilters = () => { setKinds(new Set()); setSectors(new Set()); setFirmsSel(new Set()); setLocs(new Set()); setView('all'); setDateF('all'); setFilter('') }
+  }), [pool, views, closedViews, view, dateF, kinds, sectors, firmsSel, locs, filter])
+  const activeFilters = kinds.size + sectors.size + firmsSel.size + locs.size + (view !== 'all' ? 1 : 0) + (dateF !== 'all' ? 1 : 0) + (listTab === 'closed' ? 1 : 0)
+  const clearFilters = () => { setKinds(new Set()); setSectors(new Set()); setFirmsSel(new Set()); setLocs(new Set()); setView('all'); setDateF('all'); setFilter(''); setListTab('open'); setSel(null) }
+  const switchList = id => { setListTab(id); setSel(null); setView('all'); setDateF('all') }
   const flip = (set, setter) => k => setter(prev => { const n = new Set(prev); n.has(k) ? n.delete(k) : n.add(k); return n })
   const rows = useMemo(() => {
     const far = 8.64e15
-    let list = views.filter(v => passes(v))
+    let list = pool.filter(v => passes(v))
     const by = f => (a, b) => { const x = f(a), y = f(b); return x < y ? -1 : x > y ? 1 : 0 }
     const dl = v => (v.deadline ? parseDate(v.deadline).getTime() : far)
     const op = v => v.opensAt ?? far
-    if (sort === 'closing') list = [...list].sort(by(dl))
+    if (listTab === 'closed') list = [...list].sort((a, b) => (b.closedAt ?? -1) - (a.closedAt ?? -1))
+    else if (sort === 'closing') list = [...list].sort(by(dl))
     else if (sort === 'opening') list = [...list].sort(by(op))
     else if (sort === 'newest') list = [...list].sort((a, b) => (b.opensAt && b.state === 'live' ? b.opensAt : -1) - (a.opensAt && a.state === 'live' ? a.opensAt : -1))
     else if (sort === 'firm') list = [...list].sort(by(v => v.firm.toLowerCase()))
     else list = [...list].sort((a, b) => (a.offersOut ? 1 : 0) - (b.offersOut ? 1 : 0) || (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0) || (a.state === 'live' ? 0 : 1) - (b.state === 'live' ? 0 : 1) || (a.state === 'live' ? dl(a) - dl(b) : op(a) - op(b)))
     return list
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [views, view, dateF, kinds, sectors, firmsSel, locs, filter, sort])
+  }, [pool, listTab, view, dateF, kinds, sectors, firmsSel, locs, filter, sort])
   const selected = rows.find(v => v.id === sel) || null
 
   // ---- Applications board: roles from watched firms not yet applied for (plus anything saved).
@@ -324,6 +340,7 @@ export default function Dashboard({ session }) {
                   <p>{session ? session.user.email : 'Preview mode: sample data, nothing is saved'}</p>
                   <div role="group">
                     <a className="icd-theme-opt" href={SIGNIN_URL}><span><b>All StudyStyle apps</b><small>Back to your apps</small></span></a>
+                    {profile?.is_admin && <a className="icd-theme-opt" href={preview ? 'admin.html?mock' : 'admin.html'}><span><b>Admin</b><small>Roles, employers, closed roles, sign-ups</small></span></a>}
                     {session
                       ? <button type="button" className="icd-theme-opt" onClick={() => supabase.auth.signOut()}><span><b>Sign out</b><small>Sign out of StudyStyle</small></span></button>
                       : <a className="icd-theme-opt" href={SIGNIN_URL}><span><b>Sign in</b><small>Use your real account</small></span></a>}
@@ -369,9 +386,10 @@ export default function Dashboard({ session }) {
                         <button type="button" className="ft-clear" disabled={!activeFilters} onClick={clearFilters}>Clear all filters{activeFilters ? ` (${activeFilters})` : ''}</button>
                         <FacetGroup title="Status" open={open.status} onToggle={() => setOpen(o => ({ ...o, status: !o.status }))}>
                           {[['all', 'All'], ['live', 'Live'], ['recent', 'Opened recently']].map(([id, label]) => (
-                            <FacetOpt key={id} on={id === 'recent' ? dateF === 'recent' : view === id && dateF !== 'recent'} count={id === 'recent' ? facets.recent : facets.view[id]}
-                              onClick={() => { if (id === 'recent') { setView('all'); setDateF(dateF === 'recent' ? 'all' : 'recent') } else { setView(id); if (dateF === 'recent') setDateF('all') } }}>{label}</FacetOpt>
+                            <FacetOpt key={id} on={listTab === 'open' && (id === 'recent' ? dateF === 'recent' : view === id && dateF !== 'recent')} count={id === 'recent' ? facets.recent : facets.view[id]}
+                              onClick={() => { setListTab('open'); setSel(null); if (id === 'recent') { setView('all'); setDateF(dateF === 'recent' && listTab === 'open' ? 'all' : 'recent') } else { setView(id); setDateF('all') } }}>{label}</FacetOpt>
                           ))}
+                          <FacetOpt on={listTab === 'closed'} count={facets.closed} onClick={() => switchList('closed')}>Closed</FacetOpt>
                         </FacetGroup>
                         <FacetGroup title="Job types" open={open.type} onToggle={() => setOpen(o => ({ ...o, type: !o.type }))}>
                           <FacetOpt on={!kinds.size} onClick={() => setKinds(new Set())}>All</FacetOpt>
@@ -401,17 +419,17 @@ export default function Dashboard({ session }) {
                       <section className="ft-results" aria-label="Roles">
                         <div className="ft-bar">
                           <p className="ft-count" role="status"><b>{rows.length}</b> {rows.length === 1 ? 'role' : 'roles'}</p>
-                          <label className="icd-sort"><span className="sr-only">Sort roles</span>
+                          {listTab === 'open' && <label className="icd-sort"><span className="sr-only">Sort roles</span>
                             <select value={sort} onChange={e => setSort(e.target.value)}>
                               <option value="recommended">Recommended</option><option value="newest">Recently opened</option><option value="closing">Closing soonest</option>
                               <option value="opening">Opening soonest</option><option value="firm">Firm A–Z</option>
                             </select>
-                          </label>
+                          </label>}
                         </div>
-                        {data && rows.length === 0 && <p className="icd-bcol-empty" style={{ padding: 18 }}>{views.length ? 'No roles match those filters.' : 'No roles have been added yet.'}</p>}
+                        {data && rows.length === 0 && <p className="icd-bcol-empty" style={{ padding: 18 }}>{pool.length ? 'No roles match those filters.' : listTab === 'closed' ? 'No closed roles to show. Roles stay here for 30 days after they close, or for as long as you watch the employer or have applied.' : 'No roles have been added yet.'}</p>}
                         {rows.length > 0 && (
                           <div className="icd-lhead ft-lhead" aria-hidden="true">
-                            <span>Role</span><span>Type</span><span>Status</span><span><select className="date-filter" aria-label="Filter by date" value={dateF} onChange={e => setDateF(e.target.value)}><option value="all">Date</option><option value="recent">Opened recently</option><option value="closing">Closing soon</option></select></span><span>Link</span><span className="icd-lh-star">Add to watchlist</span><span />
+                            <span>Role</span><span>Type</span><span>Status</span>{listTab === 'open' ? <span><select className="date-filter" aria-label="Filter by date" value={dateF} onChange={e => setDateF(e.target.value)}><option value="all">Date</option><option value="recent">Opened recently</option><option value="closing">Closing soon</option></select></span> : <span>Date</span>}<span>Link</span><span className="icd-lh-star">Add to watchlist</span><span />
                           </div>
                         )}
                         <ul className="ft-list" onKeyDown={onListKey}>
@@ -420,7 +438,7 @@ export default function Dashboard({ session }) {
                             const watched = data.watched.has(v.firmId)
                             const isOpen = selected?.id === v.id
                             const app = appByRole.get(v.id)
-                            const [stClass, stText] = isApplied(app) ? ['is-appt', 'Applied'] : v.state === 'live' ? ['is-livet', 'Live'] : ['is-opent', 'Opening soon']
+                            const [stClass, stText] = isApplied(app) ? ['is-appt', 'Applied'] : v.state === 'closed' ? ['is-closedt', 'Closed'] : v.state === 'live' ? ['is-livet', 'Live'] : ['is-opent', 'Opening soon']
                             return (
                               <li key={v.id} className={'ft-item' + (isOpen ? ' is-open' : '')}>
                                 <div id={'opt-' + v.id} role="button" tabIndex={0} aria-expanded={isOpen} aria-controls={'det-' + v.id} className={'icd-row ft-row' + (isOpen ? ' is-sel' : '')}
@@ -431,7 +449,7 @@ export default function Dashboard({ session }) {
                                   <span className="icd-c-st"><strong className={stClass}>{stText}</strong></span>
                                   <span className="icd-c-date"><span>{d.text}</span>{v.openedAgo != null && <small className="opened-ago">{v.openedAgo === 0 ? 'Opened today' : v.openedAgo === 1 ? 'Opened yesterday' : `Opened ${v.openedAgo} days ago`}</small>}</span>
                                   <span className="icd-c-go">
-                                    {v.link && <a className="icd-link" href={v.link} target="_blank" rel="noopener noreferrer" aria-label={`Open ${v.firm} ${v.position} on their site`}
+                                    {v.link && v.state !== 'closed' && <a className="icd-link" href={v.link} target="_blank" rel="noopener noreferrer" aria-label={`Open ${v.firm} ${v.position} on their site`}
                                       onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}>View ↗</a>}
                                   </span>
                                   <span className="icd-c-star">
@@ -444,7 +462,7 @@ export default function Dashboard({ session }) {
                                 </div>
                                 {isOpen && (
                                   <div id={'det-' + v.id} className="ft-drop">
-                                    <RolePanel v={v} now={now} app={app} busy={busy}
+                                    <RolePanel v={v} now={now} app={app} busy={busy} isAdmin={!!profile?.is_admin} onCloseRole={closeRole} onReopenRole={reopenRole}
                                       asked={asked === v.id} onAsk={() => setAsked(v.id)} onNo={() => setAsked(null)}
                                       onApplied={() => { setAsked(null); markApplied(v.id) }} />
                                   </div>
@@ -564,7 +582,7 @@ export default function Dashboard({ session }) {
       <AddRole open={adding} onClose={() => setAdding(false)} onSave={addOwn} />
       {modalView && (
         <RoleModal v={modalView} onClose={() => { setModal(null); setAsked(null) }}>
-          <RolePanel v={modalView} now={now} app={modalApp} busy={busy}
+          <RolePanel v={modalView} now={now} app={modalApp} busy={busy} isAdmin={!!profile?.is_admin} onCloseRole={closeRole} onReopenRole={reopenRole}
             asked={asked === modalView.id} onAsk={() => setAsked(modalView.id)} onNo={() => setAsked(null)}
             onApplied={() => { setAsked(null); markApplied(modalView.id) }} />
         </RoleModal>
@@ -616,9 +634,10 @@ const SQUIGGLE = (
   </svg>
 )
 
-function RolePanel({ v, now, app, busy, asked, onAsk, onNo, onApplied }) {
+function RolePanel({ v, now, app, busy, asked, onAsk, onNo, onApplied, isAdmin, onCloseRole, onReopenRole }) {
   const applied = isApplied(app)
   const live = v.state === 'live'
+  const closed = v.state === 'closed'
   const rows = [
     ['Opens', v.opensAt ? (live ? `Opened ${ukDate(v.opensAt)}` : ukDate(v.opensAt) + (v.certainty ? ` · ${v.certainty}` : '')) : CHECK],
     ['Deadline', v.deadlineType === 'rolling' ? 'Rolling' : v.deadline ? fmt(v.deadline) : CHECK],
@@ -631,6 +650,7 @@ function RolePanel({ v, now, app, busy, asked, onAsk, onNo, onApplied }) {
 
   let applyLine
   if (applied) applyLine = app.applied_on ? `Applied on ${fmt(app.applied_on)}` : 'Applied'
+  else if (closed) applyLine = v.closedAt ? `Closed on ${ukDate(v.closedAt)}` : 'This role has closed'
   else if (live && asked) {
     applyLine = (
       <span className="rp-ask">
@@ -654,12 +674,12 @@ function RolePanel({ v, now, app, busy, asked, onAsk, onNo, onApplied }) {
 
   const cur = stepOf(app)
   const steps = [
-    { k: 'apply', name: 'Apply', line: applyLine, btn: v.link ? ['View application', v.link] : null },
+    { k: 'apply', name: 'Apply', line: applyLine, btn: v.link && !closed ? ['View application', v.link] : null },
     { k: 'test', name: 'Online test', line: 'Timed numerical, verbal and logical.', btn: ['Online test practice', '/apps/test-prep'] },
     { k: 'hirevue', name: 'Interview', line: 'Rehearse common questions aloud.', btn: ['Interview practice', '/apps/interview-prep'] },
     { k: 'assessment', name: 'Assessment centre', line: 'Group tasks and what to expect.', btn: ['Assessment centre prep', '/apps/assessment-prep'] },
   ]
-  const [stClass, stText] = applied ? ['is-appt', 'Applied'] : live ? ['is-livet', 'Live'] : ['is-opent', 'Opening soon']
+  const [stClass, stText] = applied ? ['is-appt', 'Applied'] : closed ? ['is-closedt', 'Closed'] : live ? ['is-livet', 'Live'] : ['is-opent', 'Opening soon']
 
   return (
     <div className="rp">
@@ -701,6 +721,34 @@ function RolePanel({ v, now, app, busy, asked, onAsk, onNo, onApplied }) {
           </ol>
         </section>
       </div>
+      {isAdmin && <AdminRoleControls v={v} busy={busy} onClose={onCloseRole} onReopen={onReopenRole} />}
+    </div>
+  )
+}
+
+// Admin only: close a role by hand, or reopen it. A reopened role whose deadline has passed needs a new deadline,
+// otherwise the nightly job would close it again.
+function AdminRoleControls({ v, busy, onClose, onReopen }) {
+  const [deadline, setDeadline] = useState('')
+  const pastDeadline = !v.deadline || parseDate(v.deadline) < startOfToday()
+  const needsDate = v.deadlineType === 'fixed' && pastDeadline
+  return (
+    <div className="rp-admin" role="group" aria-label="Admin">
+      <span className="rp-admin-l">Admin</span>
+      {v.state === 'closed' ? (
+        <>
+          {needsDate && (
+            <label className="rp-admin-f">New deadline
+              <input type="date" value={deadline} min={isoToday()} onChange={e => setDeadline(e.target.value)} />
+            </label>
+          )}
+          <button type="button" className="rp-admin-b" disabled={busy || (needsDate && !deadline)}
+            onClick={() => onReopen(v.id, needsDate ? deadline : null)}>Reopen role</button>
+        </>
+      ) : (
+        <button type="button" className="rp-admin-b" disabled={busy}
+          onClick={() => { if (window.confirm(`Close ${v.firm}, ${v.position}? Students will see it under Closed.`)) onClose(v.id) }}>Close role</button>
+      )}
     </div>
   )
 }

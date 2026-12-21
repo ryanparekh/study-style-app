@@ -29,9 +29,22 @@ const serveSignin = {
   },
 }
 
+// Dev only: /admin opens the admin page (admin.html).
+const adminRoute = {
+  name: 'admin-route-dev',
+  configureServer(server) {
+    server.middlewares.use((req, res, next) => {
+      const [url, qs] = (req.url || '').split('?')
+      if (url === '/admin' || url === '/admin/') { res.statusCode = 302; res.setHeader('Location', '/admin.html' + (qs ? '?' + qs : '')); return res.end() }
+      next()
+    })
+  },
+}
+
 export default defineConfig({
   base: './',
-  plugins: [react(), serveSignin],
+  plugins: [react(), serveSignin, adminRoute],
+  build: { rollupOptions: { input: { main: path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'index.html'), admin: path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'admin.html') } } },
   envPrefix: ['VITE_', 'SUPABASE_URL', 'SUPABASE_ANON_KEY'],
   server: { port: 5175 },
 })
