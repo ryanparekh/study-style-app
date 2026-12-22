@@ -298,14 +298,6 @@ a.icd-theme-opt{text-decoration:none;color:inherit}
 /* ===== Closed roles: Open / Closed switch, Closed label, admin controls (rounded rectangles, no pills) ===== */
 .icd .is-closedt{color:#6b7280;font-weight:600}
 .icd .rp-status.is-closedt{background:#eceff2;color:#6b7280}
-.icd .rp-admin{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin-top:14px;padding:12px 14px;border-radius:10px;background:#f4f6f8}
-.icd .rp-admin-l{font:700 12px/1 var(--font-sans);letter-spacing:.04em;text-transform:uppercase;color:#6b7280}
-.icd .rp-admin-f{display:flex;align-items:center;gap:8px;font:500 13px/1.2 var(--font-sans);color:var(--icd-body)}
-.icd .rp-admin-f input{font:inherit;padding:6px 8px;border:1px solid #c9d0d8;border-radius:8px;background:#fff}
-.icd .rp-admin-b{cursor:pointer;font:600 13px/1.2 var(--font-sans);padding:8px 14px;border:1px solid #d3d9e0;border-radius:8px;background:#fff;color:var(--icd-ink);box-shadow:none;transform:none}
-.icd .rp-admin-b:hover:not(:disabled),.icd .rp-admin-b:active:not(:disabled){background:#f0f3f6;box-shadow:none;transform:none}
-.icd .rp-admin-b:disabled{opacity:.5;cursor:default}
-@media (max-width:520px){.icd .rp-admin{align-items:stretch}.icd .rp-admin-b{width:100%}}
 
 /* ---- Role cards (one per role) and page buttons ---- */
 .icd .pc-list{gap:14px}

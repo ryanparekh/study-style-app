@@ -50,7 +50,6 @@ update public.firms f set logo_url = v.url from (values
   ('Revolut', '/logos/revolut.png'),
   ('Burford Capital', '/logos/burford-capital.png'),
   ('Qube RT', '/logos/qube-rt.png'),
-  ('CITIC CLSA', '/logos/citic-clsa.png'),
   ('Nomura', '/logos/nomura.png'),
   ('Hudson River Trading', '/logos/hudson-river-trading.png'),
   ('iSAM', '/logos/isam.png'),

@@ -234,10 +234,6 @@ export default function Dashboard({ session }) {
     run(() => supabase.from('applications').delete().eq('id', id))
   }
 
-  // Admin only (the database rules enforce it too). A trigger in the database writes the role_history row.
-  const closeRole = id => run(() => supabase.from('roles').update({ status: 'closed', closed_at: new Date().toISOString(), closed_reason: 'manual' }).eq('id', id))
-  const reopenRole = (id, deadline) => run(() => supabase.from('roles').update({ status: 'live', closed_at: null, closed_reason: null, ...(deadline ? { deadline, deadline_type: 'fixed' } : {}) }).eq('id', id))
-
   // Clicking a card on the board opens the role panel full screen.
   const openApp = a => setModal(a.role_id && rolesById.has(a.role_id) ? { roleId: a.role_id } : { appId: a.id })
   async function addOwn(values) {
@@ -516,7 +512,7 @@ export default function Dashboard({ session }) {
                                 </div>
                                 {isOpen && (
                                   <div id={'det-' + v.id} className="ft-drop">
-                                    <RolePanel inline v={v} now={now} app={app} busy={busy} isAdmin={!!profile?.is_admin} onCloseRole={closeRole} onReopenRole={reopenRole}
+                                    <RolePanel inline v={v} now={now} app={app} busy={busy}
                                       asked={asked === v.id} onAsk={() => setAsked(v.id)} onNo={() => setAsked(null)}
                                       onApplied={() => { setAsked(null); markApplied(v.id) }} />
                                   </div>
@@ -552,7 +548,7 @@ export default function Dashboard({ session }) {
                                 </div>
                                 {isOpen && (
                                   <div id={'det-' + v.id} className="ft-drop">
-                                    <RolePanel inline v={v} now={now} app={app} busy={busy} isAdmin={!!profile?.is_admin} onCloseRole={closeRole} onReopenRole={reopenRole}
+                                    <RolePanel inline v={v} now={now} app={app} busy={busy}
                                       asked={asked === v.id} onAsk={() => setAsked(v.id)} onNo={() => setAsked(null)}
                                       onApplied={() => { setAsked(null); markApplied(v.id) }} />
                                   </div>
@@ -673,7 +669,7 @@ export default function Dashboard({ session }) {
       <AddRole open={adding} onClose={() => setAdding(false)} onSave={addOwn} />
       {modalView && (
         <RoleModal v={modalView} onClose={() => { setModal(null); setAsked(null) }}>
-          <RolePanel v={modalView} now={now} app={modalApp} busy={busy} isAdmin={!!profile?.is_admin} onCloseRole={closeRole} onReopenRole={reopenRole}
+          <RolePanel v={modalView} now={now} app={modalApp} busy={busy}
             asked={asked === modalView.id} onAsk={() => setAsked(modalView.id)} onNo={() => setAsked(null)}
             onApplied={() => { setAsked(null); markApplied(modalView.id) }} />
         </RoleModal>
@@ -725,7 +721,7 @@ const SQUIGGLE = (
   </svg>
 )
 
-function RolePanel({ v, now, app, busy, asked, onAsk, onNo, onApplied, isAdmin, onCloseRole, onReopenRole, inline }) {
+function RolePanel({ v, now, app, busy, asked, onAsk, onNo, onApplied, inline }) {
   const applied = isApplied(app)
   const live = v.state === 'live'
   const closed = v.state === 'closed'
@@ -814,38 +810,12 @@ function RolePanel({ v, now, app, busy, asked, onAsk, onNo, onApplied, isAdmin, 
           </ol>
         </section>
       </div>
-      {isAdmin && <AdminRoleControls v={v} busy={busy} onClose={onCloseRole} onReopen={onReopenRole} />}
     </div>
   )
 }
 
 // Admin only: close a role by hand, or reopen it. A reopened role whose deadline has passed needs a new deadline,
 // otherwise the nightly job would close it again.
-function AdminRoleControls({ v, busy, onClose, onReopen }) {
-  const [deadline, setDeadline] = useState('')
-  const pastDeadline = !v.deadline || parseDate(v.deadline) < startOfToday()
-  const needsDate = v.deadlineType === 'fixed' && pastDeadline
-  return (
-    <div className="rp-admin" role="group" aria-label="Admin">
-      <span className="rp-admin-l">Admin</span>
-      {v.state === 'closed' ? (
-        <>
-          {needsDate && (
-            <label className="rp-admin-f">New deadline
-              <input type="date" value={deadline} min={isoToday()} onChange={e => setDeadline(e.target.value)} />
-            </label>
-          )}
-          <button type="button" className="rp-admin-b" disabled={busy || (needsDate && !deadline)}
-            onClick={() => onReopen(v.id, needsDate ? deadline : null)}>Reopen role</button>
-        </>
-      ) : (
-        <button type="button" className="rp-admin-b" disabled={busy}
-          onClick={() => { if (window.confirm(`Close ${v.firm}, ${v.position}? Students will see it under Closed.`)) onClose(v.id) }}>Close role</button>
-      )}
-    </div>
-  )
-}
-
 // The role panel over the whole page (from the Applications board). Esc, × or a
 // click outside closes it; focus goes back to the card that opened it.
 function RoleModal({ v, onClose, children }) {
