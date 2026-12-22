@@ -3,6 +3,7 @@ import { supabase as realDb, configured } from '../supabase.js'
 import { previewDb } from '../lib/previewClient.js'
 import { TYPE_LABEL, TYPES, isoToday, parseDate, startOfToday } from '../lib/format.js'
 import logo from '../assets/logo.svg'
+import FirmLogo from '../FirmLogo.jsx'
 
 // The admin area. Only a signed-in account whose profile has is_admin = true can use it, and the
 // database enforces that too (row-level security), so hiding this page is not the only protection.
@@ -293,11 +294,11 @@ function FirmsTab({ data, busy, run }) {
         <p className="ad-count"><b>{rows.length}</b> of {data.firms.length} employers</p>
         <div className="ad-tablewrap">
           <table className="ad-table">
-            <thead><tr><th>Employer</th><th>Sector</th><th>Careers site</th><th>Roles</th></tr></thead>
+            <thead><tr><th>Employer</th><th>Logo</th><th>Sector</th><th>Careers site</th><th>Roles</th></tr></thead>
             <tbody>
               {rows.map(f => (
                 <tr key={f.id} className={sel === f.id ? 'is-sel' : ''} onClick={() => setSel(f.id)} tabIndex={0} onKeyDown={e => { if (e.key === 'Enter') setSel(f.id) }}>
-                  <td><b>{f.name}</b></td><td>{f.sector || '—'}</td><td className="ad-clip">{f.careers_url || '—'}</td><td>{counts.get(f.id) || 0}</td>
+                  <td><b>{f.name}</b></td><td><FirmLogo name={f.name} url={f.logo_url} className="ad-fl" /></td><td>{f.sector || '—'}</td><td className="ad-clip">{f.careers_url || '—'}</td><td>{counts.get(f.id) || 0}</td>
                 </tr>
               ))}
             </tbody>
@@ -310,10 +311,27 @@ function FirmsTab({ data, busy, run }) {
 }
 
 function FirmEditor({ firm, isNew, busy, run, onDone }) {
-  const [f, setF] = useState(() => (isNew ? { name: '', careers_url: '', sector: '', site_type: 'unknown' } : { ...firm }))
+  const [f, setF] = useState(() => (isNew ? { name: '', careers_url: '', sector: '', site_type: 'unknown', logo_url: '' } : { ...firm }))
   const set = (k, v) => setF(p => ({ ...p, [k]: v }))
+  const [up, setUp] = useState(false)
+  const [upErr, setUpErr] = useState('')
+  // Logos go to the public firm-logos bucket (admins only). The saved link is stored when you press Save.
+  async function upload(file) {
+    setUpErr('')
+    if (!file) return
+    if (!['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml'].includes(file.type)) { setUpErr('Use a PNG, JPG, WebP or SVG file.'); return }
+    if (file.size > 1024 * 1024) { setUpErr('That file is over 1 MB. Use a smaller one.'); return }
+    if (!db.storage) { setUpErr('Uploads are not available in preview.'); return }
+    setUp(true)
+    const ext = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/svg+xml': 'svg' }[file.type]
+    const path = `${firm?.id || 'new'}-${Date.now()}.${ext}`
+    const { error } = await db.storage.from('firm-logos').upload(path, file, { contentType: file.type, upsert: false })
+    setUp(false)
+    if (error) { setUpErr(`Upload failed: ${error.message}`); return }
+    set('logo_url', db.storage.from('firm-logos').getPublicUrl(path).data.publicUrl)
+  }
   const save = async () => {
-    const row = { name: f.name.trim(), careers_url: blank(f.careers_url), sector: blank(f.sector), site_type: f.site_type }
+    const row = { name: f.name.trim(), careers_url: blank(f.careers_url), sector: blank(f.sector), site_type: f.site_type, logo_url: blank(f.logo_url) }
     const ok = await run(isNew ? 'New employer' : 'Employer', () => (isNew ? db.from('firms').insert(row) : db.from('firms').update(row).eq('id', firm.id)))
     if (ok) onDone()
   }
@@ -325,6 +343,19 @@ function FirmEditor({ firm, isNew, busy, run, onDone }) {
         <Field label="Sector" wide><input value={f.sector || ''} onChange={e => set('sector', e.target.value)} /></Field>
         <Field label="Careers site link" wide><input value={f.careers_url || ''} onChange={e => set('careers_url', e.target.value)} placeholder="https://…" /></Field>
         <Field label="Careers site type"><Sel value={f.site_type} onChange={v => set('site_type', v)} options={SITES.map(s => [s, s])} /></Field>
+        <div className="ad-logo ad-wide">
+          <FirmLogo name={f.name} url={f.logo_url} className="ad-fl-big" />
+          <div className="ad-logo-r">
+            <span className="ad-logo-l">Logo</span>
+            <div className="ad-logo-b">
+              <label className="ad-btn ghost ad-file">{up ? 'Uploading…' : f.logo_url ? 'Replace logo' : 'Upload logo'}
+                <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" disabled={up || busy} onChange={e => { upload(e.target.files?.[0]); e.target.value = '' }} /></label>
+              {f.logo_url && <button type="button" className="ad-btn ghost" disabled={up} onClick={() => set('logo_url', '')}>Remove</button>}
+            </div>
+            <small>Square or wide works. PNG, JPG, WebP or SVG, up to 1 MB. Without one, students see the first letter of the name.</small>
+            {upErr && <small className="ad-uperr" role="alert">{upErr}</small>}
+          </div>
+        </div>
       </div>
       <div className="ad-actions">
         <button type="button" className="ad-btn" disabled={busy || !f.name.trim()} onClick={save}>{isNew ? 'Add employer' : 'Save changes'}</button>

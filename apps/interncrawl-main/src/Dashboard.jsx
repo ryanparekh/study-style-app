@@ -1,3 +1,4 @@
+import FirmLogo from './FirmLogo.jsx'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { supabase as realDb } from './supabase.js'
@@ -11,7 +12,7 @@ import './artifact/overrides.css'
 const SIGNIN_URL = import.meta.env.VITE_STUDYSTYLE_SIGNIN_URL || '/signin/'
 // "*" so newer columns (cv_requirement, eligibility, ...) come through once their
 // migration has run, without breaking the page before it has.
-const ROLE_COLUMNS = '*, firms(id, name, sector, careers_url)'
+const ROLE_COLUMNS = '*, firms(id, name, sector, careers_url, logo_url)'
 
 // Board stages (the design's names) <-> database stages.
 const COLS = [
@@ -43,6 +44,27 @@ const pad = n => String(n).padStart(2, '0')
 const isApplied = app => !!app && app.stage !== 'saved'
 const letter = name => (name || '?').trim().charAt(0).toUpperCase()
 
+// "Page 1 of 7" with numbered buttons (and … when there are many pages).
+function Pager({ page, pages, total, size, onGo }) {
+  const nums = []
+  for (let i = 1; i <= pages; i++) if (i === 1 || i === pages || Math.abs(i - page) <= 1) nums.push(i)
+  const items = []
+  nums.forEach((n, i) => { if (i && n - nums[i - 1] > 1) items.push('gap' + n); items.push(n) })
+  const from = (page - 1) * size + 1, to = Math.min(total, page * size)
+  return (
+    <nav className="pg" aria-label="Pages of roles">
+      <p className="pg-of" role="status">Page <b>{page}</b> of {pages} <span>· showing {from}–{to} of {total}</span></p>
+      <div className="pg-btns">
+        <button type="button" className="pg-b pg-step" disabled={page <= 1} onClick={() => onGo(page - 1)}>Previous</button>
+        {items.map(n => typeof n === 'string'
+          ? <span key={n} className="pg-gap" aria-hidden="true">…</span>
+          : <button key={n} type="button" className={'pg-b' + (n === page ? ' is-on' : '')} aria-label={`Page ${n}`} aria-current={n === page ? 'page' : undefined} onClick={() => onGo(n)}>{n}</button>)}
+        <button type="button" className="pg-b pg-step" disabled={page >= pages} onClick={() => onGo(page + 1)}>Next</button>
+      </div>
+    </nav>
+  )
+}
+
 // One shape for the screens, built from a roles row.
 function viewRole(r, history, now) {
   const opensAt = r.opens_on ? parseDate(r.opens_on).getTime() : null
@@ -51,7 +73,7 @@ function viewRole(r, history, now) {
     .filter(h => h.firm_id === r.firm_id && h.opened_on && (!h.type || h.type === r.type))
     .sort((a, b) => (a.title === r.title ? -1 : 0) - (b.title === r.title ? -1 : 0) || b.opened_on.localeCompare(a.opened_on))[0]
   return {
-    id: r.id, firmId: r.firm_id, firm: r.firms?.name || 'Employer', position: r.title,
+    id: r.id, firmId: r.firm_id, firm: r.firms?.name || 'Employer', logo: r.firms?.logo_url || null, position: r.title,
     location: (r.locations || []).join(', '), kind: KIND_LABEL[r.type] || TYPE_LABEL[r.type] || 'Other', kindKey: r.type,
     state, opensAt, deadline: r.deadline_type === 'fixed' ? r.deadline : null, deadlineType: r.deadline_type,
     expected: r.date_certainty === 'expected', link: safeUrl(r.apply_url), source: r.source_note,
@@ -114,6 +136,11 @@ export default function Dashboard({ session }) {
   const [sel, setSel] = useState(null) // the role whose details are open
   const [filter, setFilter] = useState('')
   const [sort, setSort] = useState('recommended')
+  const [page, setPage] = useState(() => Math.max(1, parseInt(new URLSearchParams(window.location.search).get('page'), 10) || 1))
+  const [layout, setLayout] = useState(() => { try { return localStorage.getItem('ic-layout') === 'compact' ? 'compact' : 'cards' } catch { return 'cards' } })
+  const pickLayout = l => { setLayout(l); try { localStorage.setItem('ic-layout', l) } catch { /* private mode */ } }
+  const firstFilterRun = useRef(true)
+  const barRef = useRef(null)
   const [kinds, setKinds] = useState(new Set())
   const [sectors, setSectors] = useState(new Set())
   const [firmsSel, setFirmsSel] = useState(new Set())
@@ -131,7 +158,7 @@ export default function Dashboard({ session }) {
   const load = useCallback(async () => {
     const [roles, firms, watch, apps, hist, prof] = await Promise.all([
       supabase.from('roles').select(ROLE_COLUMNS),
-      supabase.from('firms').select('id, name, sector, careers_url').order('name'),
+      supabase.from('firms').select('id, name, sector, careers_url, logo_url').order('name'),
       supabase.from('watchlist').select('firm_id'),
       supabase.from('applications').select('*').order('created_at', { ascending: false }),
       supabase.from('role_history').select('firm_id, title, type, opened_on, closed_on, year'),
@@ -280,7 +307,22 @@ export default function Dashboard({ session }) {
     return list
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pool, listTab, view, dateF, kinds, sectors, firmsSel, locs, filter, sort])
+  const PAGE_SIZE = layout === 'compact' ? 25 : 10
+  const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE))
+  const curPage = Math.min(page, pages)
+  const pageRows = rows.slice((curPage - 1) * PAGE_SIZE, curPage * PAGE_SIZE)
   const selected = rows.find(v => v.id === sel) || null
+  // A new search or filter starts again at page 1; the page number lives in the address so a refresh keeps your place.
+  useEffect(() => { if (firstFilterRun.current) { firstFilterRun.current = false; return } setPage(1) }, [listTab, view, dateF, kinds, sectors, firmsSel, locs, filter, sort, layout])
+  useEffect(() => {
+    const u = new URL(window.location.href)
+    if (curPage > 1) u.searchParams.set('page', String(curPage)); else u.searchParams.delete('page')
+    if (u.href !== window.location.href) history.replaceState(null, '', u)
+  }, [curPage])
+  // If a role is opened from somewhere else, jump to the page it is on.
+  useEffect(() => { const i = rows.findIndex(v => v.id === sel); if (i >= 0) setPage(Math.floor(i / PAGE_SIZE) + 1) }, [sel]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!sel) return; const h = e => { if (e.key === 'Escape' && !document.querySelector('[role=dialog]')) setSel(null) }; window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h) }, [sel])
+  const goPage = n => { setPage(n); setSel(null); requestAnimationFrame(() => barRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' })) }
 
   // ---- Applications board: roles from watched firms not yet applied for (plus anything saved).
   const watchItems = useMemo(() => {
@@ -417,8 +459,17 @@ export default function Dashboard({ session }) {
                       </aside>
 
                       <section className="ft-results" aria-label="Roles">
-                        <div className="ft-bar">
+                        <div className="ft-bar" ref={barRef}>
                           <p className="ft-count" role="status"><b>{rows.length}</b> {rows.length === 1 ? 'role' : 'roles'}</p>
+                          <div className="lay" role="group" aria-label="Layout">
+                            <button type="button" className={'lay-b' + (layout === 'cards' ? ' is-on' : '')} aria-pressed={layout === 'cards'} onClick={() => pickLayout('cards')}>
+                              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="6" rx="1.5" /><rect x="2.5" y="11.5" width="15" height="6" rx="1.5" /></svg>Cards</button>
+                            <button type="button" className={'lay-b' + (layout === 'compact' ? ' is-on' : '')} aria-pressed={layout === 'compact'} onClick={() => pickLayout('compact')}>
+                              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" /></svg>Compact</button>
+                          </div>
+                          {listTab === 'open' && <label className="icd-sort"><span className="sr-only">Filter by date</span>
+                            <select value={dateF} onChange={e => setDateF(e.target.value)}><option value="all">Any date</option><option value="recent">Opened recently</option><option value="closing">Closing soon</option></select>
+                          </label>}
                           {listTab === 'open' && <label className="icd-sort"><span className="sr-only">Sort roles</span>
                             <select value={sort} onChange={e => setSort(e.target.value)}>
                               <option value="recommended">Recommended</option><option value="newest">Recently opened</option><option value="closing">Closing soonest</option>
@@ -427,24 +478,27 @@ export default function Dashboard({ session }) {
                           </label>}
                         </div>
                         {data && rows.length === 0 && <p className="icd-bcol-empty" style={{ padding: 18 }}>{pool.length ? 'No roles match those filters.' : listTab === 'closed' ? 'No closed roles to show. Roles stay here for 30 days after they close, or for as long as you watch the employer or have applied.' : 'No roles have been added yet.'}</p>}
-                        {rows.length > 0 && (
+                        {layout === 'compact' && (
                           <div className="icd-lhead ft-lhead" aria-hidden="true">
-                            <span>Role</span><span>Type</span><span>Status</span>{listTab === 'open' ? <span><select className="date-filter" aria-label="Filter by date" value={dateF} onChange={e => setDateF(e.target.value)}><option value="all">Date</option><option value="recent">Opened recently</option><option value="closing">Closing soon</option></select></span> : <span>Date</span>}<span>Link</span><span className="icd-lh-star">Add to watchlist</span><span />
+                            <span>Role</span><span>Type</span><span>Status</span><span>Date</span><span>Link</span><span className="icd-lh-star">Watch</span><span />
                           </div>
                         )}
-                        <ul className="ft-list" onKeyDown={onListKey}>
-                          {rows.map(v => {
+                        <ul className={'ft-list' + (layout === 'cards' ? ' pc-list' : '')} onKeyDown={onListKey}>
+                          {pageRows.map(v => {
                             const d = dateCell(v, now)
                             const watched = data.watched.has(v.firmId)
                             const isOpen = selected?.id === v.id
                             const app = appByRole.get(v.id)
                             const [stClass, stText] = isApplied(app) ? ['is-appt', 'Applied'] : v.state === 'closed' ? ['is-closedt', 'Closed'] : v.state === 'live' ? ['is-livet', 'Live'] : ['is-opent', 'Opening soon']
-                            return (
+                            if (layout === 'compact') return (
                               <li key={v.id} className={'ft-item' + (isOpen ? ' is-open' : '')}>
                                 <div id={'opt-' + v.id} role="button" tabIndex={0} aria-expanded={isOpen} aria-controls={'det-' + v.id} className={'icd-row ft-row' + (isOpen ? ' is-sel' : '')}
                                   onClick={() => setSel(isOpen ? null : v.id)}
                                   onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSel(isOpen ? null : v.id) } }}>
-                                  <span className="icd-row-t"><b>{v.firm}{v.isNew && <em className="new-tag">New</em>}{v.offersOut && <em className="offers-tag">Offers out</em>}</b><span>{v.position}</span></span>
+                                  <span className="icd-row-t cp-t">
+                                    <FirmLogo className="cp-logo" name={v.firm} url={v.logo} />
+                                    <span className="cp-tx"><b>{v.firm}{v.isNew && <em className="new-tag">New</em>}{v.offersOut && <em className="offers-tag">Offers out</em>}</b><span>{v.position}</span></span>
+                                  </span>
                                   <span className="icd-c-kind"><span className="ft-kind" data-kind={v.kindKey}>{v.kind}</span></span>
                                   <span className="icd-c-st"><strong className={stClass}>{stText}</strong></span>
                                   <span className="icd-c-date"><span>{d.text}</span>{v.openedAgo != null && <small className="opened-ago">{v.openedAgo === 0 ? 'Opened today' : v.openedAgo === 1 ? 'Opened yesterday' : `Opened ${v.openedAgo} days ago`}</small>}</span>
@@ -462,7 +516,43 @@ export default function Dashboard({ session }) {
                                 </div>
                                 {isOpen && (
                                   <div id={'det-' + v.id} className="ft-drop">
-                                    <RolePanel v={v} now={now} app={app} busy={busy} isAdmin={!!profile?.is_admin} onCloseRole={closeRole} onReopenRole={reopenRole}
+                                    <RolePanel inline v={v} now={now} app={app} busy={busy} isAdmin={!!profile?.is_admin} onCloseRole={closeRole} onReopenRole={reopenRole}
+                                      asked={asked === v.id} onAsk={() => setAsked(v.id)} onNo={() => setAsked(null)}
+                                      onApplied={() => { setAsked(null); markApplied(v.id) }} />
+                                  </div>
+                                )}
+                              </li>
+                            )
+                            return (
+                              <li key={v.id} className={'ft-item pc-item' + (isOpen ? ' is-open' : '')}>
+                                <div id={'opt-' + v.id} role="button" tabIndex={0} aria-expanded={isOpen} aria-controls={'det-' + v.id} className={'pc' + (isOpen ? ' is-sel' : '')}
+                                  onClick={() => setSel(isOpen ? null : v.id)}
+                                  onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSel(isOpen ? null : v.id) } }}>
+                                  <h3 className="pc-title">{v.position}{v.isNew && <em className="new-tag">New</em>}{v.offersOut && <em className="offers-tag">Offers out</em>}</h3>
+                                  <FirmLogo className="pc-logo" name={v.firm} url={v.logo} />
+                                  <div className="pc-info">
+                                    <p className="pc-firm">{v.firm}</p>
+                                    {v.location && <p className="pc-meta"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0113 0c0 5.4-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.4" /></svg><span>{v.location}</span></p>}
+                                    <p className="pc-meta"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" /><path d="M3.5 10h17M8 3v4M16 3v4" /></svg><span>{d.text}{v.openedAgo != null && <small className="opened-ago">{v.openedAgo === 0 ? 'Opened today' : v.openedAgo === 1 ? 'Opened yesterday' : `Opened ${v.openedAgo} days ago`}</small>}</span></p>
+                                    <div className="pc-tags">
+                                      <span className="ft-kind" data-kind={v.kindKey}>{v.kind}</span>
+                                      <strong className={'pc-st ' + stClass}>{stText}</strong>
+                                      {v.link && v.state !== 'closed' && <a className="icd-link" href={v.link} target="_blank" rel="noopener noreferrer" aria-label={`Open ${v.firm} ${v.position} on their site`}
+                                        onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}>View ↗</a>}
+                                    </div>
+                                  </div>
+                                  <div className="pc-act">
+                                    {isOpen && <button type="button" className="pc-close" aria-label={`Close details for ${v.firm}, ${v.position}`}
+                                      onClick={e => { e.stopPropagation(); setSel(null); document.getElementById('opt-' + v.id)?.focus() }}>Close</button>}
+                                    <button type="button" className="icd-star pc-star" aria-pressed={watched} tabIndex={-1} disabled={busy} aria-label={watched ? `Stop watching ${v.firm}` : `Save ${v.firm} to your watchlist`} title={watched ? 'On your watchlist' : 'Save to your watchlist'}
+                                      onClick={e => { e.stopPropagation(); toggleWatch(v.firmId, v.firm) }}>
+                                      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 3.2l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.5l6.1-.7z" fill={watched ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /></svg>
+                                    </button>
+                                  </div>
+                                </div>
+                                {isOpen && (
+                                  <div id={'det-' + v.id} className="ft-drop">
+                                    <RolePanel inline v={v} now={now} app={app} busy={busy} isAdmin={!!profile?.is_admin} onCloseRole={closeRole} onReopenRole={reopenRole}
                                       asked={asked === v.id} onAsk={() => setAsked(v.id)} onNo={() => setAsked(null)}
                                       onApplied={() => { setAsked(null); markApplied(v.id) }} />
                                   </div>
@@ -471,6 +561,7 @@ export default function Dashboard({ session }) {
                             )
                           })}
                         </ul>
+                        {pages > 1 && <Pager page={curPage} pages={pages} total={rows.length} size={PAGE_SIZE} onGo={goPage} />}
                       </section>
                     </div>
                   </div>
@@ -634,7 +725,7 @@ const SQUIGGLE = (
   </svg>
 )
 
-function RolePanel({ v, now, app, busy, asked, onAsk, onNo, onApplied, isAdmin, onCloseRole, onReopenRole }) {
+function RolePanel({ v, now, app, busy, asked, onAsk, onNo, onApplied, isAdmin, onCloseRole, onReopenRole, inline }) {
   const applied = isApplied(app)
   const live = v.state === 'live'
   const closed = v.state === 'closed'
@@ -683,8 +774,9 @@ function RolePanel({ v, now, app, busy, asked, onAsk, onNo, onApplied, isAdmin, 
 
   return (
     <div className="rp">
+      {inline ? (v.offersOut && <p className="offers-note">Offers out: places may be filled</p>) : (
       <div className="rp-head">
-        <span className="rp-tile" aria-hidden="true">{letter(v.firm)}</span>
+        <FirmLogo className="rp-tile" name={v.firm} url={v.logo} />
         <div className="rp-id">
           <h3 className="rp-firm">{v.firm}</h3>
           <p className="rp-sub">{v.position}{v.location ? ` · ${v.location}` : ''}</p>
@@ -692,6 +784,7 @@ function RolePanel({ v, now, app, busy, asked, onAsk, onNo, onApplied, isAdmin, 
         </div>
         <span className={'rp-status ' + stClass}>{stText}</span>
       </div>
+      )}
       <div className="rp-body">
         <section className="rp-about" aria-label="About this role">
           <h4 className="rp-h">About this role</h4>

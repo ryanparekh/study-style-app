@@ -31,7 +31,9 @@ const tables = {
 if (import.meta.env.DEV && typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('mock')) {
   const m = await import('./previewData.js')
   const byId = Object.fromEntries(m.mockFirms.map(f => [f.id, f]))
-  tables.firms = m.mockFirms
+  const logos = (await import('./logoMap.json')).default
+  tables.firms = m.mockFirms.map(f => ({ ...f, logo_url: logos[f.name] || null }))
+  Object.assign(byId, Object.fromEntries(tables.firms.map(f => [f.id, f])))
   tables.roles = m.mockRoles.map(r => ({ ...r, firms: byId[r.firm_id] }))
   // Two closed roles to try the Closed tab: c1 closed 3 days ago, c2 closed 31 days ago (hidden unless you watch its employer or apply).
   const live = tables.roles.filter(r => r.status !== 'closed')

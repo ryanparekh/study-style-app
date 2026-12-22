@@ -91,3 +91,22 @@ a.ad-btn { text-decoration: none; display: inline-block; }
   .ad-grid { grid-template-columns: 1fr; }
   .ad-btn { flex: 1 1 auto; }
 }
+
+/* Employer logos */
+.ad-fl { --fl: 36px; border-radius: 8px; border: 1px solid #e6e9ed; }
+.ad-fl-big { --fl: 80px; border-radius: 12px; border: 1px solid #e6e9ed; }
+.ad-logo { grid-column: 1 / -1; display: flex; gap: 16px; align-items: flex-start; }
+.ad-logo-r { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ad-logo-l { font-size: 13px; font-weight: 600; color: var(--muted); }
+.ad-logo-b { display: flex; gap: 8px; flex-wrap: wrap; }
+.ad-logo small { color: var(--muted); font-size: 13px; line-height: 1.4; }
+.ad-logo .ad-uperr { color: #b3261e; }
+.ad-file { position: relative; cursor: pointer; display: inline-flex; align-items: center; }
+.ad-file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+
+/* Orange scroll bars */
+html,body,* { scrollbar-width: thin; scrollbar-color: #f07a30 transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #f07a30; border-radius: 10px; border: 2px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background: #d9661c; background-clip: content-box; }
