@@ -1,5 +1,6 @@
--- Links the fetched employer logos (files in public/logos) to their firms. Safe to run twice.
--- Only fills firms that have no logo yet, so uploads made in the admin page are never overwritten.
+-- Employer logos: links each firm to its logo file in public/logos. Safe to run as many times as you like.
+-- Only fills firms that have no logo yet, so a logo uploaded in the admin page is never overwritten.
+-- (This file already includes the later fixes: sharper logos, EY, Grant Thornton. CITIC CLSA has none, so it shows the letter tile.)
 update public.firms f set logo_url = v.url from (values
   ('Corient', '/logos/corient.png'),
   ('Control Risks', '/logos/control-risks.png'),
@@ -8,13 +9,13 @@ update public.firms f set logo_url = v.url from (values
   ('Goldman Sachs', '/logos/goldman-sachs.png'),
   ('Balyasny Asset Management', '/logos/balyasny-asset-management.png'),
   ('DRW', '/logos/drw.png'),
-  ('Deloitte', '/logos/deloitte.png'),
+  ('Deloitte', '/logos/deloitte.svg'),
   ('JLL', '/logos/jll.png'),
   ('Compass Lexecon', '/logos/compass-lexecon.png'),
   ('Welltower', '/logos/welltower.png'),
   ('Marsh McLennan', '/logos/marsh-mclennan.png'),
   ('Shell', '/logos/shell.png'),
-  ('St James''s Place', '/logos/st-james-s-place.png'),
+  ('St James''s Place', '/logos/st-james-s-place.svg'),
   ('Tudor Group', '/logos/tudor-group.png'),
   ('Plural Strategy', '/logos/plural-strategy.png'),
   ('Nationwide', '/logos/nationwide.png'),
@@ -23,14 +24,14 @@ update public.firms f set logo_url = v.url from (values
   ('WTW', '/logos/wtw.png'),
   ('CooperCompanies', '/logos/coopercompanies.png'),
   ('Millennium Management', '/logos/millennium-management.png'),
-  ('PIMCO', '/logos/pimco.png'),
+  ('PIMCO', '/logos/pimco.svg'),
   ('Blackstone', '/logos/blackstone.png'),
   ('Yunex Traffic', '/logos/yunex-traffic.png'),
-  ('Amazon', '/logos/amazon.png'),
+  ('Amazon', '/logos/amazon.svg'),
   ('Oliver Wyman', '/logos/oliver-wyman.png'),
   ('OMERS', '/logos/omers.png'),
   ('Xantium', '/logos/xantium.png'),
-  ('Hasbro', '/logos/hasbro.png'),
+  ('Hasbro', '/logos/hasbro.svg'),
   ('Broadstone Corporate Benefits', '/logos/broadstone-corporate-benefits.png'),
   ('Hewlett Packard Enterprise', '/logos/hewlett-packard-enterprise.png'),
   ('Citadel Securities', '/logos/citadel-securities.png'),
@@ -38,7 +39,7 @@ update public.firms f set logo_url = v.url from (values
   ('NERA', '/logos/nera.png'),
   ('M&G', '/logos/m-g.png'),
   ('Barclays', '/logos/barclays.png'),
-  ('Houlihan Lokey', '/logos/houlihan-lokey.png'),
+  ('Houlihan Lokey', '/logos/houlihan-lokey.svg'),
   ('GP Bullhound', '/logos/gp-bullhound.png'),
   ('Institute of Fiscal Studies', '/logos/institute-of-fiscal-studies.png'),
   ('Jump Trading', '/logos/jump-trading.png'),
@@ -55,10 +56,12 @@ update public.firms f set logo_url = v.url from (values
   ('iSAM', '/logos/isam.png'),
   ('Caterpillar', '/logos/caterpillar.png'),
   ('G-Research', '/logos/g-research.png'),
-  ('Citi', '/logos/citi.png'),
+  ('Citi', '/logos/citi.svg'),
   ('PwC', '/logos/pwc.png'),
   ('NCR Atleos', '/logos/ncr-atleos.png'),
   ('CFC', '/logos/cfc.png'),
   ('Mediobanca', '/logos/mediobanca.png'),
-  ('Ardian', '/logos/ardian.png')
+  ('Ardian', '/logos/ardian.png'),
+  ('EY', '/logos/ey.svg'),
+  ('Grant Thornton UK', '/logos/grant-thornton-uk.png')
 ) as v(name, url) where lower(f.name) = lower(v.name) and f.logo_url is null;
