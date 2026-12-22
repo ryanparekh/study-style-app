@@ -4,6 +4,7 @@ import { previewDb } from '../lib/previewClient.js'
 import { TYPE_LABEL, TYPES, isoToday, parseDate, startOfToday } from '../lib/format.js'
 import logo from '../assets/logo.svg'
 import FirmLogo from '../FirmLogo.jsx'
+import ReviewTab from './Review.jsx'
 
 // The admin area. Only a signed-in account whose profile has is_admin = true can use it, and the
 // database enforces that too (row-level security), so hiding this page is not the only protection.
@@ -56,12 +57,14 @@ function AdminApp({ me, tab, setTab }) {
   const [note, setNote] = useState('')
 
   const load = useCallback(async () => {
-    const [roles, firms, hist, notes, students] = await Promise.all([
+    const [roles, firms, hist, notes, students, cands, aliases] = await Promise.all([
       db.from('roles').select('*, firms(id, name, sector)'),
       db.from('firms').select('*').order('name'),
       db.from('role_history').select('*'),
       db.from('role_admin_notes').select('*'),
       db.rpc('admin_student_summary'),
+      db.from('role_candidates').select('*').eq('status', 'pending').order('created_at'),
+      db.from('firm_aliases').select('*'),
     ])
     const failed = [roles, firms, hist, notes].find(r => r.error)
     if (failed) { setError(`Could not load: ${failed.error.message}`); return }
@@ -69,6 +72,8 @@ function AdminApp({ me, tab, setTab }) {
     setData({
       roles: roles.data, firms: firms.data, history: hist.data, notes: new Map(notes.data.map(n => [n.role_id, n.notes])),
       students: students.error ? null : students.data, studentsError: students.error?.message || '',
+      // null means migration 014 has not been run yet
+      candidates: cands.error ? null : cands.data, aliases: aliases.error ? [] : aliases.data,
     })
   }, [])
   useEffect(() => { load() }, [load])
@@ -91,8 +96,8 @@ function AdminApp({ me, tab, setTab }) {
       <header className="ad-top">
         <a className="ad-brand" href="./"><img src={logo} alt="" width="28" height="28" />InternCrawl <span>admin</span></a>
         <nav className="ad-tabs" role="tablist" aria-label="Admin sections">
-          {[['roles', 'Roles'], ['firms', 'Employers'], ['closed', 'Closed archive'], ['students', 'Students']].map(([id, label]) => (
-            <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? 'is-on' : ''} onClick={() => setTab(id)}>{label}</button>
+          {[['roles', 'Roles'], ['review', 'Review'], ['firms', 'Employers'], ['closed', 'Closed archive'], ['students', 'Students']].map(([id, label]) => (
+            <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? 'is-on' : ''} onClick={() => setTab(id)}>{label}{id === 'review' && data?.candidates?.length > 0 && <em className="ad-n">{data.candidates.length}</em>}</button>
           ))}
         </nav>
         <span className="ad-who">{me.full_name || 'Admin'} · <a className="ad-link" href="./">Back to InternCrawl</a></span>
@@ -102,6 +107,7 @@ function AdminApp({ me, tab, setTab }) {
       {!data ? <p className="ad-muted ad-pad">Loading…</p> : (
         <main className="ad-main">
           {tab === 'roles' && <RolesTab data={data} busy={busy} run={run} />}
+          {tab === 'review' && <ReviewTab data={data} busy={busy} run={run} db={db} sample={MOCK} />}
           {tab === 'firms' && <FirmsTab data={data} busy={busy} run={run} />}
           {tab === 'closed' && <ClosedTab data={data} busy={busy} run={run} />}
           {tab === 'students' && <StudentsTab data={data} />}

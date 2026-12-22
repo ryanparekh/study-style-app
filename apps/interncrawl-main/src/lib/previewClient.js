@@ -22,7 +22,7 @@ const tables = {
     role('c1', F[0], 'Closed Spring Week', 'spring_week', 'closed', { deadline: day(-3), closed_at: new Date(Date.now() - 3 * 864e5).toISOString(), closed_reason: 'deadline_passed' }),
     role('c2', F[1], 'Old Closed Internship', 'summer_internship', 'closed', { deadline: day(-31), closed_at: new Date(Date.now() - 31 * 864e5).toISOString(), closed_reason: 'deadline_passed' }),
   ],
-  watchlist: [], applications: [], role_admin_notes: [],
+  watchlist: [], applications: [], role_admin_notes: [], role_candidates: [], firm_aliases: [],
   role_history: [{ firm_id: 'f4', title: 'Audit Summer Internship', type: 'summer_internship', opened_on: day(-365), closed_on: day(-340), year: new Date().getFullYear() - 1 }],
   // Add ?admin to the address to see the admin buttons (Close role / Reopen role) in the preview.
   profiles: [{ id: 'preview', full_name: 'Preview', is_admin: typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('admin') }],
@@ -35,6 +35,8 @@ if (import.meta.env.DEV && typeof window !== 'undefined' && new URLSearchParams(
   tables.firms = m.mockFirms.map(f => ({ ...f, logo_url: logos[f.name] || null }))
   Object.assign(byId, Object.fromEntries(tables.firms.map(f => [f.id, f])))
   tables.roles = m.mockRoles.map(r => ({ ...r, firms: byId[r.firm_id] }))
+  // sampleUnverified: one role is left unverified, so the sample sheet can show "updated directly".
+  const jpm = tables.roles.find(r => r.firms?.name === 'J.P. Morgan'); if (jpm) jpm.verified = false
   // Two closed roles to try the Closed tab: c1 closed 3 days ago, c2 closed 31 days ago (hidden unless you watch its employer or apply).
   const live = tables.roles.filter(r => r.status !== 'closed')
   const f1 = live[0].firms, f2 = live.find(r => r.firm_id !== f1.id).firms
@@ -54,8 +56,12 @@ function builder(table) {
   const q = { op: 'select', filters: [], row: null, single: false }
   const done = () => {
     const rows = tables[table]
-    const hit = r => q.filters.every(([k, v]) => r[k] === v)
-    if (q.op === 'insert') { rows.unshift({ id: `p${++n}`, created_at: new Date().toISOString(), ...q.row }); return { data: null, error: null } }
+    const hit = r => q.filters.every(([k, v, how]) => (how === 'in' ? v.includes(r[k]) : r[k] === v))
+    if (q.op === 'insert') { for (const row of [].concat(q.row)) rows.unshift({ id: `p${++n}`, created_at: new Date().toISOString(), ...(table === 'role_candidates' ? { status: 'pending' } : {}), ...row }); return { data: null, error: null } }
+    if (q.op === 'upsert') {
+      for (const row of [].concat(q.row)) { const at = rows.findIndex(r => r[q.key] === row[q.key]); if (at >= 0) Object.assign(rows[at], row); else rows.unshift({ id: `p${++n}`, ...row }) }
+      return { data: null, error: null }
+    }
     if (q.op === 'update') { rows.filter(hit).forEach(r => Object.assign(r, q.row)); return { data: null, error: null } }
     if (q.op === 'delete') { tables[table] = rows.filter(r => !hit(r)); return { data: null, error: null } }
     const data = rows.filter(hit)
@@ -67,6 +73,8 @@ function builder(table) {
     single: () => { q.single = true; return b },
     insert: row => { q.op = 'insert'; q.row = row; return b },
     update: row => { q.op = 'update'; q.row = row; return b },
+    upsert: (row, o = {}) => { q.op = 'upsert'; q.row = row; q.key = o.onConflict; return b },
+    in: (k, v) => { q.filters.push([k, v, 'in']); return b },
     delete: () => { q.op = 'delete'; return b },
     eq: (k, v) => { q.filters.push([k, v]); return b },
     then: (res, rej) => Promise.resolve(done()).then(res, rej),
@@ -78,4 +86,18 @@ const students = [
   { student_id: 's1', email: 'sample.student@example.com', full_name: 'Sample Student', year_of_study: 'Penultimate year', target_roles: ['summer_internship', 'spring_week'], joined_at: new Date(Date.now() - 20 * 864e5).toISOString(), last_sign_in_at: new Date().toISOString(), watching_n: 3, saved_n: 1, applied_n: 2 },
   { student_id: 's2', email: 'another.sample@example.com', full_name: 'Another Sample', year_of_study: 'Final year', target_roles: ['graduate'], joined_at: new Date(Date.now() - 5 * 864e5).toISOString(), last_sign_in_at: null, watching_n: 0, saved_n: 0, applied_n: 0 },
 ]
-export const previewDb = { from: builder, rpc: async name => (name === 'admin_student_summary' ? { data: students, error: null } : { data: null, error: { message: 'Unknown function' } }), auth: { signOut: async () => {} } }
+export const previewDb = { from: builder, rpc: async (name, args) => {
+    if (name === 'admin_student_summary') return { data: students, error: null }
+    if (name === 'approve_role_candidate') {
+      const c = tables.role_candidates.find(x => x.id === args.p_id && x.status === 'pending')
+      if (!c) return { data: null, error: { message: 'That proposal is not waiting for review' } }
+      const f = tables.firms.find(x => x.id === c.firm_id)
+      let id = c.role_id
+      if (c.kind === 'new') { id = `p${++n}`; tables.roles.unshift({ id, created_at: new Date().toISOString(), verified: false, ref: c.ref, firm_id: c.firm_id, firms: f, date_certainty: 'expected', ...c.payload }) }
+      else { const r = tables.roles.find(x => x.id === id); for (const k of Object.keys(c.changes)) r[k] = c.payload[k] }
+      if (c.admin_notes) { const at = tables.role_admin_notes.find(x => x.role_id === id); if (at) at.notes = c.admin_notes; else tables.role_admin_notes.push({ role_id: id, notes: c.admin_notes }) }
+      c.status = 'approved'
+      return { data: id, error: null }
+    }
+    return { data: null, error: { message: 'Unknown function' } }
+  }, auth: { signOut: async () => {} } }
