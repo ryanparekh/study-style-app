@@ -1,6 +1,7 @@
 // Every database call Agile Space makes. Components never talk to Supabase themselves.
 // What a student may see or change is decided by the database rules (supabase/migrations), not here.
 import { supabase } from './supabase.js'
+import { opensInTab, typeOf, upload } from './files.js'
 
 const ok = ({ data, error }) => { if (error) throw error; return data }
 // The rules hide rows rather than complain, so "nothing changed" has to be treated as a failure.
@@ -79,7 +80,39 @@ export const join = async code => ok(await supabase.rpc('agile_join', { p_code: 
 // ---------------------------------------------------------------- the Board and the Huddle
 export const moveTask = async (id, col, position) => { changed(await supabase.from('agile_tasks').update({ col, position }).eq('id', id).select('id')) }
 export const addTask = async (groupId, fields) => ok(await supabase.from('agile_tasks').insert({ group_id: groupId, ...fields }).select('id').single()).id
+export const updateTask = async (id, fields) => { changed(await supabase.from('agile_tasks').update(fields).eq('id', id).select('id')) }
+export const deleteTask = async id => { changed(await supabase.from('agile_tasks').delete().eq('id', id).select('id')) }
 export const nudge = async taskId => ok(await supabase.rpc('agile_nudge', { p_task: taskId }))
+export const nudgesSeen = async ids => { changed(await supabase.from('agile_nudges').update({ seen: true }).in('id', ids).select('id')) }
+
+// The link at the top of a column is a web address or an uploaded file. `was` is what it pointed to before.
+export async function saveLink(groupId, slot, was, { url, file }, onProgress) {
+  const path = file ? await upload('agile-files', groupId, file, onProgress) : null
+  const row = { url: url || null, storage_path: path, file_name: file ? file.name.slice(-255) : null }
+  try {
+    const updated = ok(await supabase.from('agile_links').update(row).eq('group_id', groupId).eq('slot', slot).select('slot'))
+    if (!updated.length) ok(await supabase.from('agile_links').insert({ group_id: groupId, slot, ...row }))
+  } catch (e) { if (path) await dropFile(path); throw e }
+  if (was?.storage_path) await dropFile(was.storage_path)
+}
+export async function removeLink(groupId, link) {
+  changed(await supabase.from('agile_links').delete().eq('group_id', groupId).eq('slot', link.slot).select('slot'))
+  if (link.storage_path) await dropFile(link.storage_path)
+}
+
+// Best effort: a stored file nothing points to is invisible, and goes when the project does.
+async function dropFile(path) { try { await supabase.storage.from('agile-files').remove([path]) } catch { /* see above */ } }
+export async function addFile(groupId, { file, label, task_id }, onProgress) {
+  const storage_path = await upload('agile-files', groupId, file, onProgress)
+  try { ok(await supabase.from('agile_files').insert({ group_id: groupId, label, task_id, file_name: file.name.slice(-255), storage_path, size: file.size, mime: typeOf(file.name) })) }
+  catch (e) { await dropFile(storage_path); throw e }
+}
+export const updateFile = async (id, { label, task_id }) => { changed(await supabase.from('agile_files').update({ label, task_id }).eq('id', id).select('id')) }
+export async function deleteFile(f) { changed(await supabase.from('agile_files').delete().eq('id', f.id).select('id')); await dropFile(f.storage_path) }
+// A private file opens through a link that stops working after a minute.
+export const fileUrl = async ({ storage_path, file_name }) =>
+  ok(await supabase.storage.from('agile-files').createSignedUrl(storage_path, 60, opensInTab(file_name) ? {} : { download: file_name })).signedUrl
+
 export async function setLike(groupId, ideaId, me, on) {
   if (on) ok(await supabase.from('agile_idea_likes').insert({ group_id: groupId, idea_id: ideaId, user_id: me }))
   else ok(await supabase.from('agile_idea_likes').delete().eq('idea_id', ideaId).eq('user_id', me))
@@ -89,6 +122,7 @@ export async function setReply(groupId, meetingId, me, reply) {
   else ok(await supabase.from('agile_meeting_replies').delete().eq('meeting_id', meetingId).eq('user_id', me))
 }
 export const ideaToTask = async ideaId => ok(await supabase.rpc('agile_idea_to_task', { p_idea: ideaId }))
+export const deleteMeeting = async id => { changed(await supabase.from('agile_meetings').delete().eq('id', id).select('id')) }
 export async function saveMeeting(groupId, me, m) {
   const row = { title: m.title, meets_on: m.date, meets_at: m.time || null, place: m.place || null }
   if (m.id) { changed(await supabase.from('agile_meetings').update(row).eq('id', m.id).select('id')); return }

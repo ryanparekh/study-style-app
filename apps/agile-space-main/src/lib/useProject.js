@@ -1,29 +1,32 @@
 // One open project from the database. Offers the same shape as lib/mock/useMockProject.js.
-// For now each change is saved and then the project is read again. Stage 4 makes moves instant,
-// and Stage 6 brings in teammates' changes live.
+// Every change shows straight away, is saved in order, and is taken back if it can't be saved.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import * as db from './db.js'
 
 export function useProject(groupId, me) {
   const [state, setState] = useState({ data: null, status: 'loading' }) // loading | ready | gone | failed
-  const [sync, setSync] = useState('synced')
-  const turn = useRef(0)
+  const [sync, setSync] = useState('synced') // synced | saving | offline
   const data = useRef(null)
+  const turn = useRef(0) // goes up whenever a read already under way has gone out of date
+  const pending = useRef(0)
+  const queue = useRef(Promise.resolve())
+
+  const put = useCallback((next, status) => { data.current = next; setState({ data: next, status }) }, [])
 
   const load = useCallback(async () => {
-    const mine = ++turn.current // if a newer read has started, this one's answer is out of date
+    if (pending.current) return // the last change to finish reads everything again
+    const mine = ++turn.current
     try {
       const found = await db.loadProject(groupId, me)
       if (mine !== turn.current) return
-      data.current = found
-      setState({ data: found, status: found ? 'ready' : 'gone' })
+      put(found, found ? 'ready' : 'gone')
       setSync('synced')
     } catch {
       if (mine !== turn.current) return
-      setState(s => (s.data ? s : { data: null, status: 'failed' }))
+      if (!data.current) setState({ data: null, status: 'failed' })
       setSync('offline')
     }
-  }, [groupId, me])
+  }, [groupId, me, put])
 
   useEffect(() => {
     load()
@@ -40,31 +43,73 @@ export function useProject(groupId, me) {
     }
   }, [load])
 
+  // While we can't reach the database, keep trying quietly.
+  useEffect(() => {
+    if (sync !== 'offline') return
+    const t = setInterval(load, 8000)
+    return () => clearInterval(t)
+  }, [sync, load])
+
   const actions = useMemo(() => {
-    const saving = fn => async (...args) => {
+    const patch = fn => { if (data.current) put(fn(data.current), 'ready') }
+    // save: the database call. show and undo: how the screen changes meanwhile, and how to take that back.
+    const run = (save, show, undo) => {
+      turn.current++; pending.current++
       setSync('saving')
-      try {
-        const result = await fn(...args)
-        await load()
-        return result
-      } catch (e) {
-        await load() // show what is really saved; also works out whether we are offline
+      if (show) patch(show)
+      const saved = queue.current.then(save)
+      queue.current = saved.catch(() => {})
+      return saved.then(async result => { pending.current--; await load(); return result }, e => {
+        pending.current--
+        if (undo) patch(undo)
+        if (!e.code) setSync('offline') // no answer from the database at all
+        load() // not waited for, so the student hears about it straight away
         throw e
-      }
+      })
     }
-    const inCol = (col, not) => data.current.tasks.filter(t => t.col === col && t.id !== not).map(t => t.position)
+    const editTask = (id, fields) => d => ({ ...d, tasks: d.tasks.map(t => (t.id === id ? { ...t, ...fields } : t)) })
+    const task = id => data.current.tasks.find(t => t.id === id)
+    const ideaLikes = (id, on) => d => ({ ...d, ideas: d.ideas.map(i => (i.id === id ? { ...i, likes: on ? [...i.likes, me] : i.likes.filter(u => u !== me) } : i)) })
+    const reply = (id, answer) => d => ({ ...d, meetings: d.meetings.map(m => { if (m.id !== id) return m; const replies = { ...m.replies }; if (answer) replies[me] = answer; else delete replies[me]; return { ...m, replies } }) })
+
     return {
-      moveTask: saving((id, col, position) => db.moveTask(id, col, position ?? Math.max(0, ...inCol(col, id)) + 1)),
-      addTask: saving(fields => db.addTask(groupId, { ...fields, position: Math.min(1, ...inCol('todo')) - 1 })),
-      nudge: saving(db.nudge),
-      toggleLike: saving(id => db.setLike(groupId, id, me, !data.current.ideas.find(i => i.id === id).likes.includes(me))),
-      setReply: saving((id, answer) => db.setReply(groupId, id, me, answer)),
-      ideaToTask: saving(db.ideaToTask),
-      saveMeeting: saving(m => db.saveMeeting(groupId, me, m)),
-      saveDetails: saving(async (fields, sections) => { await db.updateGroup(groupId, fields); await db.saveSections(groupId, data.current.sections, sections) }),
-      removeMember: saving(id => db.removeMember(groupId, id)),
+      moveTask(id, col, position) {
+        const { col: c, position: p } = task(id)
+        return run(() => db.moveTask(id, col, position), editTask(id, { col, position }), editTask(id, { col: c, position: p }))
+      },
+      // Renumbers a column when two cards have ended up too close together to fit one between them.
+      orderColumn(col, ids) {
+        const before = data.current.tasks
+        const at = new Map(ids.map((id, i) => [id, i + 1]))
+        return run(async () => { for (const [id, position] of at) await db.moveTask(id, col, position) },
+          d => ({ ...d, tasks: d.tasks.map(t => (at.has(t.id) ? { ...t, col, position: at.get(t.id) } : t)) }), d => ({ ...d, tasks: before }))
+      },
+      addTask: fields => run(() => db.addTask(groupId, { ...fields, position: Math.min(1, ...data.current.tasks.filter(t => t.col === 'todo').map(t => t.position)) - 1 })),
+      updateTask: (id, fields) => { const old = task(id); return run(() => db.updateTask(id, fields), editTask(id, fields), editTask(id, Object.fromEntries(Object.keys(fields).map(k => [k, old[k]])))) },
+      deleteTask: id => run(() => db.deleteTask(id)),
+      nudge: id => run(() => db.nudge(id)),
+      nudgesSeen: ids => run(() => db.nudgesSeen(ids), d => ({ ...d, nudges: d.nudges.map(n => (ids.includes(n.id) ? { ...n, seen: true } : n)) })),
+      toggleLike(id) {
+        const on = !data.current.ideas.find(i => i.id === id).likes.includes(me)
+        return run(() => db.setLike(groupId, id, me, on), ideaLikes(id, on), ideaLikes(id, !on))
+      },
+      setReply(id, answer) {
+        const old = data.current.meetings.find(m => m.id === id).replies[me]
+        return run(() => db.setReply(groupId, id, me, answer), reply(id, answer), reply(id, old))
+      },
+      ideaToTask: id => run(() => db.ideaToTask(id)),
+      saveMeeting: m => run(() => db.saveMeeting(groupId, me, m)),
+      deleteMeeting: id => run(() => db.deleteMeeting(id)),
+      saveLink: (slot, value, onProgress) => run(() => db.saveLink(groupId, slot, data.current.links[slot], value, onProgress)),
+      removeLink: slot => run(() => db.removeLink(groupId, data.current.links[slot])),
+      addFile: (f, onProgress) => run(() => db.addFile(groupId, f, onProgress)),
+      updateFile: (id, fields) => run(() => db.updateFile(id, fields)),
+      deleteFile: f => run(() => db.deleteFile(f)),
+      fileUrl: db.fileUrl,
+      saveDetails: (fields, sections) => run(async () => { await db.updateGroup(groupId, fields); await db.saveSections(groupId, data.current.sections, sections) }),
+      removeMember: id => run(() => db.removeMember(groupId, id)),
     }
-  }, [groupId, me, load])
+  }, [groupId, me, load, put])
 
   return { ...state, actions, sync, reload: load }
 }

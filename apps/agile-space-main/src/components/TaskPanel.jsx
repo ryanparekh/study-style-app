@@ -1,13 +1,16 @@
+import { useRef } from 'react'
 import Dialog from './Dialog.jsx'
-import { COLS, COL_LABEL } from './board.js'
+import { COLS, COL_LABEL, canCheck } from './board.js'
+import { ACCEPT } from '../lib/files.js'
 import { Cross, Squiggle } from './icons.jsx'
 import { dayLabel, daysLate } from '../lib/dates.js'
 import { initialOf } from '../lib/people.js'
 
 // "About this task" beside three steps: Read the brief, Do the work, Get it checked.
 // The button on the current step moves the task on.
-export default function TaskPanel({ task, data, namer, nudged, onClose, onMove, onLink, onNudge, onOpenFile, onOpenIdea, say }) {
-  const { me, group, sections, files, ideas } = data
+export default function TaskPanel({ task, data, namer, nudged, onClose, onMove, onLink, onNudge, onOpenFile, onAddFile, onOpenIdea, onEdit }) {
+  const { me, group, members, sections, files, ideas } = data
+  const picker = useRef(null)
   const section = sections.find(s => s.id === task.section_id)
   const owner = namer.member(task.owner_id)
   const mine = task.owner_id === me
@@ -16,30 +19,36 @@ export default function TaskPanel({ task, data, namer, nudged, onClose, onMove, 
   const myFiles = files.filter(f => f.task_id === task.id)
   const idea = ideas.find(i => i.task_id === task.id)
   const ownerName = namer.first(task.owner_id)
+  const mayCheck = canCheck(task, me, members)
   const checkerSays = task.checker_id ? (task.checker_id === me ? 'You read' : namer.first(task.checker_id) + ' reads') : 'A teammate reads'
 
   const rows = [
     ['Who', namer.short(task.owner_id)],
     ['Due', task.due_on ? dayLabel(task.due_on) + (late ? ', late' : '') : 'Not set', late],
     section?.marks != null && ['Marks', `Part of ${section.marks} for ${section.name.toLowerCase()}`],
-    ['Checked by', task.checker_id ? namer.short(task.checker_id) : 'Anyone but ' + (mine ? 'you' : ownerName)],
+    ['Checked by', task.checker_id ? namer.short(task.checker_id) : owner ? 'Anyone but ' + (mine ? 'you' : ownerName) : 'Anyone'],
   ].filter(Boolean)
 
   const steps = [
     { t: 'Read the brief', s: 'See what a First looks like' + (section ? ' for ' + section.name.toLowerCase() : '') + '.', b: 'Open brief', tint: 'rose', go: () => onLink('brief') },
     {
       t: 'Do the work',
-      s: task.col === 'todo' ? 'Start it so everyone knows you’re on it.' : (mine ? 'You’re' : ownerName + ' is') + ' on this one.',
-      b: task.col === 'todo' ? 'Start it' : task.col === 'doing' ? 'Send to review' : 'Open file',
+      s: task.col === 'todo' ? 'Start it so everyone knows you’re on it.' : task.col === 'doing' ? (mine ? 'You’re' : ownerName + ' is') + ' on this one.' : task.col === 'review' ? (mine ? 'You’ve' : ownerName + ' has') + ' sent it to be checked.' : 'All finished.',
+      b: task.col === 'todo' ? 'Start it' : task.col === 'doing' ? 'Send to review' : myFiles[0] ? 'Open file' : 'Add a file',
       tint: 'amber',
       go: () => {
         if (task.col === 'todo') onMove(task.id, 'doing')
         else if (task.col === 'doing') onMove(task.id, 'review')
         else if (myFiles[0]) onOpenFile(myFiles[0].id)
-        else say('No file has been added for this task yet')
+        else picker.current.click()
       },
     },
-    { t: 'Get it checked', s: checkerSays + ' it against the brief.', b: task.col === 'done' ? 'Checked' : 'Looks good', tint: 'green', done: task.col === 'done', go: () => onMove(task.id, 'done') },
+    {
+      t: 'Get it checked', tint: 'green', done: task.col === 'done', go: () => onMove(task.id, 'done'),
+      s: checkerSays + ' it against the brief.',
+      b: task.col === 'done' ? 'Checked' : task.col === 'review' && mayCheck ? 'Looks good' : null,
+      wait: task.col !== 'review' ? 'After Review' : task.checker_id ? 'Waiting for ' + namer.first(task.checker_id) : 'Waiting for a teammate',
+    },
   ]
   const prev = COLS[COLS.indexOf(task.col) - 1]
 
@@ -65,7 +74,7 @@ export default function TaskPanel({ task, data, namer, nudged, onClose, onMove, 
               <b><button type="button" className="ag-row-link" onClick={() => onOpenIdea(idea.id)}>{idea.created_by === me ? 'Your idea' : namer.first(idea.created_by) + '’s idea'}</button></b>
             </div>
           )}
-          {late && !mine && (
+          {late && !mine && owner && (
             <button type="button" className="ag-nudge ag-btn" disabled={nudged} onClick={() => onNudge(task)}>
               {nudged ? ownerName + ' has been nudged' : 'Nudge ' + ownerName}
             </button>
@@ -79,11 +88,15 @@ export default function TaskPanel({ task, data, namer, nudged, onClose, onMove, 
               <div className="ag-step">
                 <span className={'ag-step-n' + (i === step ? ' now' : '')} aria-hidden="true">{i === 0 || i < step ? '✓' : i + 1}</span>
                 <span className="ag-step-txt"><b>{s.t}</b><span>{s.s}</span></span>
-                <button type="button" className={'ag-step-btn ag-btn ' + (i === step ? 'now' : 'tint-' + s.tint)} disabled={s.done} onClick={s.go}>{s.b}</button>
+                {!s.b ? <span className="ag-wait">{s.wait}</span> : <button type="button" className={'ag-step-btn ag-btn ' + (i === step ? 'now' : 'tint-' + s.tint)} disabled={s.done} onClick={s.go}>{s.b}</button>}
               </div>
             </div>
           ))}
-          {prev && <button type="button" className="ag-back" onClick={() => onMove(task.id, prev)}>Move back to {COL_LABEL[prev]}</button>}
+          <div className="ag-panel-links">
+            {prev && <button type="button" className="ag-back" onClick={() => onMove(task.id, prev)}>Move back to {COL_LABEL[prev]}</button>}
+            <button type="button" className="ag-back" onClick={onEdit}>Edit task</button>
+          </div>
+          <input ref={picker} type="file" accept={ACCEPT} hidden onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onAddFile(f, task.id) }} />
         </section>
       </div>
     </Dialog>

@@ -3,7 +3,8 @@ import TopBar from './TopBar.jsx'
 import Board from './Board.jsx'
 import Huddle from './Huddle.jsx'
 import TaskPanel from './TaskPanel.jsx'
-import AddTaskForm from './AddTaskForm.jsx'
+import TaskForm from './TaskForm.jsx'
+import LinkForm from './LinkForm.jsx'
 import MeetingForm from './MeetingForm.jsx'
 import FileForm from './FileForm.jsx'
 import NoteEditor from './NoteEditor.jsx'
@@ -13,13 +14,14 @@ import InviteDialog from './InviteDialog.jsx'
 import ConfirmDialog from './ConfirmDialog.jsx'
 import StartProject from './StartProject.jsx'
 import Dialog from './Dialog.jsx'
-import { COL_LABEL, COL_LINK } from './board.js'
+import { Cross } from './icons.jsx'
+import { COL_LABEL, LINK_NAME, byPosition, placeCard } from './board.js'
+import { fileProblem, opensInTab } from '../lib/files.js'
 import { Toast, useToast } from './Toast.jsx'
 import { firstName, makeNamer, orderPeople } from '../lib/people.js'
 
 const FAILED = 'That didn’t save. Check your connection and try again'
 const SYNC = { synced: 'Everything synced', saving: 'Saving…', offline: 'Not connected' }
-const LINK_NAME = Object.fromEntries(Object.values(COL_LINK).map(l => [l.slot, l.label]))
 
 // One open project: the top bar, the Board and Huddle tabs, and every panel and form.
 // `actions` is the database layer (or the ?mock stand-in); this component never talks to Supabase itself.
@@ -32,10 +34,11 @@ export default function Workspace({ data, actions, sync = 'synced', start = {}, 
   const [editor, setEditor] = useState(start.editor || null) // { kind: 'meeting'|'idea'|'note'|'file', id, draft }
   const [litId, setLitId] = useState(null)
   const [landId, setLandId] = useState(null)
-  const [nudged, setNudged] = useState(() => new Set())
+  const [linkSlot, setLinkSlot] = useState(null) // which column-top link is being set
+  const [editTask, setEditTask] = useState(false)
   const [panel, setPanel] = useState(start.panel || null) // 'invite' | 'details' | 'start'
   const [asking, setAsking] = useState(null) // a ConfirmDialog's words and what to do
-  const picked = useRef(null) // the File the student chose, kept until it is uploaded (Stage 5)
+  const picked = useRef(null) // the File the student chose, kept until it is uploaded
   const { toast, say, clear } = useToast()
 
   const namer = useMemo(() => makeNamer(members, me), [members, me])
@@ -56,24 +59,40 @@ export default function Workspace({ data, actions, sync = 'synced', start = {}, 
 
   function goTab(next) { setTab(next); setLitId(null); setLandId(null) }
 
-  function move(id, col, position) {
+  // Moves a card to just above `before`, or last in the column. It moves at once and goes back if it can't be saved.
+  function place(id, col, before = null) {
     const t = tasks.find(x => x.id === id)
-    if (!t || (t.col === col && position == null)) return
-    const before = { col: t.col, position: t.position }
+    const spot = placeCard(tasks, id, col, before)
+    if (!t || (t.col === col && t.position === spot.position)) return
+    if (t.col === col && !spot.ids) { // dropped back where it was
+      const cards = tasks.filter(x => x.col === col).sort(byPosition)
+      if ((cards[cards.indexOf(t) + 1]?.id || null) === before) return
+    }
+    const was = { col: t.col, position: t.position }
     setLandId(id); setLitId(null)
-    actions.moveTask(id, col, position).catch(() => {
-      say('Couldn’t save that move, so the card is back where it was')
-    })
-    say(`${t.title} moved to ${COL_LABEL[col]}`, 'Undo', () => { setLandId(id); attempt(() => actions.moveTask(id, before.col, before.position)) })
+    const saved = spot.ids ? actions.orderColumn(col, spot.ids) : actions.moveTask(id, col, spot.position)
+    saved.catch(() => say('Couldn’t save that move, so the card is back where it was'))
+    say(t.col === col ? `${t.title} moved` : `${t.title} moved to ${COL_LABEL[col]}`, 'Undo', () => { setLandId(id); attempt(() => actions.moveTask(id, was.col, was.position)) })
   }
+  const move = (id, col) => place(id, col)
 
   function showTask(id) { setTab('board'); setLitId(id); setLandId(id); setEditor(null); setTaskId(null); setQ(''); clear() }
 
-  function openLink(slot) {
-    const link = data.links?.[slot]
-    if (link?.url) window.open(link.url, '_blank', 'noopener,noreferrer')
-    else say(`No ${LINK_NAME[slot].toLowerCase()} has been added yet`)
+  // A new tab has to be opened during the click itself, before the private link has been fetched, or the browser blocks it.
+  async function openFile(f) {
+    const tabbed = opensInTab(f.file_name) ? window.open('', '_blank') : null
+    if (tabbed) tabbed.opener = null
+    try { const url = await actions.fileUrl(f); if (tabbed) tabbed.location.replace(url); else window.location.assign(url) }
+    catch { tabbed?.close(); say('That file didn’t open. Check your connection and try again') }
   }
+  function openLink(slot) {
+    const link = data.links[slot]
+    if (!link) setLinkSlot(slot)
+    else if (link.url) window.open(link.url, '_blank', 'noopener,noreferrer')
+    else openFile(link)
+  }
+  async function saveLink(value, onProgress) { await actions.saveLink(linkSlot, value, onProgress); setLinkSlot(null); say(LINK_NAME[linkSlot] + ' saved') }
+  async function removeLink() { if (await attempt(() => actions.removeLink(linkSlot))) { setLinkSlot(null); say(LINK_NAME[linkSlot] + ' removed') } }
 
   async function addTask(fields) {
     let id
@@ -81,6 +100,17 @@ export default function Workspace({ data, actions, sync = 'synced', start = {}, 
     setAdding(false); setTab('board'); setLandId(id)
     say(`${fields.title} added to To do`)
   }
+  async function saveTask(fields) { if (await attempt(() => actions.updateTask(task.id, fields))) { setEditTask(false); say('Saved') } }
+  const askDeleteTask = () => setAsking({
+    title: `Delete ${task.title}?`, yes: 'Delete task', text: 'It goes for the whole group. Its files stay in the Huddle. It can’t be undone.',
+    go: async () => { await actions.deleteTask(task.id); setAsking(null); setEditTask(false); setTaskId(null); say('Task deleted') },
+  })
+  const canDelete = x => isOwner || x.created_by === me
+  const DELETE = { meeting: ['Everyone’s replies go with it.', m => actions.deleteMeeting(m.id)], file: ['Nobody in the group will be able to open it.', f => actions.deleteFile(f)] }
+  const askDeleteItem = (kind, x) => setAsking({
+    title: `Delete ${x.label || x.title || 'this ' + kind}?`, yes: 'Delete', text: DELETE[kind][0] + ' It can’t be undone.',
+    go: async () => { await DELETE[kind][1](x); setAsking(null); setEditor(null); say('Deleted') },
+  })
 
   async function makeTask(idea) {
     let id
@@ -95,20 +125,30 @@ export default function Workspace({ data, actions, sync = 'synced', start = {}, 
     if (answer === 'yes') say('You’re going')
   }
 
+  // The database allows one nudge per person per task per day, counted in UTC.
+  const nudgedToday = t => data.nudges.some(n => n.task_id === t.id && n.from_user === me && n.nudged_on === new Date().toISOString().slice(0, 10))
   async function nudge(t) {
-    if (!await attempt(() => actions.nudge(t.id))) return
-    setNudged(s => new Set(s).add(t.id))
-    say(namer.first(t.owner_id) + ' has been nudged')
+    if (await attempt(() => actions.nudge(t.id))) say(namer.first(t.owner_id) + ' will see it when they next open the project')
   }
+  // Nudges for me, about work that is still open.
+  const nudges = data.nudges.filter(n => n.to_user === me && !n.seen)
+  const nudge1 = nudges.find(n => tasks.some(t => t.id === n.task_id && t.owner_id === me && t.col !== 'done'))
+  const seen = () => attempt(() => actions.nudgesSeen(nudges.filter(n => n.task_id === nudge1.task_id).map(n => n.id)))
 
-  function chooseFile(file) {
-    if (!actions.saveFile) { say('Adding files arrives in Stage 5'); return }
+  function chooseFile(file, taskId = null) {
+    const problem = fileProblem(file)
+    if (problem) { say(problem); return }
     picked.current = file
-    setEditor({ kind: 'file', id: null, draft: { file_name: file.name, size: file.size, mime: file.type || 'application/octet-stream' } })
+    setTaskId(null)
+    setEditor({ kind: 'file', id: null, draft: { file_name: file.name, size: file.size, task_id: taskId } })
+  }
+  async function saveFile(fields, onProgress) {
+    if (editor.id) await actions.updateFile(editor.id, fields); else await actions.addFile({ file: picked.current, ...fields }, onProgress)
+    closeEditor(); setTab('huddle'); say(editor.id ? 'Saved' : 'File added')
   }
 
   function addItem(kind) {
-    if (kind !== 'meeting' && !actions.saveFile) { say('Notes and ideas arrive in Stage 5'); return }
+    if (kind !== 'meeting' && !actions.saveNote) { say('Notes and ideas arrive in Stage 5'); return }
     setEditor({ kind, id: null })
   }
 
@@ -177,24 +217,32 @@ export default function Workspace({ data, actions, sync = 'synced', start = {}, 
               </div>
             </div>
           </div>
+          {nudge1 && (
+            <div className="ag-strip" role="status"><span>{namer.first(nudge1.from_user)} nudged you about <b>{tasks.find(t => t.id === nudge1.task_id).title}</b></span>
+              <button type="button" className="ag-textlink" onClick={() => { seen(); showTask(nudge1.task_id) }}>See it</button>
+              <button type="button" className="ag-x" aria-label="Dismiss" onClick={seen}><Cross /></button></div>
+          )}
           {tab === 'board'
-            ? <Board tasks={tasks} sections={data.sections} namer={namer} q={q} litId={litId} landId={landId} openId={taskId}
-                onOpen={id => { setTaskId(id); setLitId(null) }} onMove={move} onLink={openLink} />
+            ? <Board tasks={tasks} sections={data.sections} links={data.links} namer={namer} q={q} litId={litId} landId={landId} openId={taskId}
+                onOpen={id => { setTaskId(id); setLitId(null) }} onPlace={place} onLink={openLink} onEditLink={setLinkSlot} />
             : <Huddle data={data} namer={namer} q={q}
                 onOpen={(kind, id) => setEditor({ kind, id })} onAdd={addItem}
                 onReply={reply} onLike={i => attempt(() => actions.toggleLike(i.id))} onMakeTask={makeTask} onShowTask={showTask} onFile={chooseFile} />}
         </main>
       </div>
 
-      {task && <TaskPanel task={task} data={data} namer={namer} nudged={nudged.has(task.id)} say={say}
-        onClose={() => setTaskId(null)} onMove={move} onLink={openLink} onNudge={nudge}
+      {task && <TaskPanel task={task} data={data} namer={namer} nudged={nudgedToday(task)} onEdit={() => setEditTask(true)} onAddFile={chooseFile}
+        onClose={() => { setTaskId(null); setEditTask(false) }} onMove={move} onLink={openLink} onNudge={nudge}
         onOpenFile={id => { setTaskId(null); setTab('huddle'); setEditor({ kind: 'file', id }) }}
         onOpenIdea={id => { setTaskId(null); setTab('huddle'); setEditor({ kind: 'idea', id }) }} />}
-      {adding && <AddTaskForm data={data} onClose={() => setAdding(false)} onAdd={addTask} />}
+      {adding && <TaskForm data={data} onClose={() => setAdding(false)} onSave={addTask} />}
+      {task && editTask && <TaskForm data={data} task={task} onClose={() => setEditTask(false)} onSave={saveTask} onDelete={isOwner || task.created_by === me ? askDeleteTask : null} />}
+      {linkSlot && <LinkForm slot={linkSlot} link={data.links[linkSlot]} onClose={() => setLinkSlot(null)} onSave={saveLink} onRemove={removeLink} />}
       {editor?.kind === 'meeting' && <MeetingForm meeting={item} head={head} onClose={closeEditor}
+        onDelete={item && canDelete(item) ? () => askDeleteItem('meeting', item) : null}
         onSave={async m => { if (!await attempt(() => actions.saveMeeting(m))) return; closeEditor(); say(m.id ? 'Saved' : 'Meeting added') }} />}
-      {editor?.kind === 'file' && <FileForm file={item || editor.draft} head={head} tasks={tasks} onClose={closeEditor}
-        onSave={async f => { await actions.saveFile(f); closeEditor(); say(f.id ? 'Saved' : 'File added') }} />}
+      {editor?.kind === 'file' && <FileForm file={item || editor.draft} head={head} tasks={tasks} onClose={closeEditor} canDelete={item && canDelete(item)}
+        onOpen={() => openFile(item)} onDelete={() => askDeleteItem('file', item)} onShowTask={showTask} onSave={saveFile} />}
       {(editor?.kind === 'note' || editor?.kind === 'idea') && <NoteEditor key={editor.id || 'new'} item={item} head={head} onClose={closeEditor} say={say} />}
       {panel === 'invite' && <InviteDialog api={api} group={group} count={members.length} isOwner={isOwner} onClose={() => setPanel(null)} say={say} />}
       {panel === 'details' && isOwner && <ProjectDetails data={data} onClose={() => setPanel(null)} onSave={saveDetails} onRemove={askRemove} onDelete={() => askDelete(false)} />}

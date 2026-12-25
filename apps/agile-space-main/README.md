@@ -28,7 +28,7 @@ From the repo root: `npm run apps:build`, then `npm run start:site`. Agile Space
 | --- | --- |
 | `supabase/migrations/` | The database: tables, permissions, functions, whiteboards and file storage |
 | `design/` | The finished design (source for each frame). The spec: match it, don't redesign it. |
-| `src/components/` | Screens and parts: `Home` (decides what to show), `StartProject`, `JoinInvite`, `Workspace`, `ProjectMenu`, `ProjectDetails`, `TopBar`, `PeopleMenu`, `Board`, `TaskPanel`, `Huddle`, `NoteEditor`, forms, `Dialog`, `Toast` |
+| `src/components/` | Screens and parts: `Home` (decides what to show), `StartProject`, `JoinInvite`, `Workspace`, `ProjectMenu`, `ProjectDetails`, `useCardDrag` (dragging), `TopBar`, `PeopleMenu`, `Board`, `TaskPanel`, `Huddle`, `NoteEditor`, forms, `Dialog`, `Toast` |
 | `src/lib/` | Everything that isn't drawing. `db.js` makes every database call, `useProject.js` holds the open project, `address.js` reads the page address |
 | `src/lib/mock/` | The `?mock` sample project (dev only) |
 | `src/styles/app.css` | All styles, with the design's exact values |

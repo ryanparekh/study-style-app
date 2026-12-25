@@ -25,6 +25,7 @@ export function SearchMark() {
 export const OpenArrow = () => <svg viewBox="0 0 20 20" width="16" height="16" strokeWidth="2.2" {...line}><path d="M6 14L14 6M7 6h7v7" /></svg>
 export const Plus = () => <svg viewBox="0 0 20 20" width="18" height="18" strokeWidth="2.6" {...line}><path d="M10 4v12M4 10h12" /></svg>
 export const Cross = () => <svg viewBox="0 0 20 20" width="18" height="18" strokeWidth="2" {...line} stroke="#141110"><path d="M5 5l10 10M15 5L5 15" /></svg>
+export const Pencil = () => <svg viewBox="0 0 20 20" width="15" height="15" strokeWidth="2" {...line}><path d="M4 16l.8-3.4L13 4.4l2.6 2.6-8.2 8.2z" /></svg>
 export const Chevron = () => <svg viewBox="0 0 12 12" width="10" height="10" strokeWidth="2" {...line}><path d="M2 4l4 4 4-4" /></svg>
 export const Tick = () => <svg viewBox="0 0 20 20" width="14" height="14" strokeWidth="3" {...line} stroke={undefined}><path d="M4 10.5l4 4 8-9" /></svg>
 export const Squiggle = () => (

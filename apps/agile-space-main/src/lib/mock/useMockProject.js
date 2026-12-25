@@ -11,7 +11,7 @@ const wait = () => new Promise(r => setTimeout(r, 120))
 function begin(group) {
   const sample = sampleProject()
   if (group.id === sample.group.id) return sample
-  return { ...sample, group: { ...group, created_by: sample.me }, members: sample.members.slice(0, 1), sections: [], tasks: [], meetings: [], ideas: [], notes: [], files: [] }
+  return { ...sample, group: { ...group, created_by: sample.me }, members: sample.members.slice(0, 1), sections: [], tasks: [], meetings: [], ideas: [], notes: [], files: [], nudges: [], links: {} }
 }
 
 export function useMockProject(group) {
@@ -65,12 +65,18 @@ export function useMockProject(group) {
       else update(d => ({ ...d, meetings: [...d.meetings, { ...m, id: nid('m'), created_by: d.me, replies: { [d.me]: 'yes' } }] }))
       await wait()
     },
-    async saveFile(f) {
-      if (f.id) update(d => ({ ...d, files: d.files.map(x => (x.id === f.id ? { ...x, ...f } : x)) }))
-      else update(d => ({ ...d, files: [...d.files, { ...f, id: nid('f'), created_by: d.me }] }))
-      await wait()
-    },
-    async nudge() { await wait() },
+    async nudge(id) { await wait(); update(d => ({ ...d, nudges: [...d.nudges, { id: nid('x'), task_id: id, from_user: d.me, to_user: 'other', nudged_on: new Date().toISOString().slice(0, 10), seen: false }] })) },
+    async nudgesSeen(ids) { update(d => ({ ...d, nudges: d.nudges.map(x => (ids.includes(x.id) ? { ...x, seen: true } : x)) })) },
+    async orderColumn(col, ids) { update(d => ({ ...d, tasks: d.tasks.map(t => (ids.includes(t.id) ? { ...t, col, position: ids.indexOf(t.id) + 1 } : t)) })) },
+    async updateTask(id, fields) { await wait(); update(d => ({ ...d, tasks: d.tasks.map(t => (t.id === id ? { ...t, ...fields } : t)) })) },
+    async deleteTask(id) { await wait(); update(d => ({ ...d, tasks: d.tasks.filter(t => t.id !== id), ideas: d.ideas.map(i => (i.task_id === id ? { ...i, task_id: null } : i)), files: d.files.map(f => (f.task_id === id ? { ...f, task_id: null } : f)) })) },
+    async deleteMeeting(id) { await wait(); update(d => ({ ...d, meetings: d.meetings.filter(m => m.id !== id) })) },
+    async saveLink(slot, { url, file }, onProgress) { onProgress?.(0.5); await wait(); update(d => ({ ...d, links: { ...d.links, [slot]: { slot, url: url || null, storage_path: file ? 'mock' : null, file_name: file?.name || null, file } } })) },
+    async removeLink(slot) { await wait(); update(d => ({ ...d, links: { ...d.links, [slot]: null } })) },
+    async addFile({ file, label, task_id }, onProgress) { onProgress?.(0.5); await wait(); update(d => ({ ...d, files: [...d.files, { id: nid('f'), label, task_id, file, file_name: file.name, size: file.size, created_by: d.me }] })) },
+    async updateFile(id, fields) { await wait(); update(d => ({ ...d, files: d.files.map(f => (f.id === id ? { ...f, ...fields } : f)) })) },
+    async deleteFile(f) { await wait(); update(d => ({ ...d, files: d.files.filter(x => x.id !== f.id) })) },
+    async fileUrl(f) { return URL.createObjectURL(f.file || new Blob(['Sample file'], { type: 'text/plain' })) },
     async saveDetails(fields, sections) {
       await wait()
       update(d => ({ ...d, group: { ...d.group, ...fields }, sections: sections.map(s => ({ ...s, id: s.id || nid('s') })) }))

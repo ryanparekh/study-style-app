@@ -35,6 +35,7 @@ export function sampleProject() {
     group: { id: 'g-rightmove', name: 'Rightmove pitch', module: 'Corporate Finance', due_on: '2027-02-02', created_by: ME },
     members, sections, tasks,
     // In the full app these hold a web link or an uploaded file. The sample has none set.
+    nudges: [],
     links: { brief: null, deck: null, first: null, checklist: null },
     meetings: [
       { id: 'm1', title: 'Valuation check-in', date: '2027-01-13', time: '14:00', place: 'library room 4', created_by: 'u-priya',

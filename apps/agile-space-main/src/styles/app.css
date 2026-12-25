@@ -124,7 +124,9 @@ label:hover .ag-ico .mv, label:focus-within .ag-ico .mv { animation: ag-hop .7s 
 .ag-col-h { flex: none; margin: 0 4px 10px; display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; letter-spacing: -.02em; }
 .ag-col-h .n { font-size: 12.5px; letter-spacing: 0; padding: 1px 8px; border-radius: 7px; background: #eaeef2; color: var(--body); }
 .ag-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 0 4px 14px; display: flex; flex-direction: column; gap: 10px; }
-.ag-link { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 4px 12px; padding: 12px 14px; border: 0; border-radius: 12px; cursor: pointer;
+.ag-linkrow { flex: none; display: flex; margin: 0 4px 12px; border-radius: 12px; transition: transform .15s; }
+.ag-linkrow:hover { transform: translateY(-1px); }
+.ag-link { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 14px; border: 0; border-radius: 12px; cursor: pointer; background: transparent;
   color: var(--ink); text-decoration: none; text-align: left; font-size: 15px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
 .ag-link:hover { color: var(--ink); }
 .tint-rose { background: #f9e4e9; box-shadow: 0 5px 12px -3px #dc54707a, 0 2px 4px -1px #dc547057; --tint-ink: #a8324c; }
@@ -137,7 +139,6 @@ label:hover .ag-ico .mv, label:focus-within .ag-ico .mv { animation: ag-hop .7s 
 /* task card */
 .ag-card { flex: none; border-radius: 14px; background: #fff; box-shadow: var(--card-rest); transition: background-color .2s ease-out, box-shadow .2s ease-out; }
 .ag-card:hover { box-shadow: 0 12px 24px -14px #1d252d99, inset 0 0 0 1px #1411100f; }
-.ag-card[draggable='true'] { cursor: grab; }
 .ag-card.lit, .ag-card.lit:hover { background: var(--btn); box-shadow: var(--card-glow); }
 .ag-card-btn { width: 100%; border: 0; background: transparent; text-align: left; color: var(--ink); cursor: pointer; padding: 13px 14px; border-radius: 14px; display: flex; flex-direction: column; gap: 9px; }
 .ag-card-t { display: block; font-size: 16.5px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
@@ -371,9 +372,33 @@ li.done > div { color: var(--muted); text-decoration: line-through; }
   .ag-details .ag-two-up { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 600px) {
-  .ag-link, .ag-home, .ag-faces { min-height: 44px; }
+  .ag-linkrow, .ag-home, .ag-faces { min-height: 44px; }
 }
 @media (max-width: 480px) {
   .ag-copy { flex-direction: column; }
   .ag-copy .ag-in { flex: none; }
 }
+
+/* ---------- Board (Stage 4) ---------- */
+.ag-link-edit { flex: none; width: 40px; border: 0; border-radius: 12px; background: transparent; color: var(--tint-ink); cursor: pointer; display: grid; place-items: center; }
+.ag-link-edit:hover { background: #ffffff80; }
+.ag-drag { cursor: grab; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.ag-drag .ag-card-btn { cursor: inherit; }
+.ag-card.away { display: none; }
+.ag-gap { flex: none; border-radius: 14px; border: 2px dashed #ee6a0c73; background: #ffa86626; }
+.ag-ghost { position: fixed; z-index: 60; top: 0; left: 0; pointer-events: none; will-change: transform; }
+.ag-dragging, .ag-dragging * { cursor: grabbing !important; -webkit-user-select: none; user-select: none; }
+.ag-wait { flex: none; font-size: 14.5px; font-weight: 600; color: var(--body); }
+.ag-panel-links { display: flex; flex-wrap: wrap; gap: 0 22px; }
+.ag-left { margin-right: auto; }
+.ag-prog-track.wide { width: 100%; }
+.ag-filebtn { position: relative; flex: none; display: flex; align-items: center; cursor: pointer; overflow: hidden; }
+.ag-filebtn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }
+.ag-filebtn:focus-within { outline: 3px solid var(--ink); outline-offset: 2px; }
+.ag-filebtn.off { opacity: .6; }
+.ag-openfile { flex: none; justify-self: start; min-height: 44px; padding: 0 18px; }
+.ag-strip { flex: none; display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 4px 6px 4px 16px; border-radius: 14px; background: #fde8dc; font-size: 15px; }
+.ag-strip > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.ag-strip .ag-x { background: transparent; }
+@media (max-width: 900px) { .ag-link-edit { width: 46px; } }
+@media (max-width: 900px) { .ag-row-link { min-height: 44px; margin: -12px 0; } }

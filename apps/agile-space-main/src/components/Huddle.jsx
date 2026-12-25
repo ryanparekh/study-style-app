@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { COL_LABEL, matches } from './board.js'
 import { Icon, Plus, UploadMark } from './icons.jsx'
+import { ACCEPT } from '../lib/files.js'
 import { clockLabel, dayLabel } from '../lib/dates.js'
 import { firstSketch, previewText, searchText, svgSrc } from '../lib/content.js'
 
@@ -102,7 +103,7 @@ export default function Huddle({ data, namer, q, onOpen, onAdd, onReply, onLike,
             <UploadMark />
             <b>{zone ? 'Let go to add it' : 'Drop a file here'}</b>
             <label className="ag-pick ag-btn"><Plus />Add a file
-              <input type="file" aria-label="Add a file" onChange={e => { const f = e.target.files?.[0]; if (f) onFile(f); e.target.value = '' }} />
+              <input type="file" aria-label="Add a file" accept={ACCEPT} onChange={e => { const f = e.target.files?.[0]; if (f) onFile(f); e.target.value = '' }} />
             </label>
           </div>
         </div>
