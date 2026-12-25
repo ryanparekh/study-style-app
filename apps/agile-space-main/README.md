@@ -25,10 +25,27 @@ From the repo root: `npm run apps:build`, then `npm run start:site`. Agile Space
 
 | Path | What |
 | --- | --- |
+| `supabase/migrations/` | The database: tables, permissions, functions, whiteboards and file storage |
 | `design/` | The finished design (source for each frame). The spec: match it, don't redesign it. |
 | `src/components/` | Screens and parts: `Workspace`, `TopBar`, `PeopleMenu`, `Board`, `TaskPanel`, `Huddle`, `NoteEditor`, forms, `Dialog`, `Toast` |
 | `src/lib/` | Everything that isn't drawing: dates, people, note content, sign-in. Database calls live here too, never in components. |
 | `src/lib/mock/` | The `?mock` sample project (dev only) |
 | `src/styles/app.css` | All styles, with the design's exact values |
 
-Database files are kept with the other StudyStyle migrations in `apps/interncrawl-main/supabase/migrations` (the `agile_` ones), so there is one ordered list.
+## Database
+
+Agile Space and Whiteboard share the StudyStyle Supabase project. The files are in `supabase/migrations` in this folder. They rely on the shared student profiles that InternCrawl's migrations 001 to 004 set up, which are already in place. In Supabase → SQL Editor, paste and run each whole file, in this order. Every file is safe to run again.
+
+1. `001_tables.sql`: the tables, locked until the next file
+2. `002_permissions.sql`: who can see and change what
+3. `003_functions.sql`: starting a project, invites, joining, names, nudges
+4. `004_whiteboards.sql`: boards, and one person editing at a time
+5. `005_storage.sql`: private storage (project files up to 25 MB, board pictures up to 4 MB)
+
+Then check the rules, from this folder:
+
+```sh
+python3 tests/check_permissions.py
+```
+
+It makes temporary students and two groups, tries what each should and shouldn't be able to do, prints PASS or FAIL, and removes everything it made.
