@@ -44,10 +44,11 @@ export default function NoteEditor({ kind, id, item, head, full, me, groupId, gr
 
   async function close() {
     if (broken) { onClose(); return }
+    if (stopped) { say(doc.state === 'gone' ? 'Bring it back or let it go first' : 'Choose which version to keep first'); return }
     setBusy(true)
     const ok = await Promise.race([doc.save(), new Promise(r => setTimeout(r, 6000))])
     setBusy(false)
-    if (stopped) return // they still have to choose
+    if (!doc.clean() && doc.isStopped()) return // it has just turned out that they need to choose
     onClose()
     if (!ok && doc.version() === null && isBlank(editor.getJSON()) && !title.trim()) return
     if (!ok) say('Not connected. Your writing is kept on this device and will save when you’re back')

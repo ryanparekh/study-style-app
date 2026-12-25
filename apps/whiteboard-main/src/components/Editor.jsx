@@ -44,7 +44,7 @@ export default function Editor({ id, api, me, back, notice, onNoticed, onMoved, 
     const x = ex.current, elements = x.getSceneElements()
     if (!elements.length) { say('There’s nothing on the board yet'); return }
     try {
-      const url = URL.createObjectURL(await pictureOf({ elements, appState: x.getAppState(), files: x.getFiles() }, { scale: 2 }))
+      const url = URL.createObjectURL(await pictureOf({ elements, appState: x.getAppState(), files: x.getFiles() }))
       Object.assign(document.createElement('a'), { href: url, download: (name.replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'Board') + '.png' }).click()
       setTimeout(() => URL.revokeObjectURL(url), 10000)
     } catch { say('That picture didn’t save. Try again') }

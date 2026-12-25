@@ -1,5 +1,5 @@
 import { Fragment } from 'react'
-import { COLS, COL_LABEL, COL_LINK, byPosition, matches } from './board.js'
+import { COLS, COL_LABEL, COL_LINK, byPosition } from './board.js'
 import { useCardDrag } from './useCardDrag.js'
 import { OpenArrow, Pencil } from './icons.jsx'
 import { dayLabel, daysLate, lateText } from '../lib/dates.js'
@@ -21,7 +21,7 @@ function Face({ task: t, namer, section }) {
 
 // Four columns. Cards drag between columns and into an order (see useCardDrag). Every move between columns also
 // works from the task panel, and Alt with an arrow key moves the focused card.
-export default function Board({ tasks, sections, links, namer, q, litId, landId, openId, onOpen, onPlace, onLink, onEditLink }) {
+export default function Board({ tasks, found, sections, links, namer, q, litId, landId, openId, onOpen, onPlace, onLink, onEditLink }) {
   const { root, ghost, drag, onPointerDown, wasDrag } = useCardDrag(onPlace)
   const sectionName = id => sections.find(s => s.id === id)?.name || ''
   const held = drag && tasks.find(t => t.id === drag.id)
@@ -41,7 +41,7 @@ export default function Board({ tasks, sections, links, namer, q, litId, landId,
       <p id="ag-keys" className="sr-only">To move a card with the keyboard, hold Alt and press an arrow key, or open it.</p>
       {COLS.map(col => {
         const all = tasks.filter(t => t.col === col).sort(byPosition)
-        const cards = all.filter(t => matches(q, t.title, namer.first(t.owner_id), sectionName(t.section_id)))
+        const cards = all.filter(t => found.includes(t))
         const link = COL_LINK[col]
         const gap = drag?.col === col && <div className="ag-gap" style={{ height: drag.h }} aria-hidden="true" />
         const showing = cards.filter(t => t.id !== drag?.id)

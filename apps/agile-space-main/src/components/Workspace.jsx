@@ -15,6 +15,7 @@ import StartProject from './StartProject.jsx'
 import Dialog from './Dialog.jsx'
 import { Cross } from './icons.jsx'
 import { COL_LABEL, LINK_NAME, byPosition, placeCard } from './board.js'
+import { findHuddle, findTasks } from '../lib/search.js'
 import { dropDraft, leftOverDrafts } from '../lib/drafts.js'
 import { boardUrl, noteAddress } from '../lib/whiteboard.js'
 import { fileProblem, opensInTab } from '../lib/files.js'
@@ -220,6 +221,12 @@ export default function Workspace({ data, actions, sync = 'synced', start = {}, 
     })
   }
 
+  // Search looks through the whole project. Each tab shows its own matches and points to the other's.
+  const foundTasks = useMemo(() => findTasks(data, namer, q), [data, namer, q])
+  const foundHuddle = useMemo(() => findHuddle(data, namer, q), [data, namer, q])
+  const elsewhere = !q.trim() ? 0 : tab === 'board' ? Object.values(foundHuddle).reduce((n, l) => n + l.length, 0) : foundTasks.length
+  const other = tab === 'board' ? 'huddle' : 'board'
+
   const list = { meeting: meetings, file: files }
   const item = editor?.id ? list[editor.kind].find(x => x.id === editor.id) : null
   const head = !editor ? '' : item
@@ -271,10 +278,11 @@ export default function Workspace({ data, actions, sync = 'synced', start = {}, 
               <button type="button" className="ag-textlink" onClick={() => { seen(); showTask(nudge1.task_id) }}>See it</button>
               <button type="button" className="ag-x" aria-label="Dismiss" onClick={seen}><Cross /></button></div>
           )}
+          {elsewhere > 0 && <div className="ag-strip calm" role="status"><span>{elsewhere === 1 ? '1 match' : `${elsewhere} matches`} {tab === 'board' ? 'in the Huddle' : 'on the Board'}</span><button type="button" className="ag-textlink" onClick={() => goTab(other)}>Show {elsewhere === 1 ? 'it' : 'them'}</button></div>}
           {tab === 'board'
-            ? <Board tasks={tasks} sections={data.sections} links={data.links} namer={namer} q={q} litId={litId} landId={landId} openId={taskId}
+            ? <Board tasks={tasks} found={foundTasks} sections={data.sections} links={data.links} namer={namer} q={q} litId={litId} landId={landId} openId={taskId}
                 onOpen={id => { setTaskId(id); setLitId(null) }} onPlace={place} onLink={openLink} onEditLink={setLinkSlot} />
-            : <Huddle data={data} namer={namer} q={q}
+            : <Huddle data={data} found={foundHuddle} namer={namer} q={q}
                 onOpen={(kind, id) => (kind === 'note' || kind === 'idea' ? openDoc(kind, id) : setEditor({ kind, id }))} onAdd={addItem}
                 onReply={reply} onLike={i => attempt(() => actions.toggleLike(i.id))} onMakeTask={makeTask} onShowTask={showTask} onFile={chooseFile} />}
         </main>

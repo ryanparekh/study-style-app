@@ -43,6 +43,22 @@ export function useProject(groupId, me) {
     }
   }, [load])
 
+  // Teammates' changes. A burst of them leads to one read, at most every two seconds. If live updates aren't
+  // available, look every half minute instead, and try to listen again each time.
+  const myDoc = useRef(0) // when this tab last saved a note, so it doesn't re-read everything because of itself
+  useEffect(() => {
+    let stop = null, timer = null, last = 0, live = false
+    const soon = () => { timer ||= setTimeout(() => { timer = null; last = Date.now(); load() }, Math.max(300, last + 2000 - Date.now())) }
+    const heard = ({ what, by }) => { if (by === me && (what === 'agile_notes' || what === 'agile_ideas') && Date.now() - myDoc.current < 5000) return; soon() }
+    const start = () => {
+      stop?.()
+      stop = db.listen(groupId, heard, ok => { if (ok && !live) soon(); live = ok; if (!ok) { stop?.(); stop = null } })
+    }
+    start()
+    const look = setInterval(() => { if (live || document.visibilityState !== 'visible') return; load(); if (!stop) start() }, 30000)
+    return () => { clearInterval(look); clearTimeout(timer); stop?.() }
+  }, [groupId, me, load])
+
   // While we can't reach the database, keep trying quietly.
   useEffect(() => {
     if (sync !== 'offline') return
@@ -100,7 +116,9 @@ export function useProject(groupId, me) {
       ideaToTask: id => run(() => db.ideaToTask(id)),
       // Notes and ideas save as you type, so they skip the full re-read that other changes do.
       async saveDoc(kind, doc) {
+        myDoc.current = Date.now()
         const res = await db.saveDoc(kind, groupId, doc)
+        myDoc.current = Date.now()
         if (res.status === 'saved') patch(d => { const list = kind + 's', has = d[list].some(x => x.id === res.row.id); const row = kind === 'idea' ? { likes: [], ...d.ideas.find(x => x.id === res.row.id), ...res.row } : res.row; return { ...d, [list]: has ? d[list].map(x => (x.id === row.id ? row : x)) : [...d[list], row] } })
         return res
       },

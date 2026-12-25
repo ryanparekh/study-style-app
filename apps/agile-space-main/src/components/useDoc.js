@@ -68,7 +68,7 @@ export function useDoc({ kind, id, item, me, groupId, actions, read, onSaved }) 
 
   return {
     state, theirs, changed, save,
-    clean: () => !g.dirty && !g.running, version: () => g.version,
+    clean: () => !g.dirty && !g.running, isStopped: () => !!g.stopped, version: () => g.version,
     // The editor now shows what is in the database.
     adopt(row) { g.version = row.version; g.dirty = false; g.stopped = false; dropDraft(me, groupId, kind, id); setTheirs(null); setState('saved') },
     // Save what is in the editor on top of theirs, or as new if theirs was deleted.

@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { COL_LABEL, matches } from './board.js'
+import { COL_LABEL } from './board.js'
 import { Icon, Plus, UploadMark } from './icons.jsx'
 import { ACCEPT } from '../lib/files.js'
 import { clockLabel, dayLabel } from '../lib/dates.js'
-import { boardIds, previewText, searchText } from '../lib/content.js'
+import { boardIds, previewText } from '../lib/content.js'
 
 function Card({ title, preview, picture, meta, acts, onOpen }) {
   return (
@@ -23,20 +23,21 @@ const Act = ({ on, onClick, children }) => (
   <button type="button" className="ag-act ag-btn" aria-pressed={on === undefined ? undefined : !!on} onClick={onClick}>{children}</button>
 )
 
-function Column({ label, icon, add, tint, onAdd, children }) {
+function Column({ label, icon, add, tint, onAdd, none, children }) {
   return (
     <section aria-label={label} className="ag-col">
       <h2 className="ag-col-h big"><Icon name={icon} />{label}</h2>
       <div className="ag-scroll">
         {children}
+        {none && <p className="ag-empty">No matches</p>}
         <button type="button" className={`ag-add ag-btn tint-${tint}`} onClick={onAdd}><Plus />{add}</button>
       </div>
     </section>
   )
 }
 
-export default function Huddle({ data, namer, q, onOpen, onAdd, onReply, onLike, onMakeTask, onShowTask, onFile }) {
-  const { me, meetings, ideas, notes, files, tasks, members, boards } = data
+export default function Huddle({ data, found, namer, q, onOpen, onAdd, onReply, onLike, onMakeTask, onShowTask, onFile }) {
+  const { me, tasks, members, boards } = data
   // The first board in a note that has a picture.
   const pictureIn = doc => boardIds(doc).map(id => boards.find(b => b.id === id)?.picture).find(Boolean)
   const [zone, setZone] = useState(false)
@@ -52,8 +53,8 @@ export default function Huddle({ data, namer, q, onOpen, onAdd, onReply, onLike,
 
   return (
     <div className="ag-cols ag-r">
-      <Column label="Meetings" icon="meeting" add="Add a meeting" tint="green" onAdd={() => onAdd('meeting')}>
-        {meetings.filter(m => matches(q, m.title, m.place, namer.first(m.created_by))).map(m => {
+      <Column label="Meetings" none={!!q.trim() && !found.meetings.length} icon="meeting" add="Add a meeting" tint="green" onAdd={() => onAdd('meeting')}>
+        {found.meetings.map(m => {
           const going = Object.values(m.replies || {}).filter(a => a === 'yes').length
           const mine = m.replies?.[me]
           return (
@@ -68,8 +69,8 @@ export default function Huddle({ data, namer, q, onOpen, onAdd, onReply, onLike,
         })}
       </Column>
 
-      <Column label="Ideas" icon="idea" add="Add an idea" tint="violet" onAdd={() => onAdd('idea')}>
-        {ideas.filter(i => matches(q, i.title, namer.first(i.created_by), searchText(i.content, boards))).map(i => {
+      <Column label="Ideas" none={!!q.trim() && !found.ideas.length} icon="idea" add="Add an idea" tint="violet" onAdd={() => onAdd('idea')}>
+        {found.ideas.map(i => {
           const liked = i.likes.includes(me)
           const n = i.likes.length
           const t = taskOf(i.task_id)
@@ -84,8 +85,8 @@ export default function Huddle({ data, namer, q, onOpen, onAdd, onReply, onLike,
         })}
       </Column>
 
-      <Column label="Notes" icon="note" add="Add a note" tint="amber" onAdd={() => onAdd('note')}>
-        {notes.filter(n => matches(q, n.title, namer.first(n.created_by), searchText(n.content, boards))).map(n => (
+      <Column label="Notes" none={!!q.trim() && !found.notes.length} icon="note" add="Add a note" tint="amber" onAdd={() => onAdd('note')}>
+        {found.notes.map(n => (
           <Card key={n.id} title={n.title} preview={previewText(n.content)} picture={pictureIn(n.content)}
             meta={from(n.created_by)} onOpen={() => onOpen('note', n.id)} />
         ))}
@@ -97,7 +98,7 @@ export default function Huddle({ data, namer, q, onOpen, onAdd, onReply, onLike,
         onDrop={dropFile}>
         <h2 className="ag-col-h big"><Icon name="file" />Files</h2>
         <div className="ag-scroll">
-          {files.filter(f => matches(q, f.label, f.file_name, namer.first(f.created_by))).map(f => {
+          {found.files.map(f => {
             const t = taskOf(f.task_id)
             return <Card key={f.id} title={f.label} meta={(t ? 'For ' + t.title : 'For the whole project') + '. ' + from(f.created_by)} onOpen={() => onOpen('file', f.id)} />
           })}

@@ -44,11 +44,13 @@ Agile Space and Whiteboard share the StudyStyle Supabase project. The files are 
 3. `003_functions.sql`: starting a project, invites, joining, names, nudges
 4. `004_whiteboards.sql`: boards, and one person editing at a time
 5. `005_storage.sql`: private storage (project files up to 25 MB, board pictures up to 4 MB)
+6. `006_live_updates.sql`: tells group members when something changes, so it appears without a refresh. Until it has been run, the app checks every half minute instead.
 
 Then check the rules, from this folder:
 
 ```sh
 python3 tests/check_permissions.py
+node tests/check_live_updates.mjs      # after 006
 ```
 
-It makes temporary students and two groups, tries what each should and shouldn't be able to do, prints PASS or FAIL, and removes everything it made.
+Each makes temporary students and projects, tries what they should and shouldn't be able to do, prints PASS or FAIL, and removes everything it made.

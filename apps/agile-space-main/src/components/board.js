@@ -10,7 +10,9 @@ export const COL_LINK = {
 }
 export const LINK_NAME = Object.fromEntries(Object.values(COL_LINK).map(l => [l.slot, l.label]))
 export const byPosition = (a, b) => a.position - b.position || String(a.id).localeCompare(String(b.id))
-export const matches = (q, ...parts) => !q.trim() || parts.join(' ').toLowerCase().includes(q.trim().toLowerCase())
+// Every word has to be there somewhere, in any order. Accents don't matter.
+const plain = s => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/[’‘]/g, "'").toLowerCase()
+export const matches = (q, ...parts) => { const all = plain(parts.filter(Boolean).join(' ')); return plain(q).split(/\s+/).every(w => all.includes(w)) }
 
 // Where a card goes to sit just above `before` (or last). Positions are plain numbers, so a new one fits between its
 // neighbours. If they are too close together, gives the column's new order instead: { ids }.

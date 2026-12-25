@@ -7,13 +7,13 @@ export const wordsIn = elements => elements.map(e => (e.type === 'text' ? e.orig
 // Changes whenever something that gets saved changes, including a pasted picture finishing loading.
 export const markOf = (elements, state, files) => [getSceneVersion(elements), elements.length, elements.filter(e => e.type === 'image' && files[e.fileId]).length, state.viewBackgroundColor, state.gridModeEnabled].join('|')
 
-// The whole board as a picture, no side longer than `side`.
-export async function pictureOf({ elements, appState, files }, { side, scale = 1 } = {}) {
+// The whole board as a picture: `scale` times its size, but no side longer than `side`.
+export async function pictureOf({ elements, appState, files }, { side = 8000, scale = 2 } = {}) {
   if (!elements.length) return blank()
   return exportToBlob({
     elements, files, mimeType: 'image/png', exportPadding: 24,
     appState: { exportBackground: true, viewBackgroundColor: appState.viewBackgroundColor || BACK },
-    ...(side ? { maxWidthOrHeight: side } : { getDimensions: (w, h) => { const k = Math.min(scale, 8000 / Math.max(w, h)); return { width: w * k, height: h * k, scale: k } } }),
+    getDimensions: (w, h) => { const k = Math.min(scale, side / Math.max(w, h)); return { width: w * k, height: h * k, scale: k } },
   })
 }
 function blank() {

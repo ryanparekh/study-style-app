@@ -76,7 +76,7 @@ export function useBoard(api, id, me, onMoved) {
     const files = await store(id, snap.used, snap.all, g.stored)
     let preview = null
     if (withPicture) {
-      try { const blob = await pictureOf({ ...snap, files: snap.all }, { side: 900 }); preview = `${id}/preview-${crypto.randomUUID()}.png`; await api.putFile(preview, blob) } catch { preview = null }
+      try { const blob = await pictureOf({ ...snap, files: snap.all }, { side: 1100 }); preview = `${id}/preview-${crypto.randomUUID()}.png`; await api.putFile(preview, blob) } catch { preview = null }
     }
     const res = await api.save(id, SESSION, g.version, { elements: snap.elements, appState: snap.appState, files }, wordsIn(snap.elements), preview)
     if (res.status === 'copy') {

@@ -44,6 +44,16 @@ async function withPictures(boards) {
   return boards.map(b => ({ ...b, picture: pictures.get(b.preview_path)?.url || null }))
 }
 
+// Tells you when something in the project changes (see 006_live_updates.sql). The message has no content; read the project
+// again to find out. onState(true) once listening, onState(false) if that isn't possible.
+export function listen(groupId, onChange, onState) {
+  const channel = supabase.channel('agile:' + groupId, { config: { private: true } })
+  let closed = false
+  channel.on('broadcast', { event: 'changed' }, ({ payload }) => onChange(payload || {}))
+  supabase.realtime.setAuth().then(() => { if (!closed) channel.subscribe(status => { if (!closed) onState(status === 'SUBSCRIBED') }) })
+  return () => { closed = true; supabase.removeChannel(channel) }
+}
+
 // Sections: add the new ones, change the edited ones, remove the ones taken out.
 export async function saveSections(groupId, before, after) {
   const keep = new Set(after.map(s => s.id).filter(Boolean))
