@@ -4,6 +4,13 @@ Boards for drawing and planning, on your own or with a group. Part of StudyStyle
 
 Stack: Vite, React 19, plain CSS, `@supabase/supabase-js`, and the official [`@excalidraw/excalidraw`](https://docs.excalidraw.com) component (MIT; its notice is in `public/licences.txt`). The version is pinned: before upgrading, check the settings used in `src/components/Editor.jsx` and the font file named in `src/lib/starters.js`.
 
+What we change around it, all worth checking on an upgrade:
+
+- **Fonts:** only the ones in `SHIPPED` (`vite.config.js`) are published, and each has its full licence in `public/licences.txt`. Virgil and Liberation Sans are left out on purpose. Add a font's licence before adding the font.
+- **Licences:** `public/licences.txt` is published at `/apps/whiteboard/licences.txt`. Nothing in the app links to it; the website footer should.
+- **Help:** `src/components/Shortcuts.jsx` replaces the library's Help window.
+- **Security policy:** `vite.config.js` adds one to the page, so the browser only talks to this site and Supabase. Links to Excalidraw's website and the web embed tool are hidden in `src/styles/app.css`.
+
 ## Run it on your computer
 
 ```sh

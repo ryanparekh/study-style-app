@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Excalidraw, MainMenu } from '@excalidraw/excalidraw'
 import '@excalidraw/excalidraw/index.css'
 import Screen from './Screen.jsx'
+import Shortcuts from './Shortcuts.jsx'
 import { Back, Picture, StudyStyleMark } from './icons.jsx'
 import { Toast, useToast } from './Toast.jsx'
 import { HOME } from '../lib/signin.js'
@@ -21,6 +22,7 @@ export default function Editor({ id, api, me, back, tab, notice, onNoticed, onMo
   const ex = useRef(null)
   const canvas = useRef(null)
   const [renaming, setRenaming] = useState(null)
+  const [keys, setKeys] = useState(false) // our list of shortcuts
   const [busy, setBusy] = useState(false)
   const { toast, say, clear } = useToast()
 
@@ -63,6 +65,15 @@ export default function Editor({ id, api, me, back, tab, notice, onNoticed, onMo
     } catch { say('That picture didn’t save. Try again') }
   }
 
+  // Our own shortcuts open wherever the library would show its Help window, which is mostly links to its website.
+  const typing = e => e.target.closest?.('input, textarea, [contenteditable="true"]')
+  const onKey = e => { board.onActive(); if (e.key === '?' && !typing(e)) { e.preventDefault(); e.stopPropagation(); setKeys(true) } }
+  const onClick = e => { if (e.target.closest?.('.help-icon')) { e.preventDefault(); e.stopPropagation(); setKeys(true) } }
+  function onChange(elements, appState, files) {
+    if (appState.openDialog?.name === 'help') { ex.current?.updateScene({ appState: { openDialog: null } }); setKeys(true) } // any other way in
+    board.onChange(elements, appState, files)
+  }
+
   const home = <button type="button" className="ag-cta" onClick={goBack}>{back ? 'Back to note' : 'Go to my boards'}</button>
   if (status === 'loading') return <Screen title="Opening your board…" />
   if (status === 'failed') return <Screen title="We can’t open this board"><p>Check your connection and try again.</p><div className="ag-form-foot end"><button type="button" className="ag-cta" onClick={board.again}>Try again</button></div></Screen>
@@ -86,8 +97,8 @@ export default function Editor({ id, api, me, back, tab, notice, onNoticed, onMo
           {(mode.you || mode.free) && <button type="button" className="ag-cta" onClick={() => board.takeOver().catch(() => say('That didn’t work. Check your connection and try again'))}>{mode.you ? 'Draw here instead' : 'Start drawing'}</button>}
         </div>
       )}
-      <div ref={canvas} className="wb-canvas" onPointerDownCapture={board.onActive} onKeyDownCapture={board.onActive} onPasteCapture={board.onActive} onDropCapture={board.onActive}>
-        <Excalidraw excalidrawAPI={x => { ex.current = x; board.attach(x) }} initialData={{ ...board.initial, scrollToContent: true }} onChange={board.onChange} viewModeEnabled={!mode.editing}
+      <div ref={canvas} className="wb-canvas" onPointerDownCapture={board.onActive} onKeyDownCapture={onKey} onClickCapture={onClick} onPasteCapture={board.onActive} onDropCapture={board.onActive}>
+        <Excalidraw excalidrawAPI={x => { ex.current = x; board.attach(x) }} initialData={{ ...board.initial, scrollToContent: true }} onChange={onChange} validateEmbeddable={false} viewModeEnabled={!mode.editing}
           name={name} langCode="en" theme="light" aiEnabled={false} UIOptions={OPTIONS} autoFocus>
           <MainMenu>
             {!SMALL && <MainMenu.Item onSelect={() => leave()}>{wayBack}</MainMenu.Item>}
@@ -95,15 +106,14 @@ export default function Editor({ id, api, me, back, tab, notice, onNoticed, onMo
             <MainMenu.Item onSelect={savePicture}>Save as picture</MainMenu.Item>
             <MainMenu.Separator />
             <MainMenu.DefaultItems.SearchMenu />
-            <MainMenu.DefaultItems.Help />
+            <MainMenu.Item onSelect={() => setKeys(true)} shortcut="?">Shortcuts</MainMenu.Item>
             <MainMenu.DefaultItems.ClearCanvas />
             <MainMenu.Separator />
             <MainMenu.DefaultItems.ChangeCanvasBackground />
-            <MainMenu.Separator />
-            <MainMenu.ItemLink href="./licences.txt">Licences</MainMenu.ItemLink>
           </MainMenu>
         </Excalidraw>
       </div>
+      {keys && <Shortcuts onClose={() => setKeys(false)} />}
       <Toast toast={toast} onClear={clear} />
     </div>
   )
