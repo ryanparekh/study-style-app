@@ -130,7 +130,13 @@ export function useMockProject(group) {
     async deleteMeeting(id) { await wait(); update(d => ({ ...d, meetings: d.meetings.filter(m => m.id !== id) })) },
     async saveLink(slot, { url, file }, onProgress) { onProgress?.(0.5); await wait(); update(d => ({ ...d, links: { ...d.links, [slot]: { slot, url: url || null, storage_path: file ? 'mock' : null, file_name: file?.name || null, file } } })) },
     async removeLink(slot) { await wait(); update(d => ({ ...d, links: { ...d.links, [slot]: null } })) },
-    async addFile({ file, label, task_id }, onProgress) { onProgress?.(0.5); await wait(); update(d => ({ ...d, files: [...d.files, { id: nid('f'), label, task_id, file, file_name: file.name, size: file.size, created_by: d.me }] })) },
+    async addFile({ file, url = null, label, task_id, kind = null }, onProgress) {
+      if (file) { onProgress?.(0.5); await wait() }
+      await wait()
+      // One brief at a time: the one it replaces stays in Files as an ordinary file.
+      const before = d => (kind === 'brief' ? d.files.map(f => (f.kind === 'brief' ? { ...f, kind: null, label: 'Old assignment brief' } : f)) : d.files)
+      update(d => ({ ...d, files: [...before(d), { id: nid('f'), kind, url, label, task_id, file, file_name: file?.name || null, size: file?.size || null, created_by: d.me }] }))
+    },
     async updateFile(id, fields) { await wait(); update(d => ({ ...d, files: d.files.map(f => (f.id === id ? { ...f, ...fields } : f)) })) },
     async deleteFile(f) { await wait(); update(d => ({ ...d, files: d.files.filter(x => x.id !== f.id) })) },
     async saveDoc(kind, { id, title, content }) {

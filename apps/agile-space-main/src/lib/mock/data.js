@@ -9,6 +9,9 @@ const p = text => ({ type: 'paragraph', content: [{ type: 'text', text }] })
 const doc = (...content) => ({ type: 'doc', content })
 const item = (type, text, attrs) => ({ type, ...(attrs ? { attrs } : {}), content: [p(text)] })
 
+// &view=board-files adds a brief and some work, so the Board's links have something in them.
+let stocked = false
+export const stockFiles = () => { stocked = true }
 // &view=ask-states adds a card for every other way a poll, idea or request can look.
 let more = false
 export const moreAsks = () => { more = true }
@@ -44,6 +47,7 @@ export function sampleProject() {
     // In the full app these hold a web link or an uploaded file. The sample has none set.
     nudges: [],
     boards: [{ id: 'b3', name: 'Slide storyboard', picture: storyboard, search_text: 'Rental demand Our valuation What to do next slides 1 to 3 slides 4 to 9 slides 10 to 12' }],
+    shelves: true, // the brief and Our work keep files
     links: { brief: null, deck: null, first: null, checklist: null },
     meetings: [
       { id: 'm1', title: 'Valuation check-in', date: '2027-01-13', time: '14:00', place: 'library room 4', created_by: 'u-priya',
@@ -89,6 +93,12 @@ export function sampleProject() {
     ],
     files: [
       { id: 'f1', label: 'Comparables', file_name: 'Comparables v3.xlsx', size: 48211, mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', task_id: 't5', created_by: 'u-maya' },
+      ...(!stocked ? [] : [
+        { id: 'f2', kind: 'brief', label: 'Assignment brief', file_name: 'FIN204 group brief.pdf', size: 312000, task_id: null, created_by: 'u-priya' },
+        { id: 'f3', kind: 'work', label: 'Pitch slides', file_name: 'Pitch slides v2.pptx', size: 2400000, task_id: null, created_by: 'u-leo' },
+        { id: 'f4', kind: 'work', label: 'DCF model', file_name: 'DCF model.xlsx', size: 88000, task_id: 't4', created_by: 'u-tom' },
+        { id: 'f5', kind: 'work', label: 'Written report', file_name: null, url: 'https://docs.google.com/document/d/sample/edit', size: null, task_id: null, created_by: 'u-jas' },
+      ]),
     ],
   }
 }

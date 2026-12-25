@@ -2,6 +2,7 @@ import { useState } from 'react'
 import Dialog from './Dialog.jsx'
 import { Cross } from './icons.jsx'
 import { sizeLabel } from '../lib/files.js'
+import { siteOf } from '../lib/links.js'
 
 // Label a file and say which task it's for. Used for a new file, and to open, rename or delete one.
 export default function FileForm({ file, head, tasks, canDelete, onClose, onSave, onOpen, onDelete, onShowTask }) {
@@ -23,10 +24,10 @@ export default function FileForm({ file, head, tasks, canDelete, onClose, onSave
   return (
     <Dialog as="form" label={head} onClose={onClose} onSubmit={submit}>
       <div className="ag-dlg-top">
-        <div><h2>{head}</h2><p className="ag-dlg-note">{file.file_name}, {sizeLabel(file.size)}</p></div>
+        <div><h2>{head}</h2><p className="ag-dlg-note">{file.url ? 'A link to ' + siteOf(file.url) : `${file.file_name}, ${sizeLabel(file.size)}`}</p></div>
         <button type="button" className="ag-x" onClick={onClose} aria-label="Close"><Cross /></button>
       </div>
-      {file.id && <button type="button" className="ag-act ag-btn ag-openfile" data-autofocus onClick={onOpen}>Open file</button>}
+      {file.id && <button type="button" className="ag-act ag-btn ag-openfile" data-autofocus onClick={onOpen}>{file.url ? 'Open link' : 'Open file'}</button>}
       <label className="ag-field">Label<input className="ag-in" data-autofocus={file.id ? undefined : true} autoComplete="off" maxLength={200} value={label} onChange={e => { setLabel(e.target.value); setErr('') }} /></label>
       <label className="ag-field">Which task is it for?
         <select className="ag-in" value={task} onChange={e => setTask(e.target.value)}>

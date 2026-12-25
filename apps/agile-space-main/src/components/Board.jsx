@@ -46,7 +46,7 @@ export default function Board({ tasks, found, sections, links, namer, q, litId, 
             <h2 className="ag-col-h">{COL_LABEL[col]}<span className="n">{all.length}</span></h2>
             <div className={`ag-linkrow tint-${link.tint}`}>
               <button type="button" className="ag-link" onClick={() => onLink(link.slot)}>{link.label}{!links[link.slot] && <span className="sr-only">, not added yet</span>}<OpenArrow /></button>
-              {links[link.slot] && <button type="button" className="ag-link-edit" aria-label={`Change ${link.label.toLowerCase()}`} title="Change" onClick={() => onEditLink(link.slot)}><Pencil /></button>}
+              {links[link.slot] && !links[link.slot].list && <button type="button" className="ag-link-edit" aria-label={`Change ${link.label.toLowerCase()}`} title="Change" onClick={() => onEditLink(link.slot)}><Pencil /></button>}
             </div>
             <div className={'ag-scroll' + (col === 'todo' ? ' fit' : '')}>
               {cards.map(t => {

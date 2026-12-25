@@ -5,6 +5,7 @@ import Huddle from './Huddle.jsx'
 import TaskPanel from './TaskPanel.jsx'
 import TaskForm from './TaskForm.jsx'
 import LinkForm from './LinkForm.jsx'
+import ShelfForm from './shelf/ShelfForm.jsx'
 import MeetingForm from './meeting/MeetingForm.jsx'
 import AskForm from './ask/AskForm.jsx'
 import FileForm from './FileForm.jsx'
@@ -140,13 +141,29 @@ export default function Workspace({ data, actions, sync = 'synced', start = {}, 
 
   // A new tab has to be opened during the click itself, before the private link has been fetched, or the browser blocks it.
   async function openFile(f) {
+    if (f.url) { window.open(f.url, '_blank', 'noopener,noreferrer'); return }
     const tabbed = opensInTab(f.file_name) ? window.open('', '_blank') : null
     if (tabbed) tabbed.opener = null
     try { const url = await actions.fileUrl(f); if (tabbed) tabbed.location.replace(url); else window.location.assign(url) }
     catch { tabbed?.close(); say('That file didn’t open. Check your connection and try again') }
   }
+  // The brief and Our work are files (or shared links) with a mark on them, so they show in the Huddle's Files as well.
+  // Only in ?mock so far: the real app keeps its plain links until the database can hold the mark.
+  const brief = files.find(f => f.kind === 'brief'), work = files.filter(f => f.kind === 'work')
+  const links = data.shelves ? { ...data.links, brief, deck: work.length ? { list: true } : null } : data.links
+  const shelf = data.shelves && { brief: 'brief', deck: 'work' }[linkSlot]
+  async function saveShelf(items, onProgress, onDone) {
+    for (const [i, item] of items.entries()) {
+      await actions.addFile({ ...item, kind: shelf, task_id: null }, p => onProgress((i + p) / items.length))
+      onDone(item)
+    }
+    setLinkSlot(null)
+    say(shelf === 'brief' ? 'Brief added. It’s in Files too' : `${items.length === 1 ? items[0].label : items.length + ' things'} added to Our work`, 'See in Files', () => { goTab('huddle'); clear() })
+  }
   function openLink(slot) {
-    const link = data.links[slot]
+    clear() // an old message would sit on top of the form's button on a phone
+    if (data.shelves && slot === 'deck') { setLinkSlot(slot); return }
+    const link = links[slot]
     if (!link) setLinkSlot(slot)
     else if (link.url) window.open(link.url, '_blank', 'noopener,noreferrer')
     else openFile(link)
@@ -173,7 +190,7 @@ export default function Workspace({ data, actions, sync = 'synced', start = {}, 
   }
   const askDeleteItem = (kind, x) => setAsking({
     title: ['poll', 'idea', 'help'].includes(kind) ? `Delete this ${kind === 'help' ? 'request' : kind}?` : `Delete ${x.label || x.title || 'this ' + kind}?`, yes: 'Delete', text: DELETE[kind][0] + ' It can’t be undone.',
-    go: async () => { await DELETE[kind][1](x); setAsking(null); setEditor(null); say('Deleted') },
+    go: async () => { await DELETE[kind][1](x); setAsking(null); setEditor(null); setLinkSlot(null); say('Deleted') },
   })
 
   async function makeTask(idea) {
@@ -364,7 +381,7 @@ export default function Workspace({ data, actions, sync = 'synced', start = {}, 
           )}
           {elsewhere > 0 && <div className="ag-strip calm" role="status"><span>{elsewhere === 1 ? '1 match' : `${elsewhere} matches`} {tab === 'board' ? 'in the Huddle' : 'on the Board'}</span><button type="button" className="ag-textlink" onClick={() => goTab(other)}>Show {elsewhere === 1 ? 'it' : 'them'}</button></div>}
           {tab === 'board'
-            ? <Board tasks={tasks} found={foundTasks} sections={data.sections} links={data.links} namer={namer} q={q} litId={litId} landId={landId} openId={taskId}
+            ? <Board tasks={tasks} found={foundTasks} sections={data.sections} links={links} namer={namer} q={q} litId={litId} landId={landId} openId={taskId}
                 onOpen={id => { setTaskId(id); setLitId(null) }} onAdd={() => setAdding(true)} onPlace={place} onLink={openLink} onEditLink={setLinkSlot} />
             : <Huddle data={data} found={foundHuddle} namer={namer} q={q}
                 onOpen={(kind, id) => (kind === 'note' ? openDoc(kind, id) : setEditor({ kind, id }))} onAdd={addItem}
@@ -377,7 +394,9 @@ export default function Workspace({ data, actions, sync = 'synced', start = {}, 
         onOpenFile={id => { setTaskId(null); setTab('huddle'); setEditor({ kind: 'file', id }) }} onShowAsk={showAsk} />}
       {adding && <TaskForm data={data} onClose={() => setAdding(false)} onSave={addTask} />}
       {task && editTask && <TaskForm data={data} task={task} onClose={() => setEditTask(false)} onSave={saveTask} onDelete={isOwner || task.created_by === me ? askDeleteTask : null} />}
-      {linkSlot && <LinkForm slot={linkSlot} link={data.links[linkSlot]} onClose={() => setLinkSlot(null)} onSave={saveLink} onRemove={removeLink} />}
+      {shelf && <ShelfForm shelf={shelf} have={shelf === 'brief' ? [brief].filter(Boolean) : work} me={me} namer={namer} onSave={saveShelf} onOpen={openFile} onClose={() => setLinkSlot(null)}
+        onDelete={shelf === 'brief' && brief && canDelete(brief) ? () => askDeleteItem('file', brief) : null} />}
+      {linkSlot && !shelf && <LinkForm slot={linkSlot} link={data.links[linkSlot]} onClose={() => setLinkSlot(null)} onSave={saveLink} onRemove={removeLink} />}
       {editor?.kind === 'meeting' && <MeetingForm meeting={item} head={head} onClose={closeEditor}
         onDelete={item && canDelete(item) ? () => askDeleteItem('meeting', item) : null}
         onSave={async m => { if (!await attempt(() => actions.saveMeeting(m))) return; closeEditor(); say(m.id ? 'Saved' : 'Meeting added') }} />}

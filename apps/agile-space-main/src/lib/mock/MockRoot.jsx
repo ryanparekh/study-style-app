@@ -3,7 +3,7 @@
 // &view=start|projects|details|invite, or &invite=ok|full|expired|cancelled|unknown for the group screens.
 import Home from '../../components/Home.jsx'
 import { mockApi, noProjects } from './mockApi.js'
-import { ME, MOCK_TODAY, moreAsks } from './data.js'
+import { ME, MOCK_TODAY, moreAsks, stockFiles } from './data.js'
 import { pinToday } from '../dates.js'
 
 pinToday(MOCK_TODAY)
@@ -22,6 +22,7 @@ const VIEWS = {
 const view = new URLSearchParams(window.location.search).get('view')
 if (view === 'start') noProjects()
 if (view === 'ask-states') moreAsks()
+if (view === 'board-files') stockFiles() // a brief and some work already added
 if (view === 'note') window.history.replaceState(null, '', window.location.search + '&project=g-rightmove&note=n1')
 
 export default function MockRoot() {

@@ -3,6 +3,7 @@ import Dialog from './Dialog.jsx'
 import { Cross } from './icons.jsx'
 import { LINK_NAME } from './board.js'
 import { ACCEPT, fileProblem } from '../lib/files.js'
+import { webLink } from '../lib/links.js'
 
 // Sets what a column-top link opens: a web address or an uploaded file.
 export default function LinkForm({ slot, link, onSave, onRemove, onClose }) {
@@ -17,11 +18,9 @@ export default function LinkForm({ slot, link, onSave, onRemove, onClose }) {
   }
   function submit(e) {
     e.preventDefault()
-    const text = url.trim()
-    let full = null
-    try { full = new URL(/^[a-z][a-z0-9+.-]*:/i.test(text) ? text : 'https://' + text) } catch { /* handled below */ }
-    if (!full || !/^https?:$/.test(full.protocol) || !full.hostname.includes('.')) { setErr('Paste a web link, like one from Google Docs or Moodle.'); return }
-    save({ url: full.href })
+    const full = webLink(url)
+    if (!full) { setErr('Paste a web link, like one from Google Docs or Moodle.'); return }
+    save({ url: full })
   }
   function pick(e) {
     const file = e.target.files?.[0]; e.target.value = ''

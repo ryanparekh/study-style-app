@@ -83,7 +83,7 @@ export default function Huddle({ data, found, namer, q, onOpen, onAdd, onReply, 
         <div className="ag-scroll">
           {found.files.map(f => {
             const t = taskOf(f.task_id)
-            return <Card key={f.id} title={f.label} meta={(t ? 'For ' + t.title : 'For the whole project') + '. ' + from(f.created_by)} onOpen={() => onOpen('file', f.id)} />
+            return <Card key={f.id} title={f.label} meta={(t ? 'For ' + t.title : f.kind === 'work' ? 'Our work' : 'For the whole project') + '. ' + from(f.created_by)} onOpen={() => onOpen('file', f.id)} />
           })}
           <div className="ag-drop">
             <UploadMark />
