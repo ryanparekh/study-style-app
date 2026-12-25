@@ -19,7 +19,7 @@ export default function Dialog({ label, onClose, className = '', light = false, 
     ;(first || el).focus({ preventScroll: !first })
     // Listens on the page, not the dialog, so keys still work if the focused button has just gone.
     const onKey = e => {
-      if (stack[stack.length - 1] !== el || e.defaultPrevented) return
+      if (stack[stack.length - 1] !== el || e.isComposing) return
       if (e.key === 'Escape') { e.preventDefault(); close.current?.(); return }
       if (e.key !== 'Tab') return
       const items = [...el.querySelectorAll('button,a[href],input,select,textarea,[contenteditable="true"],[tabindex]:not([tabindex="-1"])')].filter(x => !x.disabled && x.offsetParent !== null)

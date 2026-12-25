@@ -115,7 +115,7 @@ export default function NoteEditor({ kind, id, item, head, full, me, groupId, gr
           <button type="button" className="ag-catch" aria-label="Close the menu" tabIndex={-1} onClick={() => setMenu(false)} />
           <div className="ag-styles ag-pop" role="menu" onKeyDown={e => {
             const items = [...e.currentTarget.querySelectorAll('button')], i = items.indexOf(document.activeElement)
-            if (e.key === 'Escape') { e.preventDefault(); setMenu(false); menuBtn.current.focus() }
+            if (e.key === 'Escape') { e.stopPropagation(); setMenu(false); menuBtn.current.focus() } // only the menu, not the note
             if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus() }
             if (e.key === 'ArrowUp') { e.preventDefault(); items[(i + items.length - 1) % items.length].focus() }
           }}>

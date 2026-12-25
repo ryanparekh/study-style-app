@@ -28,7 +28,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; background: var(--page); }
-body { font-family: var(--font); color: var(--ink); -webkit-font-smoothing: antialiased; }
+body { font-family: var(--font); color: var(--ink); -webkit-font-smoothing: antialiased; overflow-wrap: break-word; }
 button, input, select, textarea { font-family: inherit; }
 a { color: var(--body); }
 a:hover { color: var(--ink); }
@@ -55,9 +55,9 @@ a:hover { color: var(--ink); }
 .ag-msg-in { width: min(460px, 100%); display: grid; gap: 18px; justify-items: center; }
 .ag-home { display: flex; align-items: center; gap: 8px; padding: 7px 14px 7px 11px; border-radius: 14px; background: var(--well); color: var(--ink);
   text-decoration: none; font-size: 20px; font-weight: 800; letter-spacing: -.03em; line-height: 1.25; }
-.ag-shade { position: fixed; inset: 0; z-index: 50; padding: 20px; overflow-y: auto; background: #141a2080; display: grid; place-items: center; }
+.ag-shade { position: fixed; inset: 0; z-index: 50; padding: 20px; overflow-y: auto; background: #141a2080; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; }
 .ag-shade.light { padding: 16px; background: #141a2066; }
-.ag-dlg { position: relative; width: min(520px, 100%); padding: 24px; border-radius: 22px; background: #fff; box-shadow: var(--dlg-shadow); display: grid; gap: 14px; color: var(--ink); }
+.ag-dlg { position: relative; width: min(520px, 100%); padding: 24px; border-radius: 22px; background: #fff; box-shadow: var(--dlg-shadow); display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; color: var(--ink); }
 .ag-dlg h2 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -.02em; }
 .ag-dlg-top { display: flex; align-items: center; gap: 12px; }
 .ag-dlg-top > :first-child { flex: 1; min-width: 0; }
