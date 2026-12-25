@@ -2,7 +2,8 @@
 //   /landing/, /assessment-prep/, ... (the existing pages, from the repo root)
 //   /waitlist/            -> apps/waitlist/dist
 //   /signin/              -> apps/studystyle/dist
-//   /apps/interncrawl/    -> apps/interncrawl/dist
+//   /apps/interncrawl/    -> apps/interncrawl-main/dist
+//   /apps/agile-space/    -> apps/agile-space-main/dist
 // Build the apps first with:  npm run apps:build
 // Run with:                   npm run start:site   (http://localhost:5173)
 import http from 'node:http'
@@ -16,7 +17,8 @@ const port = Number(process.argv[2] || process.env.PORT || 5173)
 const MOUNTS = [
   ['/waitlist', 'apps/waitlist/dist'],
   ['/signin', 'apps/studystyle/dist'],
-  ['/apps/interncrawl', 'apps/interncrawl/dist'],
+  ['/apps/interncrawl', 'apps/interncrawl-main/dist'],
+  ['/apps/agile-space', 'apps/agile-space-main/dist'],
 ]
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',

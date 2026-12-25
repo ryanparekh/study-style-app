@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Agile Space: Board</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Caveat:wght@700&display=swap">
+<style>
+body{margin:0;background:#e8ecf0}
+a{color:#4b5763}a:hover{color:#141a20}
+.ag-root{height:100vh;min-height:620px}.ag-root *{scrollbar-width:thin;scrollbar-color:#f07a30 transparent}
+.ag-root button,.ag-root input,.ag-root select{font-family:inherit}
+.ag-root :is(button,a,input,select):focus-visible{outline:3px solid #141a20;outline-offset:2px}
+.ag-root .ag-in:focus-visible{outline:0;box-shadow:0 0 0 1.5px #667789;background:#fff}
+.ag-root .ag-doc:focus-visible{outline:0}.ag-root :is(input,textarea)::placeholder{color:#5a6672;opacity:1}
+.ag-bk{field-sizing:content}.ag-tb button:hover{background:#ffffff99}
+.ag-pill{transition:transform .5s cubic-bezier(.22,1,.36,1)}
+.ag-l{animation:ag-l .45s cubic-bezier(.22,1,.36,1)}.ag-r{animation:ag-r .45s cubic-bezier(.22,1,.36,1)}
+.ag-new{animation:ag-up .45s cubic-bezier(.2,.8,.2,1)}.ag-pop{animation:ag-pop .3s cubic-bezier(.22,1,.36,1)}.ag-fade{animation:ag-fade .18s ease-out}
+.ag-card{transition:background-color .2s ease-out,box-shadow .2s ease-out}.ag-card:hover{box-shadow:0 12px 24px -14px #1d252d99,inset 0 0 0 1px #1411100f}
+.ag-land{animation:ag-land .8s cubic-bezier(.34,1.56,.64,1)}
+.ag-btn{transition:transform .15s,background-color .2s ease-out}.ag-btn:hover{transform:translateY(-1px)}
+.ag-spring{transition:transform .3s cubic-bezier(.34,1.56,.64,1)}.ag-spring:hover{transform:scale(1.08)}
+.ag-bar{transition:width .5s cubic-bezier(.22,1,.36,1)}
+.ag-ico .mv{transform-box:view-box}label:hover .ag-ico .mv,label:focus-within .ag-ico .mv{animation:ag-hop .7s cubic-bezier(.22,1,.36,1)}
+@keyframes ag-l{from{opacity:0;transform:translateX(-28px)}}@keyframes ag-r{from{opacity:0;transform:translateX(28px)}}
+@keyframes ag-up{from{opacity:0;transform:translateY(8px)}}@keyframes ag-pop{from{opacity:0;transform:translateY(8px) scale(.97)}}@keyframes ag-fade{from{opacity:0}}
+@keyframes ag-land{from{background:#ffa866;box-shadow:0 14px 28px -8px #ee6a0c99;transform:scale(1.05) rotate(-1.5deg)}}
+@keyframes ag-hop{0%{transform:translate(-22px,0)}50%{transform:translate(-11px,-9px)}}
+@media(max-width:900px){.ag-root{height:auto!important}.ag-cols,.ag-two{grid-template-columns:minmax(0,1fr)!important}.ag-scroll{overflow:visible!important}}
+@media(prefers-reduced-motion:reduce){.ag-root *{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div class="ag-root" style="box-sizing:border-box;padding:clamp(12px,2.5vw,36px);background:#e8ecf0;font-family:'Bricolage Grotesque',system-ui,sans-serif;color:#141a20">
+<div style="height:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:20px;padding:20px;border-radius:36px;background:#ffffff80;box-shadow:inset 0 1.5px 0 #ffffffe6,inset 0 0 0 1px #ffffffcc,0 42px 70px -31px #4f5f7066,0 7px 22px #4f5f701f">
+<div style="flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:12px 15px;padding:9px 11px;border-radius:22px;background:linear-gradient(150deg,#ffffffc7,#ffffff94);box-shadow:inset 0 1.5px 0 #ffffffe6,inset 0 0 0 1px #ffffffa6,0 6px 18px -12px #4f5f703d">
+<a href="#studystyle" aria-label="StudyStyle: all your apps" style="display:flex;align-items:center;gap:8px;padding:7px 14px 7px 11px;border-radius:14px;background:#4f5f7014;color:#141a20;text-decoration:none;font-size:20px;font-weight:800;letter-spacing:-.03em;line-height:1.25"><svg viewBox="0 0 120 120" width="21" height="21" aria-hidden="true"><rect x="64" y="10" width="46" height="46" rx="13" fill="#f07a30"></rect><rect x="64" y="64" width="46" height="46" rx="13" fill="#ffffff" stroke="#d3dae1" stroke-width="3"></rect><rect x="10" y="10" width="46" height="100" rx="13" fill="#ffffff" stroke="#d3dae1" stroke-width="3"></rect></svg>StudyStyle</a>
+<label style="flex:1 1 240px;box-sizing:border-box;display:flex;align-items:center;gap:9px;padding:0 16px;min-height:42px;border-radius:16px;background:#4f5f7012"><svg class="ag-ico" viewBox="0 0 100 100" width="19" height="19" aria-hidden="true"><rect x="8" y="14" width="84" height="72" rx="17" fill="#141110"></rect><rect x="20" y="27" width="16" height="46" rx="5" fill="#ffffff"></rect><rect x="64" y="27" width="16" height="46" rx="5" fill="#ffffff"></rect><rect class="mv" x="42" y="34" width="16" height="26" rx="5" fill="#e8742f"></rect></svg><input value="{{q}}" onInput="{{setQ}}" aria-label="Search this project" placeholder="Search a task, note or file…" style="flex:1;min-width:0;border:0;background:transparent;font-size:15px;color:#141a20"></label>
+<span style="font-size:15px;color:#5e534c">Mon 11 Jan</span>
+<div style="position:relative">
+<button type="button" onClick="{{togglePeople}}" aria-expanded="{{showPeople}}" aria-label="People in this group, 6" style="display:flex;align-items:center;border:0;background:transparent;cursor:pointer;padding:3px;border-radius:22px"><sc-for list="{{people}}" as="p" hint-placeholder-count="6"><span aria-hidden="true" style="width:36px;height:36px;box-sizing:border-box;margin-left:{{p.ml}};border:2px solid #ffffff;border-radius:50%;background:{{p.bg}};color:{{p.fc}};display:grid;place-items:center;font-size:14px;font-weight:700">{{p.initial}}</span></sc-for></button>
+<sc-if value="{{showPeople}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{togglePeople}}" aria-label="Close the list" tabIndex="-1" style="position:fixed;inset:0;z-index:29;border:0;background:transparent;cursor:default"></button>
+<div class="ag-pop" role="dialog" aria-label="People in this group" onKeyDown="{{escPeople}}" style="position:absolute;z-index:30;top:52px;right:0;width:290px;box-sizing:border-box;padding:14px;border-radius:18px;background:#ffffff;box-shadow:0 20px 42px -16px #1d252d8c,0 0 0 1px #1411100f"><div style="padding:2px 4px 8px;font-size:16px;font-weight:700">Rightmove pitch group</div><sc-for list="{{people}}" as="p" hint-placeholder-count="6"><div style="display:flex;align-items:center;gap:11px;min-height:46px;padding:0 4px"><span aria-hidden="true" style="width:34px;height:34px;border-radius:50%;background:{{p.bg}};color:{{p.fc}};display:grid;place-items:center;font-size:14px;font-weight:700">{{p.initial}}</span><span style="flex:1;font-size:15px;font-weight:600">{{p.name}}</span><span style="font-size:14px;color:{{p.c}}">{{p.load}}</span></div></sc-for><button type="button" onClick="{{invite}}" style="width:100%;margin-top:8px;border:0;cursor:pointer;min-height:44px;border-radius:12px;background:#e0f0e9;color:#141a20;font-size:15px;font-weight:700">Invite someone</button></div></sc-if>
+</div>
+</div>
+<main style="flex:1;min-height:0;box-sizing:border-box;display:flex;flex-direction:column;padding:20px;border-radius:26px;background:linear-gradient(#ffffffe6,#f6f8f9);box-shadow:inset 0 1px 0 #ffffff">
+<header style="flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:10px;min-height:40px">
+<h1 style="margin:0;flex:1 1 200px;font-size:31px;font-weight:800;letter-spacing:-.035em;line-height:1">Agile<span style="color:#f07a30">Space</span></h1>
+<span style="font-size:14px;font-weight:600">Everything synced</span>
+<sc-if value="{{onBoard}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{openAdd}}" style="display:flex;align-items:center;gap:6px;border:0;cursor:pointer;min-height:40px;padding:0 20px;border-radius:12px;background:#ffa866;color:#141a20;font-size:15px;font-weight:700;box-shadow:0 10px 21px -8px #ee6a0c99,0 2px 6px #ee6a0c38"><span aria-hidden="true">+</span>Add</button></sc-if>
+</header>
+<div style="flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin-top:10px">
+<div role="tablist" aria-label="Agile Space views" style="position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:4px;border-radius:16px;background:#4f5f7014;box-shadow:inset 0 1px 3px #4f5f7026">
+<span class="ag-pill" aria-hidden="true" style="position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);box-sizing:border-box;border-radius:12px;border:1px solid #ffffffb3;background:linear-gradient(160deg,#ffffff,#ffffffc0);box-shadow:inset 0 1px 1px #ffffff,0 6px 14px -6px #1d252d73,0 1px 2px #1d252d33;transform:{{pill}}"></span>
+<button type="button" role="tab" aria-selected="{{onBoard}}" onClick="{{goBoard}}" style="position:relative;border:0;background:transparent;cursor:pointer;min-height:38px;padding:0 24px;border-radius:12px;font-size:15px;font-weight:700;color:{{bc}};display:flex;align-items:center;justify-content:center;gap:8px">Board<span style="font-size:12.5px;padding:1px 7px;border-radius:7px;background:#4f5f701f;color:#394552">{{nTasks}}</span></button>
+<button type="button" role="tab" aria-selected="{{onHuddle}}" onClick="{{goHuddle}}" style="position:relative;border:0;background:transparent;cursor:pointer;min-height:38px;padding:0 24px;border-radius:12px;font-size:15px;font-weight:700;color:{{hc}};display:flex;align-items:center;justify-content:center;gap:8px">Huddle<span style="font-size:12.5px;padding:1px 7px;border-radius:7px;background:#4f5f701f;color:#394552">{{nDrops}}</span></button>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px">
+<div style="font-size:15px;color:#4b5763"><b style="color:#141a20;font-size:16px">Rightmove pitch</b>, due Tue 2 Feb</div>
+<div style="display:flex;align-items:center;gap:10px"><span aria-hidden="true" style="display:block;width:130px;height:8px;border-radius:4px;background:#4f5f701f;overflow:hidden"><span class="ag-bar" style="display:block;height:8px;border-radius:4px;background:#3f9d6e;width:{{pct}}"></span></span><span style="font-size:14px;font-weight:600">{{doneText}}</span></div>
+</div>
+</div>
+<sc-if value="{{onBoard}}" hint-placeholder-val="{{ true }}">
+<div class="ag-l ag-cols" style="flex:1;min-height:0;margin-top:16px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px">
+<sc-for list="{{cols}}" as="c" hint-placeholder-count="4">
+<section aria-label="{{c.label}}" onDragOver="{{c.over}}" onDrop="{{c.drop}}" style="min-width:0;min-height:0;box-sizing:border-box;padding:12px 10px 10px;border-radius:18px;background:{{c.bg}};box-shadow:inset 0 0 0 1px #1411100f;display:flex;flex-direction:column;transition:background .12s">
+<h2 style="flex:none;margin:0 4px 10px;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;letter-spacing:-.02em">{{c.label}}<span style="font-size:12.5px;letter-spacing:0;padding:1px 8px;border-radius:7px;background:#eaeef2;color:#4b5763">{{c.n}}</span></h2>
+<a class="ag-btn" href="{{c.href}}" style="flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 4px 12px;padding:12px 14px;border-radius:12px;background:{{c.lb}};box-shadow:{{c.ls}};color:#141a20;text-decoration:none;font-size:15px;font-weight:800;letter-spacing:-.02em;line-height:1.2">{{c.link}}<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="{{c.la}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 14L14 6M7 6h7v7"></path></svg></a>
+<div class="ag-scroll" style="flex:1;min-height:0;overflow-y:auto;padding:0 4px 14px;display:flex;flex-direction:column;gap:10px">
+<sc-for list="{{c.cards}}" as="t" hint-placeholder-count="3">
+<article class="{{t.cls}}" draggable="true" onDragStart="{{t.dragStart}}" onDragEnd="{{t.dragEnd}}" style="flex:none;border-radius:14px;background:{{t.bg}};box-shadow:{{t.sh}};cursor:grab">
+<button type="button" onClick="{{t.open}}" style="width:100%;box-sizing:border-box;border:0;background:transparent;text-align:left;color:#141a20;cursor:pointer;padding:13px 14px;border-radius:14px;display:flex;flex-direction:column;gap:9px">
+<span style="display:block"><span style="display:block;font-size:16.5px;font-weight:700;line-height:1.2">{{t.title}}</span><span style="display:block;margin-top:2px;font-size:14px;color:{{t.sub}}">{{t.tag}}</span></span>
+<span style="display:grid;grid-template-columns:auto 1fr;gap:4px 12px;width:100%;font-size:13px;color:{{t.sub}}"><span>Who</span><b style="text-align:right;color:#141a20">{{t.whoL}}</b><span>{{t.dl}}</span><b style="text-align:right;color:{{t.dc}}">{{t.dv}}</b></span>
+</button>
+</article>
+</sc-for>
+<sc-if value="{{c.none}}" hint-placeholder-val="{{ false }}"><p style="margin:0;padding:14px 10px;border:2px dashed #1411101f;border-radius:12px;text-align:center;font-size:14px;color:#4b5763">{{c.noneText}}</p></sc-if>
+</div>
+</section>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{onHuddle}}" hint-placeholder-val="{{ false }}">
+<div class="ag-r ag-cols" style="flex:1;min-height:0;margin-top:16px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px">
+<sc-for list="{{tiles}}" as="k" hint-placeholder-count="3">
+<section aria-label="{{k.label}}" style="min-width:0;min-height:0;box-sizing:border-box;padding:12px 10px 10px;border-radius:18px;background:#ffffff8c;box-shadow:inset 0 0 0 1px #1411100f;display:flex;flex-direction:column">
+<h2 style="flex:none;margin:2px 6px 12px;display:flex;align-items:center;gap:9px;font-size:17px;font-weight:700;letter-spacing:-.02em"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{k.icon}}"></path></svg>{{k.label}}</h2>
+<div class="ag-scroll" style="flex:1;min-height:0;overflow-y:auto;padding:0 4px 14px;display:flex;flex-direction:column;gap:10px">
+<sc-for list="{{k.items}}" as="d" hint-placeholder-count="2"><article class="{{d.cls}}" style="flex:none;border-radius:14px;background:#ffffff;box-shadow:0 7px 15px -11px #1d252d80,inset 0 0 0 1px #1411100f">
+<button type="button" onClick="{{d.open}}" style="width:100%;box-sizing:border-box;border:0;background:transparent;text-align:left;color:#141a20;cursor:pointer;padding:{{d.pad}};border-radius:14px"><span style="display:block;font-size:16.5px;font-weight:700;line-height:1.25;overflow-wrap:anywhere">{{d.title}}</span><sc-if value="{{d.preview}}" hint-placeholder-val="{{ true }}"><span style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;margin-top:5px;font-size:14.5px;line-height:1.45;white-space:pre-line;color:#26303a">{{d.preview}}</span></sc-if><sc-if value="{{d.hasSk}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position:relative;display:block;margin-top:9px;aspect-ratio:860/330;container-type:inline-size;border-radius:10px;background:#f4f6f8"><svg viewBox="0 0 860 330" width="100%" height="100%" fill="none" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;inset:0;display:block"><path d="{{d.ink}}" stroke="#141110"></path><path d="{{d.org}}" stroke="#e8640a"></path></svg><sc-for list="{{d.labels}}" as="l" hint-placeholder-count="3"><span style="position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1;font-family:Caveat,cursive;font-weight:700;font-size:4.2cqw;left:{{l.x}};top:{{l.y}};width:{{l.w}};height:{{l.h}}">{{l.v}}</span></sc-for></span></sc-if><span style="display:block;margin-top:5px;font-size:14px;line-height:1.35;color:#4b5763">{{d.meta}}</span></button>
+<sc-if value="{{d.hasActs}}" hint-placeholder-val="{{ true }}"><div style="display:flex;flex-wrap:wrap;gap:7px;padding:0 14px 14px"><sc-for list="{{d.acts}}" as="a" hint-placeholder-count="2"><button type="button" class="ag-btn" onClick="{{a.go}}" aria-pressed="{{a.on}}" style="flex:1 1 auto;border:0;cursor:pointer;min-height:42px;padding:0 12px;border-radius:11px;background:{{a.bg}};box-shadow:{{a.sh}};color:#141a20;font-size:14.5px;font-weight:600">{{a.label}}</button></sc-for></div></sc-if>
+</article></sc-for>
+<button type="button" class="ag-btn" onClick="{{k.add}}" style="flex:none;display:flex;align-items:center;justify-content:center;gap:9px;border:0;cursor:pointer;min-height:52px;border-radius:14px;background:{{k.tint}};box-shadow:{{k.ts}};color:#141a20;font-size:16px;font-weight:700"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"></path></svg>{{k.addL}}</button>
+</div>
+</section>
+</sc-for>
+<section aria-label="Files" onDragOver="{{zoneOver}}" onDragLeave="{{zoneOut}}" onDrop="{{zoneDrop}}" style="min-width:0;min-height:0;box-sizing:border-box;padding:10px 8px 8px;border-radius:18px;border:2px dashed {{zoneBd}};background:{{zoneBg}};box-shadow:{{zoneSh}};display:flex;flex-direction:column;transition:background .2s ease-out,box-shadow .2s ease-out">
+<h2 style="flex:none;margin:2px 6px 12px;display:flex;align-items:center;gap:9px;font-size:17px;font-weight:700;letter-spacing:-.02em"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5"></path></svg>Files</h2>
+<div class="ag-scroll" style="flex:1;min-height:0;overflow-y:auto;padding:0 4px 8px;display:flex;flex-direction:column;gap:10px">
+<sc-for list="{{files}}" as="d" hint-placeholder-count="1"><article class="{{d.cls}}" style="flex:none;border-radius:14px;background:#ffffff;box-shadow:0 7px 15px -11px #1d252d80,inset 0 0 0 1px #1411100f"><button type="button" onClick="{{d.open}}" style="width:100%;box-sizing:border-box;border:0;background:transparent;text-align:left;color:#141a20;cursor:pointer;padding:13px 14px;border-radius:14px"><span style="display:block;font-size:16.5px;font-weight:700;line-height:1.25;overflow-wrap:anywhere">{{d.title}}</span><span style="display:block;margin-top:5px;font-size:14px;line-height:1.35;color:#4b5763">{{d.meta}}</span></button></article></sc-for>
+<div style="flex:1 0 auto;box-sizing:border-box;min-height:210px;padding:18px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center"><svg viewBox="0 0 64 56" width="58" height="51" fill="none" stroke="#141110" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 32v12a7 7 0 0 0 7 7h38a7 7 0 0 0 7-7V32"></path><path d="M32 5v29M21 24l11 11 11-11" stroke="{{zoneAr}}" stroke-width="4.4"></path></svg><b style="font-size:19px;font-weight:800;letter-spacing:-.02em">{{zoneTitle}}</b>
+<label class="ag-btn" style="position:relative;overflow:hidden;display:flex;align-items:center;gap:9px;cursor:pointer;min-height:48px;padding:0 20px;border-radius:14px;background:#ffa866;box-shadow:0 10px 21px -8px #ee6a0c99,0 2px 6px #ee6a0c38;font-size:16px;font-weight:700"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"></path></svg>Add a file<input type="file" onChange="{{pickFile}}" aria-label="Add a file" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label></div>
+</div>
+</section>
+</div>
+</sc-if>
+</main>
+</div>
+<sc-if value="{{hasTask}}" hint-placeholder-val="{{ false }}">
+<div class="ag-fade" onClick="{{shade}}" onKeyDown="{{esc}}" style="position:fixed;inset:0;z-index:50;box-sizing:border-box;padding:24px;overflow-y:auto;background:#141a2080;display:grid;place-items:center">
+<div class="ag-pop" role="dialog" aria-modal="true" aria-label="{{T.title}}" style="position:relative;box-sizing:border-box;width:min(1040px,100%);padding:36px 40px;border-radius:20px;background:#ffffff;box-shadow:0 30px 80px -20px #14111080;display:flex;flex-direction:column;gap:24px">
+<button type="button" autoFocus onClick="{{close}}" aria-label="Close" style="position:absolute;top:16px;right:16px;width:40px;height:40px;border:0;border-radius:12px;background:#f1efec;cursor:pointer;display:grid;place-items:center"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="#141110" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"></path></svg></button>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding-right:48px"><span aria-hidden="true" style="width:56px;height:56px;border-radius:12px;background:#ececec;display:grid;place-items:center;font-size:24px;font-weight:800">{{T.initial}}</span><div style="flex:1;min-width:200px"><h2 style="margin:0;font-size:30px;font-weight:800;letter-spacing:-.01em;line-height:1.1">{{T.title}}</h2><p style="margin:4px 0 0;font-size:15px;color:#5b6577">{{T.tag}}, Rightmove pitch</p></div><b style="font-size:15px;color:{{T.sc}}">{{T.status}}</b></div>
+<div class="ag-two" style="display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:36px;align-items:start">
+<section style="padding:22px 26px;border-radius:16px;background:#faf7f2"><h3 style="margin:0;font-size:20px;font-weight:800">About this task</h3><sc-for list="{{T.rows}}" as="r" hint-placeholder-count="4"><div style="display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:{{r.line}};font-size:15px"><span style="color:#5b6577">{{r.k}}</span><b style="font-weight:600;text-align:right;color:{{r.c}}">{{r.v}}</b></div></sc-for><sc-if value="{{T.canNudge}}" hint-placeholder-val="{{ false }}"><button type="button" class="ag-btn" onClick="{{T.nudge}}" style="width:100%;margin-top:14px;border:0;cursor:pointer;min-height:44px;border-radius:12px;background:{{T.nb}};color:#141a20;font-size:15px;font-weight:700">{{T.nl}}</button></sc-if></section>
+<section><h3 style="margin:0 0 14px;font-size:20px;font-weight:800">{{T.stepsTitle}}</h3><sc-for list="{{T.steps}}" as="s" hint-placeholder-count="3"><div>
+<sc-if value="{{s.join}}" hint-placeholder-val="{{ true }}"><svg viewBox="0 0 16 40" width="16" height="26" fill="none" stroke="#e8742f" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" style="display:block;margin:4px 0 4px 14px"><path d="M9 3C3 9 13 13 8 19S4 29 9 36"></path></svg></sc-if>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px"><span aria-hidden="true" style="flex:none;width:44px;height:44px;box-sizing:border-box;border:2px solid #141110;border-radius:14px 9px 15px 10px / 10px 14px 9px 15px;background:{{s.nb}};display:grid;place-items:center;font-size:20px;font-weight:800">{{s.n}}</span><span style="flex:1 1 170px"><b style="display:block;font-size:18px;font-weight:800;line-height:1.2">{{s.t}}</b><span style="display:block;margin-top:2px;font-size:14px;line-height:1.4;color:#5b6577">{{s.s}}</span></span><button type="button" class="ag-btn" onClick="{{s.go}}" style="flex:none;border:0;cursor:pointer;min-height:44px;padding:0 18px;border-radius:12px;background:{{s.bb}};color:{{s.bc}};box-shadow:{{s.bs}};font-size:15px;font-weight:600">{{s.b}}</button></div>
+</div></sc-for>
+<sc-if value="{{T.canBack}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{T.back}}" style="margin-top:20px;border:0;background:transparent;cursor:pointer;padding:6px 0;font-size:14px;font-weight:600;color:#4b5763;text-decoration:underline">{{T.backL}}</button></sc-if></section>
+</div>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{isDoc}}" hint-placeholder-val="{{ false }}">
+<div class="ag-fade" onClick="{{shade}}" onKeyDown="{{esc}}" style="position:fixed;inset:0;z-index:50;box-sizing:border-box;padding:20px;overflow-y:auto;background:#141a2080;display:grid;place-items:center">
+<form class="ag-pop" role="dialog" aria-modal="true" aria-label="{{E.head}}" onSubmit="{{doneDoc}}" style="box-sizing:border-box;width:min(1000px,100%);height:min(780px,calc(100vh - 40px));padding:16px 20px 16px;border-radius:22px;background:#ffffff;box-shadow:0 30px 80px -20px #14111080;display:flex;flex-direction:column">
+<div class="ag-tb" style="flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px"><span style="flex:1 1 120px;font-size:15px;font-weight:600;color:#4b5763">{{E.head}}</span>
+<div role="toolbar" aria-label="Note tools" onMouseDown="{{hold}}" style="position:relative;display:flex;flex-wrap:wrap;gap:3px;padding:4px;border-radius:14px;background:#e9edf1">
+<button type="button" onClick="{{toggleAa}}" aria-expanded="{{aa}}" aria-label="Text style" style="display:flex;align-items:center;gap:7px;border:0;cursor:pointer;min-height:40px;padding:0 13px;border-radius:10px;background:{{aaBg}};color:#141a20;font-size:17px;font-weight:700">Aa<svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4l4 4 4-4"></path></svg></button>
+<sc-for list="{{noteTools}}" as="u" hint-placeholder-count="3"><button type="button" onClick="{{u.go}}" aria-pressed="{{u.on}}" style="display:flex;align-items:center;gap:8px;border:0;cursor:pointer;min-height:40px;padding:0 13px;border-radius:10px;background:{{u.bg}};box-shadow:{{u.sh}};color:#141a20;font-size:15px;font-weight:600"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{u.d}}"></path></svg>{{u.label}}</button></sc-for>
+<sc-if value="{{aa}}" hint-placeholder-val="{{ false }}"><div class="ag-pop" style="position:absolute;z-index:5;top:54px;left:0;width:210px;padding:6px;border-radius:16px;background:#ffffff;box-shadow:0 20px 42px -16px #1d252d8c,0 0 0 1px #1411100f"><sc-for list="{{styles}}" as="u" hint-placeholder-count="4"><button type="button" onClick="{{u.go}}" style="width:100%;border:0;cursor:pointer;text-align:left;min-height:44px;padding:0 12px;border-radius:11px;background:{{u.bg}};color:#141a20;font-family:{{u.ff}};font-size:{{u.fs}};font-weight:{{u.fw}}">{{u.label}}</button></sc-for></div></sc-if>
+</div>
+<span style="flex:1 1 120px;display:flex;justify-content:flex-end"><button type="button" onClick="{{close}}" aria-label="Close" style="flex:none;width:40px;height:40px;border:0;border-radius:12px;background:#f1efec;cursor:pointer;display:grid;place-items:center"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="#141110" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"></path></svg></button></span></div>
+<div class="ag-scroll" onClick="{{tapEnd}}" style="flex:1;min-height:0;overflow-y:auto;margin-top:14px;padding:4px 32px 24px;cursor:text">
+<input class="ag-doc" id="as-title" autoFocus autoComplete="off" value="{{E.title}}" onInput="{{E.setTitle}}" onKeyDown="{{E.titleKey}}" aria-label="Title" placeholder="Title" style="width:100%;box-sizing:border-box;border:0;padding:0;background:transparent;font-size:36px;font-weight:800;letter-spacing:-.03em;line-height:1.3;color:#141a20">
+<sc-for list="{{blocks}}" as="b" hint-placeholder-count="3"><div style="display:flex;align-items:flex-start;gap:11px;margin-top:{{b.mt}}">
+<sc-if value="{{b.isB}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="flex:none;width:7px;height:7px;margin:10px 5px 0 8px;border-radius:50%;background:#141a20"></span></sc-if>
+<sc-if value="{{b.isC}}" hint-placeholder-val="{{ false }}"><button type="button" role="checkbox" aria-checked="{{b.on}}" aria-label="Tick off" onClick="{{b.tick}}" style="flex:none;width:24px;height:24px;margin-top:2px;padding:0;box-sizing:border-box;border:2px solid {{b.tb}};border-radius:50%;background:{{b.tg}};cursor:pointer;display:grid;place-items:center"><svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="{{b.tk}}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"></path></svg></button></sc-if>
+<sc-if value="{{b.isT}}" hint-placeholder-val="{{ true }}"><textarea class="ag-doc ag-bk" id="{{b.dom}}" rows="{{b.rows}}" value="{{b.v}}" onInput="{{b.inp}}" onKeyDown="{{b.kd}}" onFocus="{{b.foc}}" aria-label="Note text" placeholder="{{b.ph}}" style="flex:1;min-width:0;width:100%;box-sizing:border-box;border:0;padding:0;resize:none;overflow:hidden;background:transparent;font-family:{{b.ff}};font-size:{{b.fs}};font-weight:{{b.fw}};line-height:{{b.lh}};color:{{b.tc}};text-decoration:{{b.td}}"></textarea></sc-if>
+<sc-if value="{{b.isD}}" hint-placeholder-val="{{ false }}"><div style="flex:1;min-width:0;margin:6px 0;border-radius:18px;border:1px solid #dfe3e8;overflow:hidden;background:#ffffff">
+<div role="toolbar" aria-label="Sketch tools" class="ag-tb" style="display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:6px 8px;background:#f4f6f8;border-bottom:1px solid #e6e9ed">
+<sc-for list="{{b.sk.tools}}" as="u" hint-placeholder-count="9"><button type="button" onClick="{{u.go}}" aria-pressed="{{u.on}}" aria-label="{{u.label}}" title="{{u.label}}" style="width:40px;height:40px;border:0;cursor:pointer;border-radius:10px;background:{{u.bg}};color:#141a20;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{u.d}}"></path></svg></button></sc-for>
+<span aria-hidden="true" style="width:1px;height:24px;margin:0 6px;background:#d3d9e0"></span>
+<sc-for list="{{b.sk.cols}}" as="u" hint-placeholder-count="2"><button type="button" onClick="{{u.go}}" aria-pressed="{{u.on}}" aria-label="{{u.label}}" title="{{u.label}}" style="width:40px;height:40px;border:0;cursor:pointer;border-radius:10px;background:{{u.bg}};display:grid;place-items:center"><span style="width:18px;height:18px;border-radius:50%;background:{{u.c}}"></span></button></sc-for>
+<span style="flex:1"></span>
+<button type="button" onClick="{{b.sk.undo}}" style="border:0;cursor:pointer;min-height:40px;padding:0 12px;border-radius:10px;background:transparent;color:#394552;font-size:14.5px;font-weight:600">Undo</button><button type="button" onClick="{{b.sk.remove}}" style="border:0;cursor:pointer;min-height:40px;padding:0 12px;border-radius:10px;background:transparent;color:#394552;font-size:14.5px;font-weight:600">Remove</button>
+</div>
+<div tabIndex="0" role="img" aria-label="{{b.sk.alt}}" onPointerDown="{{b.sk.down}}" onPointerMove="{{b.sk.move}}" onPointerUp="{{b.sk.up}}" onKeyDown="{{b.sk.key}}" style="position:relative;width:100%;aspect-ratio:860/330;container-type:inline-size;touch-action:none;user-select:none;cursor:{{b.sk.cur}};background:radial-gradient(#d5dce3 1.1px,transparent 1.2px) 0 0/22px 22px">
+<svg viewBox="0 0 860 330" width="100%" height="100%" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position:absolute;inset:0;display:block"><path d="{{b.sk.ink}}" stroke="#141110"></path><path d="{{b.sk.org}}" stroke="#e8640a"></path></svg>
+<sc-if value="{{b.sk.hasBox}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position:absolute;pointer-events:none;box-sizing:border-box;border:1.5px dashed #8d9cab;border-radius:8px;left:{{b.sk.bx}};top:{{b.sk.by}};width:{{b.sk.bw}};height:{{b.sk.bh}}"></span></sc-if>
+<sc-for list="{{b.sk.labels}}" as="l" hint-placeholder-count="3"><div style="position:absolute;pointer-events:none;box-sizing:border-box;padding:0 6px;display:flex;align-items:center;justify-content:center;left:{{l.x}};top:{{l.y}};width:{{l.w}};height:{{l.h}}"><sc-if value="{{l.edit}}" hint-placeholder-val="{{ false }}"><input class="ag-doc" id="sk-label" value="{{l.v}}" onInput="{{l.set}}" onPointerDown="{{l.stop}}" aria-label="Label" placeholder="Type a label" style="pointer-events:auto;width:100%;box-sizing:border-box;border:0;padding:0;background:transparent;text-align:center;font-family:Caveat,cursive;font-weight:700;font-size:max(12px,3cqw);color:#141110"></sc-if><sc-if value="{{l.show}}" hint-placeholder-val="{{ true }}"><span style="text-align:center;line-height:1;font-family:Caveat,cursive;font-weight:700;font-size:3cqw;color:#141110">{{l.v}}</span></sc-if></div></sc-for>
+<sc-if value="{{b.sk.blank}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;inset:0;pointer-events:none;display:grid;place-items:center;font-size:16px;color:#4b5763">Drag to draw a box, then type to label it</span></sc-if>
+</div>
+</div></sc-if>
+</div></sc-for>
+</div>
+<div style="flex:none;display:flex;justify-content:flex-end;align-items:center;gap:14px;padding-top:12px"><span style="font-size:14px;color:#4b5763">Saves when you close it</span><button type="submit" style="border:0;cursor:pointer;min-height:44px;padding:0 24px;border-radius:12px;background:#ffa866;color:#141a20;font-size:15px;font-weight:700;box-shadow:0 10px 21px -8px #ee6a0c99,0 2px 6px #ee6a0c38">Done</button></div>
+</form>
+</div>
+</sc-if>
+<sc-if value="{{isMeet}}" hint-placeholder-val="{{ false }}">
+<div class="ag-fade" onClick="{{shade}}" onKeyDown="{{esc}}" style="position:fixed;inset:0;z-index:50;box-sizing:border-box;padding:20px;overflow-y:auto;background:#141a2080;display:grid;place-items:center">
+<form class="ag-pop" role="dialog" aria-modal="true" aria-label="{{E.head}}" onSubmit="{{E.submit}}" style="box-sizing:border-box;width:min(520px,100%);padding:24px;border-radius:22px;background:#ffffff;box-shadow:0 30px 80px -20px #14111080;display:grid;gap:14px">
+<div style="display:flex;align-items:center;gap:12px"><h2 style="margin:0;flex:1;font-size:24px;font-weight:800;letter-spacing:-.02em">{{E.head}}</h2><button type="button" onClick="{{close}}" aria-label="Close" style="flex:none;width:40px;height:40px;border:0;border-radius:12px;background:#f1efec;cursor:pointer;display:grid;place-items:center"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="#141110" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"></path></svg></button></div>
+<label style="display:grid;gap:5px;font-size:14px;font-weight:600">What’s it about?<input class="ag-in" autoFocus autoComplete="off" value="{{E.title}}" onInput="{{E.setTitle}}" style="min-height:46px;min-width:0;box-sizing:border-box;padding:0 12px;border:1px solid #1411101f;border-radius:12px;background:#f4f6f8;font-size:16px;color:#141a20"></label>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px"><label style="display:grid;gap:5px;font-size:14px;font-weight:600">Day<input class="ag-in" type="date" value="{{E.date}}" onInput="{{E.setDate}}" style="min-height:46px;min-width:0;box-sizing:border-box;padding:0 12px;border:1px solid #1411101f;border-radius:12px;background:#f4f6f8;font-size:16px;color:#141a20"></label><label style="display:grid;gap:5px;font-size:14px;font-weight:600">Time<input class="ag-in" type="time" value="{{E.time}}" onInput="{{E.setTime}}" style="min-height:46px;min-width:0;box-sizing:border-box;padding:0 12px;border:1px solid #1411101f;border-radius:12px;background:#f4f6f8;font-size:16px;color:#141a20"></label></div>
+<label style="display:grid;gap:5px;font-size:14px;font-weight:600">Where?<input class="ag-in" autoComplete="off" value="{{E.place}}" onInput="{{E.setPlace}}" placeholder="A room or a video link" style="min-height:46px;min-width:0;box-sizing:border-box;padding:0 12px;border:1px solid #1411101f;border-radius:12px;background:#f4f6f8;font-size:16px;color:#141a20"></label>
+<div style="display:flex;align-items:center;gap:12px"><span role="alert" style="flex:1;font-size:14px;font-weight:600;color:#b3261e">{{E.err}}</span><button type="submit" style="border:0;cursor:pointer;min-height:44px;padding:0 22px;border-radius:12px;background:#ffa866;color:#141a20;font-size:15px;font-weight:700;box-shadow:0 10px 21px -8px #ee6a0c99,0 2px 6px #ee6a0c38">{{E.save}}</button></div>
+</form>
+</div>
+</sc-if>
+<sc-if value="{{isFile}}" hint-placeholder-val="{{ false }}">
+<div class="ag-fade" onClick="{{shade}}" onKeyDown="{{esc}}" style="position:fixed;inset:0;z-index:50;box-sizing:border-box;padding:20px;overflow-y:auto;background:#141a2080;display:grid;place-items:center">
+<form class="ag-pop" role="dialog" aria-modal="true" aria-label="{{E.head}}" onSubmit="{{E.submit}}" style="box-sizing:border-box;width:min(520px,100%);padding:24px;border-radius:22px;background:#ffffff;box-shadow:0 30px 80px -20px #14111080;display:grid;gap:14px">
+<div style="display:flex;align-items:center;gap:12px"><div style="flex:1;min-width:0"><h2 style="margin:0;font-size:24px;font-weight:800;letter-spacing:-.02em">{{E.head}}</h2><p style="margin:4px 0 0;font-size:14px;color:#4b5763;overflow-wrap:anywhere">{{E.file}}</p></div><button type="button" onClick="{{close}}" aria-label="Close" style="flex:none;width:40px;height:40px;border:0;border-radius:12px;background:#f1efec;cursor:pointer;display:grid;place-items:center"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="#141110" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"></path></svg></button></div>
+<label style="display:grid;gap:5px;font-size:14px;font-weight:600">Label<input class="ag-in" autoFocus autoComplete="off" value="{{E.title}}" onInput="{{E.setTitle}}" style="min-height:46px;min-width:0;box-sizing:border-box;padding:0 12px;border:1px solid #1411101f;border-radius:12px;background:#f4f6f8;font-size:16px;color:#141a20"></label>
+<label style="display:grid;gap:5px;font-size:14px;font-weight:600">Which task is it for?<select class="ag-in" value="{{E.task}}" onChange="{{E.setTask}}" style="min-height:46px;min-width:0;box-sizing:border-box;padding:0 12px;border:1px solid #1411101f;border-radius:12px;background:#f4f6f8;font-size:16px;color:#141a20"><option value="">The whole project</option><sc-for list="{{taskOpts}}" as="o" hint-placeholder-count="3"><option value="{{o.id}}">{{o.title}}</option></sc-for></select></label>
+<div style="display:flex;align-items:center;gap:12px"><span role="alert" style="flex:1;font-size:14px;font-weight:600;color:#b3261e">{{E.err}}</span><button type="submit" style="border:0;cursor:pointer;min-height:44px;padding:0 22px;border-radius:12px;background:#ffa866;color:#141a20;font-size:15px;font-weight:700;box-shadow:0 10px 21px -8px #ee6a0c99,0 2px 6px #ee6a0c38">{{E.save}}</button></div>
+</form>
+</div>
+</sc-if>
+<sc-if value="{{adding}}" hint-placeholder-val="{{ false }}">
+<div class="ag-fade" onClick="{{shade}}" onKeyDown="{{esc}}" style="position:fixed;inset:0;z-index:50;box-sizing:border-box;padding:16px;overflow-y:auto;background:#141a2066;display:grid;place-items:center">
+<form class="ag-pop" role="dialog" aria-modal="true" aria-label="Add a task" onSubmit="{{addTask}}" style="box-sizing:border-box;width:min(520px,100%);padding:24px;border-radius:22px;background:#ffffff;box-shadow:0 30px 80px -20px #141a2066;display:grid;gap:14px">
+<div><h2 style="margin:0;font-size:22px;font-weight:700;line-height:1.1">Add a task</h2><p style="margin:6px 0 0;font-size:14px;color:#5a6672">The whole group will see it in To do.</p></div>
+<label style="display:grid;gap:5px;font-size:14px;font-weight:600">What needs doing?<input class="ag-in" autoFocus value="{{F.title}}" onInput="{{F.setTitle}}" style="min-height:44px;box-sizing:border-box;padding:0 12px;border:1px solid #1411101f;border-radius:12px;background:#f4f6f8;font-size:15px;color:#141a20"></label>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+<label style="display:grid;gap:5px;font-size:14px;font-weight:600">Who<select class="ag-in" value="{{F.who}}" onChange="{{F.setWho}}" style="min-height:44px;min-width:0;padding:0 10px;border:1px solid #1411101f;border-radius:12px;background:#f4f6f8;font-size:15px;color:#141a20"><option>Ryan</option><option>Jas</option><option>Maya</option><option>Tom</option><option>Priya</option><option>Leo</option></select></label>
+<label style="display:grid;gap:5px;font-size:14px;font-weight:600">Section<select class="ag-in" value="{{F.tag}}" onChange="{{F.setTag}}" style="min-height:44px;min-width:0;padding:0 10px;border:1px solid #1411101f;border-radius:12px;background:#f4f6f8;font-size:15px;color:#141a20"><option>Valuation</option><option>Positioning</option><option>Slides</option><option>Research</option></select></label>
+</div>
+<label style="display:grid;gap:5px;font-size:14px;font-weight:600">Due<input class="ag-in" type="date" value="{{F.due}}" onInput="{{F.setDue}}" style="min-height:44px;box-sizing:border-box;padding:0 12px;border:1px solid #1411101f;border-radius:12px;background:#f4f6f8;font-size:15px;color:#141a20"></label>
+<p role="alert" style="margin:0;min-height:18px;font-size:14px;font-weight:600;color:#b3261e">{{F.err}}</p>
+<div style="display:flex;justify-content:flex-end;align-items:center;gap:14px"><button type="button" onClick="{{close}}" style="border:0;background:transparent;cursor:pointer;min-height:40px;font-size:14px;font-weight:600;color:#4b5763;text-decoration:underline">Cancel</button><button type="submit" style="border:0;cursor:pointer;min-height:40px;padding:0 20px;border-radius:12px;background:#ffa866;color:#141a20;font-size:15px;font-weight:700;box-shadow:0 10px 21px -8px #ee6a0c99">Add task</button></div>
+</form>
+</div>
+</sc-if>
+<div role="status" style="position:fixed;z-index:70;left:16px;right:16px;bottom:28px;display:flex;justify-content:center;pointer-events:none"><sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}"><div class="ag-pop" style="pointer-events:auto;display:flex;align-items:center;gap:12px;padding:10px 12px 10px 18px;border-radius:12px;background:#141a20;color:#ffffff;box-shadow:0 18px 40px -10px #14111080;font-size:15px;font-weight:600"><span>{{toast}}</span><sc-if value="{{toastAct}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{toastGo}}" style="border:0;cursor:pointer;min-height:36px;padding:0 13px;border-radius:10px;background:#ffffff29;color:#ffffff;font-size:14px;font-weight:700">{{toastAct}}</button></sc-if></div></sc-if></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+state={tab:'board',task:null,adding:false,drag:null,over:null,moved:null,q:'',zone:false,ed:null,aa:false,sk:{tool:'rect',col:'ink',b:null,sel:null,cur:null},ppl:false,glow:null,toast:null,nudged:{},id:50,f:{title:'',who:'Ryan',tag:'Valuation',due:'',err:''},
+tasks:[
+{id:1,col:'todo',title:'Sensitivity table',tag:'Valuation',who:'Ryan',by:'Maya',due:'Thu 14 Jan'},
+{id:2,col:'todo',title:'Record the intro',tag:'Slides',who:'Jas',by:'Tom',due:'Wed 20 Jan'},
+{id:3,col:'todo',title:'Reference list',tag:'Research',who:'Leo',by:'Priya',due:'Thu 28 Jan'},
+{id:4,col:'doing',title:'DCF model',tag:'Valuation',who:'Ryan',by:'Maya',due:'Wed 13 Jan'},
+{id:5,col:'review',title:'Comparable companies',tag:'Valuation',who:'Maya',by:'Ryan',due:'Tue 12 Jan'},
+{id:6,col:'doing',title:'Speaker notes',tag:'Slides',who:'Tom',by:'Jas',due:'Sat 9 Jan',late:true},
+{id:7,col:'done',title:'Business overview',tag:'Positioning',who:'Jas',by:'Priya',due:'Fri 18 Dec'},
+{id:8,col:'done',title:'Market and rivals',tag:'Positioning',who:'Priya',by:'Leo',due:'Fri 18 Dec'}],
+drops:[
+{id:21,k:'meeting',who:'Priya',title:'Valuation check-in',date:'2027-01-13',time:'14:00',place:'library room 4',yes:4,me:null},
+{id:22,k:'idea',who:'Leo',title:'Open with rental demand',bl:[{id:1,t:'text',v:'Start with why renters need Rightmove now, not the company history.'}],yes:3,me:null},
+{id:27,k:'idea',who:'Tom',title:'Record one section at a time',bl:[{id:1,t:'text',v:'Then retakes only take a minute.'}],yes:2,me:'yes',task:2},
+{id:28,k:'note',who:'Priya',title:'Slide storyboard',bl:[{id:1,t:'text',v:'Rough order for the pitch. Move anything around.'},{id:2,t:'draw',v:'',sh:[
+{id:1,k:'rect',x:36,y:62,w:210,h:112,c:'ink',v:'Rental demand'},{id:2,k:'arrow',x:256,y:118,w:62,h:0,c:'ink',v:''},{id:3,k:'rect',x:328,y:62,w:210,h:112,c:'ink',v:'Our valuation'},{id:4,k:'arrow',x:548,y:118,w:62,h:0,c:'ink',v:''},{id:5,k:'rect',x:620,y:62,w:204,h:112,c:'orange',v:'What to do next'},{id:6,k:'text',x:51,y:200,w:180,h:36,c:'ink',v:'slides 1 to 3'},{id:7,k:'text',x:343,y:200,w:180,h:36,c:'ink',v:'slides 4 to 9'},{id:8,k:'text',x:632,y:200,w:180,h:36,c:'ink',v:'slides 10 to 12'}]},{id:3,t:'head',v:'Still to sort'},{id:4,t:'check',v:'Agree the order',on:true},{id:5,t:'check',v:'Pick who speaks first'}]},
+{id:24,k:'note',who:'Jas',title:'Friday’s lecture',bl:[{id:1,t:'bullet',v:'Every claim needs a citation'},{id:2,t:'bullet',v:'That includes numbers on charts'}]},
+{id:23,k:'file',who:'Maya',title:'Comparables',file:'Comparables v3.xlsx',task:5}]};
+say(text,act,go){clearTimeout(this.tm);this.setState({toast:{text,act,go}});this.tm=setTimeout(()=>this.setState({toast:null}),5000)}
+componentWillUnmount(){clearTimeout(this.tm)}
+move(id,col,more){const was=this.state.tasks,t=was.find(x=>x.id===id),L={todo:'To do',doing:'In progress',review:'Review',done:'Done'};
+if(!t||(t.col===col&&!more)){this.setState({drag:null,over:null});return}
+this.setState({drag:null,over:null,glow:null,moved:id,tasks:was.map(x=>x.id===id?{...x,col,late:col==='review'||col==='done'?false:x.late,...more}:x)});
+this.say(t.title+' moved to '+L[col],'Undo',()=>this.setState({tasks:was,moved:id,toast:null}))}
+patch(id,p){this.setState(s=>({drops:s.drops.map(d=>d.id===id?{...d,...p}:d)}))}
+newTask(t){const id=this.state.id;this.setState(s=>({id:id+1,moved:id,tasks:[{id,col:'todo',who:'Ryan',by:'Maya',tag:'Research',due:'Not set',...t},...s.tasks]}));return id}
+showTask(id){this.setState({tab:'board',glow:id,moved:id,toast:null,ed:null,q:''})}
+nid(){this.n=(this.n||900)+1;return this.n}
+setBl(f){this.setState(s=>s.ed?{ed:{...s.ed,bl:f(s.ed.bl)}}:{})}
+setSk(p){this.setState(s=>({sk:{...s.sk,...p}}))}
+putCaret(id,at){requestAnimationFrame(()=>{const el=document.getElementById(id);if(el){el.focus();if(at!=null)el.setSelectionRange(at,at)}})}
+bInput(b,v){const m=v.match(/^(- |\* |• |\[\s?\] )/);if(b.t==='text'&&m){this.setBl(l=>l.map(x=>x.id===b.id?{...x,t:m[0][0]==='['?'check':'bullet',v:v.slice(m[0].length)}:x));return}this.setBl(l=>l.map(x=>x.id===b.id?{...x,v}:x))}
+bKey(b,e){const el=e.target,p=el.selectionStart,q=el.selectionEnd,l=this.state.ed.bl,i=l.findIndex(x=>x.id===b.id),v=el.value,list=b.t==='bullet'||b.t==='check';
+if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();if(list&&!v){this.setBl(a=>a.map(x=>x.id===b.id?{...x,t:'text',on:false}:x));return}const id=this.nid();this.setBl(a=>[...a.slice(0,i),{...a[i],v:v.slice(0,p)},{id,t:list?b.t:'text',v:v.slice(q)},...a.slice(i+1)]);this.putCaret('bk-'+id,0)}
+else if(e.key==='Backspace'&&p===0&&q===0){if(b.t!=='text'){e.preventDefault();this.setBl(a=>a.map(x=>x.id===b.id?{...x,t:'text',on:false}:x))}else if(i>0&&l[i-1].t!=='draw'){e.preventDefault();const pr=l[i-1];this.setBl(a=>a.filter(x=>x.id!==b.id).map(x=>x.id===pr.id?{...x,v:x.v+v}:x));this.putCaret('bk-'+pr.id,pr.v.length)}else if(i>0&&!v&&l.length>i+1){e.preventDefault();this.setBl(a=>a.filter(x=>x.id!==b.id))}}
+else if(e.key==='ArrowUp'&&p===0){const k=l.slice(0,i).reverse().find(x=>x.t!=='draw');e.preventDefault();if(k)this.putCaret('bk-'+k.id,k.v.length);else this.putCaret('as-title')}
+else if(e.key==='ArrowDown'&&p===v.length){const k=l.slice(i+1).find(x=>x.t!=='draw');if(k){e.preventDefault();this.putCaret('bk-'+k.id,0)}}}
+setType(t){const l=this.state.ed.bl,ok=l.filter(x=>x.t!=='draw'),b=ok.find(x=>x.id===this.state.ed.foc)||ok[ok.length-1];this.setState({aa:false});if(!b)return;this.setBl(a=>a.map(x=>x.id===b.id?{...x,t:x.t===t?'text':t,on:false}:x));this.putCaret('bk-'+b.id)}
+addSketch(){const l=this.state.ed.bl,id=this.nid(),nx=this.nid();let i=l.findIndex(x=>x.id===this.state.ed.foc);if(i<0)i=l.length-1;this.setState({aa:false});this.setSk({b:id,sel:null,cur:null,tool:'rect'});this.setBl(a=>{const keep=a[i]&&a[i].t==='text'&&!a[i].v?a.slice(0,i):a.slice(0,i+1),rest=a.slice(i+1);return[...keep,{id,t:'draw',v:'',sh:[]},...(rest.length?rest:[{id:nx,t:'text',v:''}])]})}
+shOf(b){const x=this.state.ed&&this.state.ed.bl.find(y=>y.id===b);return x?x.sh||[]:[]}
+setSh(b,f,keep){if(keep)(this.hist=this.hist||[]).push([b,this.shOf(b)]);this.setBl(l=>l.map(x=>x.id===b?{...x,sh:f(x.sh||[])}:x))}
+at(e){const q=e.currentTarget.getBoundingClientRect();return[(e.clientX-q.left)*860/q.width,(e.clientY-q.top)*330/q.height]}
+hit(sh,x,y){const seg=(a,b,c,d)=>{const L=(c-a)**2+(d-b)**2||1,t=Math.max(0,Math.min(1,((x-a)*(c-a)+(y-b)*(d-b))/L));return Math.hypot(x-a-t*(c-a),y-b-t*(d-b))};
+return[...sh].reverse().find(s=>s.k==='pen'?s.pts.some(p=>Math.hypot(p[0]-x,p[1]-y)<12):s.k==='line'||s.k==='arrow'?seg(s.x,s.y,s.x+s.w,s.y+s.h)<12:x>s.x-6&&x<s.x+s.w+6&&y>s.y-6&&y<s.y+s.h+6)}
+skDown(b,e){if(e.button>0)return;const [x,y]=this.at(e),T=this.state.sk,sh=this.shOf(b);if(e.currentTarget.setPointerCapture)try{e.currentTarget.setPointerCapture(e.pointerId)}catch(_){}
+if(T.tool==='select'){const h=this.hit(sh,x,y);this.dr=h?{m:'mv',s:h,x,y,first:true}:null;this.setSk({b,sel:h?h.id:null})}
+else if(T.tool==='erase'){const h=this.hit(sh,x,y);this.dr={m:'er'};if(h)this.setSh(b,l=>l.filter(s=>s.id!==h.id),true);this.setSk({b,sel:null})}
+else if(T.tool==='text'){e.preventDefault();const id=this.nid();this.setSh(b,l=>[...l,{id,k:'text',x:x-90,y:y-18,w:180,h:36,c:T.col,v:''}],true);this.setSk({b,sel:id});this.putCaret('sk-label')}
+else{this.dr={m:'new'};this.setSk({b,sel:null,cur:{id:this.nid(),k:T.tool,x,y,w:0,h:0,c:T.col,v:'',pts:[[x,y]]}})}}
+skMove(b,e){const d=this.dr;if(!d)return;const [x,y]=this.at(e);
+if(d.m==='mv'){const dx=x-d.x,dy=y-d.y;if(d.first&&Math.hypot(dx,dy)<3)return;this.setSh(b,l=>l.map(s=>s.id===d.s.id?{...s,x:d.s.x+dx,y:d.s.y+dy,pts:d.s.pts&&d.s.pts.map(p=>[p[0]+dx,p[1]+dy])}:s),d.first);d.first=false}
+else if(d.m==='er'){const h=this.hit(this.shOf(b),x,y);if(h)this.setSh(b,l=>l.filter(s=>s.id!==h.id),true)}
+else this.setState(s=>{const c=s.sk.cur;return c?{sk:{...s.sk,cur:{...c,w:x-c.x,h:y-c.y,pts:c.k==='pen'?[...c.pts,[x,y]]:c.pts}}}:{}})}
+skUp(b){const d=this.dr,c=this.state.sk.cur;this.dr=null;if(!d||d.m!=='new'||!c)return;const box=['rect','diamond','oval'].includes(c.k),big=c.k==='pen'?c.pts.length>2:Math.hypot(c.w,c.h)>12;this.setSk({cur:null,sel:big&&box?c.id:null});if(!big)return;
+const n=box?{...c,x:Math.min(c.x,c.x+c.w),y:Math.min(c.y,c.y+c.h),w:Math.abs(c.w),h:Math.abs(c.h)}:c;this.setSh(b,l=>[...l,n],true);if(box)this.putCaret('sk-label')}
+ink(sh){const out={ink:'',orange:''},N=n=>n.toFixed(1);for(const s of sh){let k=s.id*7919%2147483647;const j=a=>{k=k*16807%2147483647;return(k/2147483647-.5)*2*a};
+const ln=(a,b,c,d)=>{let o='';for(let i=0;i<2;i++)o+=`M${N(a+j(1.6))} ${N(b+j(1.6))}Q${N((a+c)/2+j(2.4))} ${N((b+d)/2+j(2.4))} ${N(c+j(1.6))} ${N(d+j(1.6))}`;return o},{x,y,w,h}=s;let p='';
+if(s.k==='rect')p=ln(x,y,x+w,y)+ln(x+w,y,x+w,y+h)+ln(x+w,y+h,x,y+h)+ln(x,y+h,x,y);
+else if(s.k==='diamond')p=ln(x+w/2,y,x+w,y+h/2)+ln(x+w,y+h/2,x+w/2,y+h)+ln(x+w/2,y+h,x,y+h/2)+ln(x,y+h/2,x+w/2,y);
+else if(s.k==='oval'){const rx=w/2,ry=h/2,cx=x+rx,cy=y+ry,q=.5523;for(let i=0;i<2;i++){const a=rx+j(1.6),b=ry+j(1.6),X=cx+j(1.2),Y=cy+j(1.2);p+=`M${N(X+a)} ${N(Y)}C${N(X+a)} ${N(Y+b*q)} ${N(X+a*q)} ${N(Y+b)} ${N(X)} ${N(Y+b)}S${N(X-a)} ${N(Y+b*q)} ${N(X-a)} ${N(Y)}S${N(X-a*q)} ${N(Y-b)} ${N(X)} ${N(Y-b)}S${N(X+a)} ${N(Y-b*q)} ${N(X+a)} ${N(Y)}`}}
+else if(s.k==='line'||s.k==='arrow'){p=ln(x,y,x+w,y+h);if(s.k==='arrow'){const a=Math.atan2(h,w),X=x+w,Y=y+h;for(const t of[2.6,-2.6])p+=ln(X,Y,X+15*Math.cos(a+t),Y+15*Math.sin(a+t))}}
+else if(s.k==='pen')p='M'+s.pts.map(t=>N(t[0])+' '+N(t[1])).join('L');
+out[s.c==='orange'?'orange':'ink']+=p}return out}
+labels(sh,sel){const P=(n,d)=>(n/d*100).toFixed(2)+'%';return sh.filter(s=>['rect','diamond','oval','text'].includes(s.k)&&(s.v||s.id===sel)).map(s=>({id:s.id,v:s.v,x:P(s.x,860),y:P(s.y,330),w:P(s.w,860),h:P(s.h,330),edit:s.id===sel,show:s.id!==sel}))}
+saveDoc(){const D=this.state.ed;if(!D)return;const bl=D.bl.map(b=>b.t==='draw'?{...b,sh:(b.sh||[]).filter(s=>s.k!=='text'||s.v)}:b).filter(b=>b.t==='draw'?b.sh.length:b.v.trim()),first=bl.find(b=>b.v),title=D.title.trim()||(first?first.v.slice(0,60):'');
+if(!title&&!bl.length){this.setState({ed:null,aa:false});return}const v={title:title||'Untitled '+D.k,bl};
+if(D.id){this.patch(D.id,v);this.setState({ed:null,aa:false})}else{this.setState(s=>({id:s.id+1,fresh:s.id,ed:null,aa:false,drops:[...s.drops,{id:s.id,k:D.k,who:'Ryan',...(D.k==='idea'?{yes:0,me:'yes'}:{}),...v}]}));this.say(D.k==='idea'?'Idea added':'Note added')}}
+renderVals(){
+const S=this.state,set=p=>this.setState(p),hit=x=>!S.q.trim()||x.toLowerCase().includes(S.q.trim().toLowerCase()),you=n=>n==='Ryan'?'You':n;
+const L={todo:'To do',doing:'In progress',review:'Review',done:'Done'},SC={todo:'#5f6875',doing:'#2a63c0',review:'#a4501c',done:'#1f7a4d'},ids=['todo','doing','review','done'],people=['Ryan','Jas','Maya','Tom','Priya','Leo'];
+const tint={green:['#e0f0e9','0 5px 12px -3px #3f9d6e7a,0 2px 4px -1px #3f9d6e57','#2f7a55'],amber:['#f9f0dc','0 5px 12px -3px #d9a21b7a,0 2px 4px -1px #d9a21b57','#8a6410'],violet:['#ebe6f8','0 5px 12px -3px #8a6ad87a,0 2px 4px -1px #8a6ad857','#6a4cbc'],rose:['#f9e4e9','0 5px 12px -3px #dc54707a,0 2px 4px -1px #dc547057','#a8324c']};
+const LK={todo:['Assignment brief','#brief','rose'],doing:['Slide deck','#deck','amber'],review:['What a First looks like','#marking','violet'],done:['Hand-in checklist','#checklist','green']};
+const glow='0 14px 28px -10px #ee6a0c99,0 2px 6px #ee6a0c38',rest='0 7px 15px -11px #1d252d80,inset 0 0 0 1px #1411100f';
+const done=S.tasks.filter(t=>t.col==='done').length;
+const cols=ids.map(c=>{const all=S.tasks.filter(t=>t.col===c),k=LK[c],cards=all.filter(t=>hit(t.title+' '+t.who+' '+t.tag));return{label:L[c],n:all.length,link:k[0],href:k[1],lb:tint[k[2]][0],ls:tint[k[2]][1],la:tint[k[2]][2],bg:S.over===c?'#fde8dc':'#ffffff8c',none:cards.length===0,noneText:S.q.trim()?'No matches':'Drop a card here',
+over:e=>{e.preventDefault();if(S.over!==c)set({over:c})},drop:e=>{e.preventDefault();if(S.drag)this.move(S.drag,c)},
+cards:cards.map(t=>{const on=S.drag===t.id||S.task===t.id||S.glow===t.id;return{...t,cls:'ag-card'+(S.moved===t.id?' ag-land':''),bg:on?'#ffa866':'#ffffff',sh:on?glow:rest,sub:on?'#26303a':'#4b5763',whoL:you(t.who),
+dl:c==='done'?'Checked by':c==='review'?'Checking':'Due',dv:c==='done'||c==='review'?you(t.by):t.late?'2 days late':t.due,dc:on?'#141a20':t.late?'#a3304f':'#141a20',
+open:()=>set({task:t.id,glow:null}),dragStart:e=>{if(e.dataTransfer)e.dataTransfer.setData('text/plain',String(t.id));set({drag:t.id})},dragEnd:()=>set({drag:null,over:null})}})}});
+const nudge=n=>{if(S.nudged[n])return;set({nudged:{...S.nudged,[n]:true}});this.say(n+' has been nudged')};
+const t=S.tasks.find(x=>x.id===S.task),T={title:'',rows:[],steps:[]};
+if(t){const step=t.col==='todo'||t.col==='doing'?1:t.col==='review'?2:3,mine=t.who==='Ryan',MK={Valuation:'Part of 40 for valuation',Positioning:'Part of 25 for positioning',Slides:'Part of 10 for professionalism',Research:'Part of 10 for professionalism'};
+const rows=[['Who',you(t.who)],['Due',t.late&&t.col!=='done'?t.due+', late':t.due,t.late&&t.col!=='done'?'#a3304f':0],['Marks',MK[t.tag]],['Checked by',you(t.by)]];
+const fl=S.drops.filter(d=>d.k==='file'&&d.task===t.id),src=S.drops.find(d=>d.k==='idea'&&d.task===t.id);if(fl.length)rows.push([fl.length>1?'Files':'File',fl.map(d=>d.title).join(', ')]);if(src)rows.push(['Started as',src.who==='Ryan'?'Your idea':src.who+'’s idea']);
+const main=['#c4470a','#ffffff','none'],soft=n=>[tint[n][0],'#141a20','0 6px 16px -4px #1d252d26'];
+const st=[
+['Read the brief','See what a First looks like for '+t.tag.toLowerCase()+'.','Open brief',()=>this.say('The brief opens in the full build'),soft('rose')],
+['Do the work',t.col==='todo'?'Start it so everyone knows you’re on it.':(mine?'You’re':t.who+' is')+' on this one.',t.col==='todo'?'Start it':t.col==='doing'?'Send to review':'Open file',()=>{if(t.col==='todo')this.move(t.id,'doing');else if(t.col==='doing')this.move(t.id,'review');else this.say('Files open in the full build')},step===1?main:soft('amber')],
+['Get it checked',(t.by==='Ryan'?'You read':t.by+' reads')+' it against the brief.',t.col==='done'?'Checked':'Looks good',()=>{if(t.col!=='done')this.move(t.id,'done')},step===2?main:soft('green')]];
+Object.assign(T,t,{initial:t.who[0],status:L[t.col],sc:SC[t.col],canNudge:!!t.late&&!mine,nl:S.nudged[t.who]?t.who+' has been nudged':'Nudge '+t.who,nb:S.nudged[t.who]?'#e9e4db':'#ffa866',nudge:()=>nudge(t.who),stepsTitle:mine?'Your steps':'Steps',
+rows:rows.map((r,i)=>({k:r[0],v:r[1],c:r[2]||'#141110',line:i<rows.length-1?'1px solid #e5e0d8':'0'})),
+steps:st.map((s,i)=>({n:i===0||i<step?'✓':String(i+1),nb:i===step?'#ffa866':'transparent',join:i>0,t:s[0],s:s[1],b:s[2],go:s[3],bb:s[4][0],bc:s[4][1],bs:s[4][2]})),
+canBack:t.col!=='todo',backL:'Move back to '+L[ids[ids.indexOf(t.col)-1]],back:()=>this.move(t.id,ids[ids.indexOf(t.col)-1])})}
+const act=(label,c,on,go)=>({label,on:!!on,bg:on?'#e3e7ec':'#ffffff',sh:on?'inset 0 0 0 1px #d3d9e0':'inset 0 0 0 1px #dfe3e8',go});
+const day=v=>v?new Date(v+'T12:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(',',''):'',clock=v=>{if(!v)return '';const [h,m]=v.split(':').map(Number);return (h%12||12)+(m?'.'+String(m).padStart(2,'0'):'')+(h<12?'am':'pm')};
+const by=d=>'From '+(d.who==='Ryan'?'you':d.who),edit=d=>()=>set({ed:{k:d.k,id:d.id,title:d.title,bl:(d.bl&&d.bl.length?d.bl:[{id:1,t:'text',v:''}]),foc:null,date:d.date||'',time:d.time||'',place:d.place||'',task:d.task?String(d.task):'',file:d.file||'',err:''}});
+const item=d=>{let acts=[],meta=by(d),preview=(d.bl||[]).filter(b=>b.t!=='draw'&&b.v).map(b=>(b.t==='bullet'?'• ':b.t==='check'?(b.on?'✓ ':'○ '):'')+b.v).join('\n');const dr=(d.bl||[]).find(b=>b.t==='draw'&&b.sh.length),pic=dr?this.ink(dr.sh):{ink:'',orange:''};const n=(d.yes||0)+(d.me==='yes'?1:0),tk=S.tasks.find(x=>x.id===d.task);
+if(d.k==='meeting'){preview=[day(d.date),clock(d.time),d.place].filter(Boolean).join(', ');meta=n+' of 6 going';acts=[act('I’m in','green',d.me==='yes',()=>{this.patch(d.id,{me:d.me==='yes'?null:'yes'});if(d.me!=='yes')this.say('Added to your StudyStyle calendar')}),act('I can’t make it','rose',d.me==='no',()=>this.patch(d.id,{me:d.me==='no'?null:'no'}))]}
+if(d.k==='idea'){meta+=', '+n+(n===1?' like':' likes');acts=[act(d.me?'Liked':'Like it','violet',d.me,()=>this.patch(d.id,{me:d.me?null:'yes'})),tk?act('Task: '+L[tk.col],'green',false,()=>this.showTask(tk.id)):act('Make it a task','amber',false,()=>{const id=this.newTask({title:d.title});this.patch(d.id,{task:id});this.say('Added to To do on the Board','See it',()=>this.showTask(id))})]}
+if(d.k==='file')meta=(tk?'For '+tk.title:'For the whole project')+'. '+by(d);
+return{...d,hasSk:!!dr,ink:pic.ink,org:pic.orange,labels:dr?this.labels(dr.sh,null):[],preview,meta,acts,hasActs:acts.length>0,pad:acts.length?'13px 14px 11px':'13px 14px 14px',cls:'ag-card'+(S.fresh===d.id?' ag-land':''),open:edit(d)}};
+const of=k=>S.drops.filter(d=>d.k===k&&hit(d.title+' '+d.who+' '+(d.bl||[]).map(b=>b.v+(b.sh||[]).map(x=>' '+x.v).join('')).join(' ')+' '+(d.file||''))).map(item),blank=k=>()=>set({ed:{k,id:null,title:'',bl:[{id:1,t:'text',v:''}],foc:null,date:'',time:'',place:'',task:'',file:'',err:''}});
+const tiles=[['meeting','Meetings','Add a meeting','green','M4 6.5h16v13H4zM4 10.5h16M8 4v4M16 4v4'],['idea','Ideas','Add an idea','violet','M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z'],['note','Notes','Add a note','amber','M5 4h14v11l-5 5H5zM14 20v-5h5M8.5 9h7']].map(([k,label,addL,c,icon])=>({label,addL,icon,tint:tint[c][0],ts:tint[c][1],items:of(k),add:blank(k)}));
+const openFile=name=>set({zone:false,ed:{k:'file',id:null,title:name.replace(/\.[^.]+$/,''),bl:[],date:'',time:'',place:'',task:'',file:name,err:''}});
+const D=S.ed||{},ef=k=>e=>set({ed:{...S.ed,[k]:e.target.value,err:''}}),NM={meeting:'meeting',idea:'idea',note:'note',file:'file'}[D.k],own=D.id&&S.drops.find(d=>d.id===D.id);
+const E={...D,head:!S.ed?'':D.id?(own&&own.who!=='Ryan'?own.who+'’s '+NM:'Your '+NM):D.k==='file'?'Label your file':'New '+NM,save:D.id?'Save':'Add '+NM,hint:D.k==='idea'?'What’s the idea? Add as much as you like.':'Write anything the group should know.',
+setTitle:ef('title'),setDate:ef('date'),setTime:ef('time'),setPlace:ef('place'),setTask:ef('task'),
+titleKey:e=>{if(e.key==='Enter'){e.preventDefault();const b=(D.bl||[]).find(x=>x.t!=='draw');if(b)this.putCaret('bk-'+b.id,0)}},
+submit:e=>{e.preventDefault();const title=(D.title||'').trim();if(!title){set({ed:{...D,err:D.k==='file'?'Give it a label first.':'Add a title first.'}});return}if(D.k==='meeting'&&!D.date){set({ed:{...D,err:'Pick a day first.'}});return}
+const v={title,date:D.date,time:D.time,place:D.place.trim(),file:D.file};if(D.k==='file')v.task=D.task?Number(D.task):null;
+if(D.id){this.patch(D.id,v);set({ed:null});this.say('Saved')}else{this.setState(s=>({id:s.id+1,fresh:s.id,ed:null,drops:[...s.drops,{id:s.id,k:D.k,who:'Ryan',...(D.k==='meeting'||D.k==='idea'?{yes:0,me:'yes'}:{}),...v}]}));this.say(D.k==='meeting'?'Meeting added to everyone’s calendar':D.k==='file'?'File added':D.k==='idea'?'Idea added':'Note added')}}};
+const ST={head:['26px',800,1.3,'22px'],sub:['20px',700,1.4,'16px'],text:['18px',400,1.55,'8px'],hand:['27px',700,1.2,'10px'],bullet:['18px',400,1.55,'5px'],check:['18px',400,1.55,'6px'],draw:['18px',400,1.5,'10px']},FF=t=>t==='hand'?'Caveat,cursive':'inherit',K=S.sk,doc=D.k==='idea'||D.k==='note',bls=doc?D.bl:[],now=(bls.find(b=>b.id===D.foc)||{}).t;
+const TL=[['select','Move','M5 3l14 8-6 1.8L10 19z'],['rect','Box','M4 5h16v14H4z'],['diamond','Diamond','M12 3l9 9-9 9-9-9z'],['oval','Circle','M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z'],['arrow','Arrow','M4 12h16M14 6l6 6-6 6'],['line','Line','M4 19L20 5'],['pen','Pencil','M4 20l1-4L16 5l3 3L8 19zM14 7l3 3'],['text','Text','M5 6V4h14v2M12 4v16M9 20h6'],['erase','Eraser','M9 19l-5-5L14 4l6 6-9 9zM9 9l6 6M9 19h11']];
+const sketch=b=>{const sh=b.sh||[],mine=K.b===b.id,all=mine&&K.cur?[...sh,{...K.cur,...(['rect','diamond','oval'].includes(K.cur.k)?{x:Math.min(K.cur.x,K.cur.x+K.cur.w),y:Math.min(K.cur.y,K.cur.y+K.cur.h),w:Math.abs(K.cur.w),h:Math.abs(K.cur.h)}:{})}]:sh,o=this.ink(all),z=mine&&sh.find(x=>x.id===K.sel),P=(n,d)=>(n/d*100).toFixed(2)+'%';let g=[0,0,0,0];
+if(z){const X=z.k==='pen'?z.pts.map(p=>p[0]):[z.x,z.x+z.w],Y=z.k==='pen'?z.pts.map(p=>p[1]):[z.y,z.y+z.h];g=[Math.min(...X)-8,Math.min(...Y)-8,Math.max(...X)-Math.min(...X)+16,Math.max(...Y)-Math.min(...Y)+16]}
+return{ink:o.ink,org:o.orange,blank:!all.length,alt:'Sketch'+(sh.some(x=>x.v)?': '+sh.filter(x=>x.v).map(x=>x.v).join(', '):''),hasBox:!!z,bx:P(g[0],860),by:P(g[1],330),bw:P(g[2],860),bh:P(g[3],330),cur:K.tool==='select'?'default':K.tool==='text'?'text':'crosshair',
+labels:this.labels(sh,mine?K.sel:null).map(l=>({...l,set:e=>{const v=e.target.value;this.setSh(b.id,q=>q.map(x=>x.id===l.id?{...x,v}:x))},stop:e=>e.stopPropagation()})),
+tools:TL.map(([k,label,d])=>({label,d,on:K.tool===k,bg:K.tool===k?'#ffa866':'transparent',go:()=>this.setSk({tool:k,b:b.id,sel:null})})),cols:[['ink','Black','#141110'],['orange','Orange','#e8640a']].map(([k,label,c])=>({label,c,on:K.col===k,bg:K.col===k?'#dfe4ea':'transparent',go:()=>{this.setSk({col:k});if(mine&&K.sel)this.setSh(b.id,q=>q.map(x=>x.id===K.sel?{...x,c:k}:x),true)}})),
+undo:()=>{const h=(this.hist||[]).filter(q=>q[0]===b.id).pop();if(!h)return;this.hist.splice(this.hist.lastIndexOf(h),1);this.setSk({sel:null});this.setSh(b.id,()=>h[1])},remove:()=>this.setBl(l=>{const n=l.filter(x=>x.id!==b.id);return n.length?n:[{id:this.nid(),t:'text',v:''}]}),
+down:e=>this.skDown(b.id,e),move:e=>this.skMove(b.id,e),up:()=>this.skUp(b.id),key:e=>{if((e.key==='Delete'||e.key==='Backspace')&&e.target===e.currentTarget&&mine&&K.sel){e.preventDefault();this.setSh(b.id,q=>q.filter(x=>x.id!==K.sel),true);this.setSk({sel:null})}}}};
+const blocks=bls.map((b,i)=>{const q=ST[b.t],tk=b.t==='check'&&b.on;return{...b,isB:b.t==='bullet',isC:b.t==='check',isD:b.t==='draw',isT:b.t!=='draw',dom:'bk-'+b.id,on:!!b.on,fs:q[0],fw:q[1],lh:q[2],mt:q[3],ff:FF(b.t),tc:tk?'#5a6672':'#141a20',td:tk?'line-through':'none',tb:tk?'#e8640a':'#8d9cab',tg:tk?'#e8640a':'#ffffff',tk:tk?'#ffffff':'transparent',rows:Math.max(1,(b.v||'').split('\n').reduce((n,l)=>n+Math.max(1,Math.ceil(l.length/88)),0)),ph:bls.length===1?E.hint:'',
+inp:e=>this.bInput(b,e.target.value),kd:e=>this.bKey(b,e),foc:()=>{if(D.foc!==b.id)this.setState(s=>s.ed?{ed:{...s.ed,foc:b.id}}:{})},tick:()=>this.setBl(l=>l.map(x=>x.id===b.id?{...x,on:!x.on}:x)),sk:b.t==='draw'?sketch(b):{tools:[],cols:[],labels:[]}}});
+const lit=on=>({on,bg:on?'#ffffff':'transparent',sh:on?'0 3px 8px -3px #1d252d59':'none'});
+const PC=[['#dde3e9','#141a20'],['#f7dfe5','#141a20'],['#e6dff5','#141a20'],['#f4e7d3','#141a20'],['#d7ebe0','#141a20'],['linear-gradient(135deg,#8d9cab,#4f5f70)','#ffffff']];
+const crew=['Leo','Priya','Tom','Maya','Jas','Ryan'].map((n,i)=>{const o=S.tasks.filter(x=>x.who===n&&x.col!=='done'),late=o.some(x=>x.late);return{name:you(n),initial:n[0],bg:PC[i][0],fc:PC[i][1],ml:i?'-10px':'0',load:late?'1 task late':o.length?o.length+(o.length>1?' tasks left':' task left'):'All done',c:late?'#a3304f':'#4b5763'}});
+const close=()=>{if(S.ed&&(S.ed.k==='note'||S.ed.k==='idea')){this.saveDoc();return}set({task:null,adding:false,ed:null})},F=S.f,sf=k=>e=>set({f:{...F,[k]:e.target.value,err:''}});
+return{q:S.q,setQ:e=>set({q:e.target.value}),doneText:done+' of '+S.tasks.length+' done',pct:Math.round(done/S.tasks.length*100)+'%',nTasks:S.tasks.length,nDrops:S.drops.length,
+onBoard:S.tab==='board',onHuddle:S.tab==='huddle',goBoard:()=>set({tab:'board',moved:null,glow:null}),goHuddle:()=>set({tab:'huddle',moved:null,fresh:null,glow:null}),pill:S.tab==='board'?'translateX(0)':'translateX(100%)',bc:S.tab==='board'?'#141a20':'#4b5763',hc:S.tab==='huddle'?'#141a20':'#4b5763',
+cols,people:crew,showPeople:S.ppl,togglePeople:()=>set({ppl:!S.ppl}),escPeople:e=>{if(e.key==='Escape')set({ppl:false})},invite:()=>{set({ppl:false});this.say('Invite links come in the full build')},hasTask:!!t,T,close,shade:e=>{if(e.target===e.currentTarget)close()},esc:e=>{if(e.key==='Escape')close()},
+adding:S.adding,openAdd:()=>set({adding:true,f:{title:'',who:'Ryan',tag:'Valuation',due:'',err:''}}),F:{...F,setTitle:sf('title'),setWho:sf('who'),setTag:sf('tag'),setDue:sf('due')},
+addTask:e=>{e.preventDefault();const title=F.title.trim();if(!title){set({f:{...F,err:'Say what needs doing first.'}});return}const d=F.due?new Date(F.due+'T12:00'):null;this.newTask({title,who:F.who,tag:F.tag,by:F.who==='Maya'?'Ryan':'Maya',due:d?d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(',',''):'Not set'});set({adding:false,tab:'board'});this.say(title+' added to To do')},
+tiles,files:of('file'),E,isDoc:doc,blocks,doneDoc:e=>{e.preventDefault();this.saveDoc()},hold:e=>e.preventDefault(),aa:S.aa,aaBg:S.aa||['head','sub','hand'].includes(now)?'#ffffff':'transparent',toggleAa:()=>set({aa:!S.aa}),
+tapEnd:e=>{if(e.target!==e.currentTarget)return;const b=bls[bls.length-1];if(b&&b.t!=='draw')this.putCaret('bk-'+b.id,b.v.length);else{const id=this.nid();this.setBl(l=>[...l,{id,t:'text',v:''}]);this.putCaret('bk-'+id,0)}},
+noteTools:[['bullet','Bullets','M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01'],['check','Checklist','M12 6h9M12 12h9M12 18h9M3 6l2 2 3-4M3 15l2 2 3-4'],['draw','Sketch','M4 20l1-4L16 5l3 3L8 19zM14 7l3 3M13 20h8']].map(([k,label,d])=>({label,d,...lit(now===k),go:()=>k==='draw'?this.addSketch():this.setType(k)})),
+styles:[['head','Heading','22px'],['sub','Subheading','18px'],['text','Text','16px'],['hand','Handwritten','23px']].map(([k,label,fs])=>({label,fs,fw:k==='text'?400:700,ff:FF(k),bg:now===k?'#edf0f3':'transparent',go:()=>this.setType(k)})),
+isMeet:D.k==='meeting',isFile:D.k==='file',taskOpts:S.tasks.map(x=>({id:String(x.id),title:x.title})),
+zoneTitle:S.zone?'Let go to add it':'Drop a file here',zoneBd:S.zone?'#ffa866':'#b6c0ca',zoneBg:S.zone?'#ffa866':'#ffffff',zoneSh:S.zone?glow:'none',zoneAr:S.zone?'#141110':'#e8742f',
+zoneOver:e=>{e.preventDefault();if(!S.zone)set({zone:true})},zoneOut:e=>{if(!e.currentTarget.contains(e.relatedTarget))set({zone:false})},zoneDrop:e=>{e.preventDefault();const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(f)openFile(f.name);else set({zone:false})},pickFile:e=>{const f=e.target.files&&e.target.files[0];if(f)openFile(f.name);e.target.value=''},
+hasToast:!!S.toast,toast:S.toast?S.toast.text:'',toastAct:S.toast&&S.toast.act||'',toastGo:()=>S.toast&&S.toast.go&&S.toast.go()}
+}
+}
+</script>
+</body>
+</html>
