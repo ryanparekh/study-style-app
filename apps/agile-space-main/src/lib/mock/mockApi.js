@@ -10,7 +10,7 @@ let invite = { id: 'inv1', code: CODE, expires_at: '2027-01-25T12:00:00Z' }
 let n = 0
 
 export const mockApi = {
-  boardUrl: () => 'http://localhost:5179/?mock&board=b3', // the Whiteboard app's own sample
+  boardUrl: (id, extra) => 'http://localhost:5179/?mock&' + new URLSearchParams({ ...extra, board: extra.small ? id : 'b3' }), // the Whiteboard app's own sample
   useProject: id => useMockProject(groups.find(g => g.id === id)),
   async listGroups() { await wait(); return [...groups] },
   async createGroup(f) { await wait(); const id = `g-new${++n}`; groups = [...groups, { id, name: f.name, module: f.module, due_on: f.due_on || null }]; return id },

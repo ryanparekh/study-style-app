@@ -24,6 +24,7 @@ export function SearchMark() {
 
 export const OpenArrow = () => <svg viewBox="0 0 20 20" width="16" height="16" strokeWidth="2.2" {...line}><path d="M6 14L14 6M7 6h7v7" /></svg>
 export const Plus = () => <svg viewBox="0 0 20 20" width="18" height="18" strokeWidth="2.6" {...line}><path d="M10 4v12M4 10h12" /></svg>
+export const ThumbUp = () => <svg viewBox="0 0 24 24" width="18" height="18" strokeWidth="2.1" {...line}><path d="M7 10.5v10M3.5 10.5H7l4.2-7.6a2.4 2.4 0 0 1 2.9 2.9L13.2 9.5h5.5a2 2 0 0 1 2 2.4l-1.3 6.9a2 2 0 0 1-2 1.7H3.5z" /></svg>
 export const Cross = () => <svg viewBox="0 0 20 20" width="18" height="18" strokeWidth="2" {...line} stroke="#141110"><path d="M5 5l10 10M15 5L5 15" /></svg>
 export const Expand = () => <svg viewBox="0 0 20 20" width="17" height="17" strokeWidth="2" {...line} stroke="#141110"><path d="M11.5 4H16v4.5M16 4l-5 5M8.5 16H4v-4.5M4 16l5-5" /></svg>
 export const Shrink = () => <svg viewBox="0 0 20 20" width="17" height="17" strokeWidth="2" {...line} stroke="#141110"><path d="M15.5 9H11V4.5M11 9l5-5M4.5 11H9v4.5M9 11l-5 5" /></svg>

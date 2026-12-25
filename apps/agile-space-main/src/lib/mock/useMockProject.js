@@ -33,8 +33,8 @@ export function useMockProject(group) {
     async addTask(fields) {
       const id = nid('t')
       update(d => {
-        const top = Math.min(0, ...d.tasks.filter(t => t.col === 'todo').map(t => t.position))
-        return { ...d, tasks: [...d.tasks, { id, col: 'todo', position: top - 1, checker_id: null, due_on: null, ...fields }] }
+        const last = Math.max(0, ...d.tasks.filter(t => t.col === 'todo').map(t => t.position))
+        return { ...d, tasks: [...d.tasks, { id, col: 'todo', position: last + 1, checker_id: null, due_on: null, ...fields }] }
       })
       await wait()
       return id
@@ -85,6 +85,7 @@ export function useMockProject(group) {
     },
     async deleteDoc(kind, id) { await wait(); update(d => ({ ...d, [kind + 's']: d[kind + 's'].filter(x => x.id !== id) })) },
     async createBoard(name) { await wait(); const id = nid('b'); update(d => ({ ...d, boards: [...d.boards, { id, name, picture: null, search_text: '' }] })); return id },
+    async boardDrawn(id, picture) { if (picture) update(d => ({ ...d, boards: d.boards.map(b => (b.id === id ? { ...b, picture: URL.createObjectURL(picture) } : b)) })) },
     async fileUrl(f) { return URL.createObjectURL(f.file || new Blob(['Sample file'], { type: 'text/plain' })) },
     async saveDetails(fields, sections) {
       await wait()

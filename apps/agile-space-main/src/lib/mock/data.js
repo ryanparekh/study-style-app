@@ -26,7 +26,7 @@ export function sampleProject() {
     task('t3', 'todo', 3, 'Reference list', 's-res', 'u-leo', 'u-priya', '2027-01-28'),
     task('t4', 'doing', 1, 'DCF model', 's-val', 'u-ryan', 'u-maya', '2027-01-13'),
     task('t6', 'doing', 2, 'Speaker notes', 's-sli', 'u-tom', 'u-jas', '2027-01-09'),
-    task('t5', 'review', 1, 'Comparable companies', 's-val', 'u-maya', 'u-ryan', '2027-01-12'),
+    task('t5', 'doing', 3, 'Comparable companies', 's-val', 'u-maya', 'u-ryan', '2027-01-12'),
     task('t7', 'done', 1, 'Business overview', 's-pos', 'u-jas', 'u-priya', '2026-12-18'),
     task('t8', 'done', 2, 'Market and rivals', 's-pos', 'u-priya', 'u-leo', '2026-12-18'),
   ]

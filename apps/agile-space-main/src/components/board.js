@@ -1,11 +1,10 @@
 // Board wording and layout shared by the Board, the task panel and the Huddle.
-export const COLS = ['todo', 'doing', 'review', 'done']
-export const COL_LABEL = { todo: 'To do', doing: 'In progress', review: 'Review', done: 'Done' }
+export const COLS = ['todo', 'doing', 'done']
+export const COL_LABEL = { todo: 'To do', doing: 'In progress', done: 'Done' }
 // The link at the top of each column, its slot in agile_links, and its colour.
 export const COL_LINK = {
   todo: { slot: 'brief', label: 'Assignment brief', tint: 'rose' },
-  doing: { slot: 'deck', label: 'Slide deck', tint: 'amber' },
-  review: { slot: 'first', label: 'What a First looks like', tint: 'violet' },
+  doing: { slot: 'deck', label: 'Our work', tint: 'amber' },
   done: { slot: 'checklist', label: 'Hand-in checklist', tint: 'green' },
 }
 export const LINK_NAME = Object.fromEntries(Object.values(COL_LINK).map(l => [l.slot, l.label]))
@@ -26,11 +25,4 @@ export function placeCard(tasks, id, col, before) {
   if (b - a > 1e-6) return { position: (a + b) / 2 }
   const ids = cards.map(t => t.id); ids.splice(i, 0, id)
   return { ids }
-}
-
-// "Looks good" belongs to the checker. If nobody was picked, anyone but the person who did the work can say it.
-// Someone working alone can sign off their own.
-export function canCheck(task, me, members) {
-  if (task.checker_id) return task.checker_id === me
-  return task.owner_id !== me || members.length === 1
 }

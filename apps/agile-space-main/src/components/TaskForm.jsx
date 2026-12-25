@@ -2,12 +2,11 @@ import { useState } from 'react'
 import Dialog from './Dialog.jsx'
 import { firstName } from '../lib/people.js'
 
-// Adds a task, or edits one (which also lets you pick who checks it).
+// Adds a task, or edits one.
 export default function TaskForm({ data, task, onClose, onSave, onDelete }) {
   const { me, members, sections } = data
   const [title, setTitle] = useState(task?.title || '')
   const [who, setWho] = useState(task ? task.owner_id || '' : me)
-  const [checker, setChecker] = useState(task?.checker_id || '')
   const [section, setSection] = useState(task ? task.section_id || '' : sections[0]?.id || '')
   const [due, setDue] = useState(task?.due_on || '')
   const [err, setErr] = useState('')
@@ -19,7 +18,7 @@ export default function TaskForm({ data, task, onClose, onSave, onDelete }) {
     const t = title.trim()
     if (!t) { setErr('Say what needs doing first.'); return }
     setBusy(true)
-    await onSave({ title: t, owner_id: who || null, section_id: section || null, due_on: due || null, ...(task ? { checker_id: checker && checker !== who ? checker : null } : {}) })
+    await onSave({ title: t, owner_id: who || null, section_id: section || null, due_on: due || null, ...(task?.checker_id && task.checker_id === who ? { checker_id: null } : {}) }) // older tasks may have a checker, who can't also be the doer
     setBusy(false)
   }
 
@@ -41,14 +40,8 @@ export default function TaskForm({ data, task, onClose, onSave, onDelete }) {
           </select>
         </label>
       </div>
-      <div className={task ? 'ag-two-up' : ''}>
+      <div>
         <label className="ag-field">Due<input className="ag-in" type="date" value={due} onChange={e => setDue(e.target.value)} /></label>
-        {task && <label className="ag-field">Checked by
-          <select className="ag-in" value={checker === who ? '' : checker} onChange={e => setChecker(e.target.value)}>
-            <option value="">Anyone else</option>
-            {members.filter(m => m.user_id !== who).map(m => <option key={m.user_id} value={m.user_id}>{name(m)}</option>)}
-          </select>
-        </label>}
       </div>
       <p className="ag-err" role="alert">{err}</p>
       <div className="ag-dlg-foot">

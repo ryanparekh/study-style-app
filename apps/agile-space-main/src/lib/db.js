@@ -25,7 +25,8 @@ export async function loadProject(id, me) {
   if (!group || !members.some(m => m.user_id === me)) return null
   const names = new Map(people.map(p => [p.user_id, p.full_name]))
   return {
-    me, group, sections, tasks, notes, files, nudges, boards: await withPictures(boards),
+    // The Board used to have a Review column. Anything still in it shows as In progress.
+    me, group, sections, tasks: tasks.map(t => (t.col === 'review' ? { ...t, col: 'doing' } : t)), notes, files, nudges, boards: await withPictures(boards),
     members: members.map(m => ({ ...m, full_name: names.get(m.user_id) || '' })),
     links: Object.fromEntries(links.map(l => [l.slot, l])),
     meetings: meetings.map(m => ({ ...m, date: m.meets_on, time: (m.meets_at || '').slice(0, 5), replies: Object.fromEntries(replies.filter(r => r.meeting_id === m.id).map(r => [r.user_id, r.reply])) })),

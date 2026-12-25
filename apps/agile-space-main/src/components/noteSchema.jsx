@@ -1,26 +1,38 @@
 // What a note can contain. Anything else, including anything pasted in, is dropped by the editor.
-import { createContext, useContext } from 'react'
+import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { Node, NodeViewWrapper, ReactNodeViewRenderer, mergeAttributes } from '@tiptap/react'
 import { Paragraph } from '@tiptap/extension-paragraph'
 import StarterKit from '@tiptap/starter-kit'
 import { TaskItem, TaskList } from '@tiptap/extension-list'
 import { Table, TableCell, TableHeader, TableRow } from '@tiptap/extension-table'
 import { Placeholder } from '@tiptap/extensions'
+import SketchFrame from './SketchFrame.jsx'
 
-// Gives the board cards in a note their names and pictures: { boards, open(id) }.
-export const BoardsContext = createContext({ boards: [], open() {} })
+// What the board cards in a note need: the boards, which one is being drawn on here (`live`), and what the buttons do.
+export const BoardsContext = createContext({ boards: [], live: null, open() {} })
 
-// The latest picture of a board, its name, Open and Remove. Removing it from the note keeps the board.
-export function BoardCard({ id, onRemove }) {
-  const { boards, open } = useContext(BoardsContext)
+// A sketch in a note: its latest picture or, once clicked, a working drawing area that fills the note until it is saved.
+// Without `onRemove` it is only to look at. Removing it from the note keeps the board.
+export function BoardCard({ id, writing = false, onRemove }) {
+  const { boards, live, busy, frame, url, draw, finish, moved, open } = useContext(BoardsContext)
+  const [saying, setSaying] = useState({ text: '' })
   const board = boards.find(b => b.id === id)
+  const drawing = writing && live === id
+  const name = board?.name || (drawing ? 'Sketch' : 'This board has been deleted')
+  const card = useRef(null), was = useRef(false)
+  useEffect(() => { if (was.current && !drawing) card.current.scrollIntoView({ block: 'nearest' }); was.current = drawing }, [drawing])
+  const picture = board?.picture ? <img src={board.picture} alt="" draggable="false" /> : <span>Nothing drawn yet</span>
   return (
-    <div className="ag-sketch">
-      {board && <button type="button" className="ag-sketch-canvas" onClick={() => open(id)} aria-label={`Open ${board.name}`}>{board.picture ? <img src={board.picture} alt="" draggable="false" /> : <span>Nothing drawn yet</span>}</button>}
+    <div ref={card} className={'ag-sketch' + (drawing ? ' live' : '')}>
+      {drawing ? <SketchFrame key={id} url={url(id)} name={name} handle={frame} onSaying={setSaying} onMoved={(copy, called) => moved(id, copy, called)} />
+        : board && (onRemove ? <button type="button" className="ag-sketch-canvas" disabled={busy} onClick={() => draw(id)} aria-label={`Draw on ${name}`}>{picture}</button> : <div className="ag-sketch-canvas still">{picture}</div>)}
       <div className="ag-sketch-foot">
-        <b>{board ? board.name : 'This board has been deleted'}</b>
-        {onRemove && <button type="button" className="ag-textlink" onClick={onRemove} title="Takes it out of this note. The board itself is kept.">Remove</button>}
-        {board && <button type="button" className="ag-act" onClick={() => open(id)}>Open</button>}
+        <b>{name}</b>
+        {drawing && <span role="status" className={saying.warn ? 'warn' : ''}>{saying.text}</span>}
+        {onRemove && !drawing && <button type="button" className="ag-textlink" onClick={onRemove} title="Takes it out of this note. The board itself is kept.">Remove</button>}
+        {(board || drawing) && <button type="button" className="ag-textlink" disabled={busy} onClick={() => open(id)} title="Opens in a new tab">Open in Whiteboard</button>}
+        {drawing ? <button type="button" className="ag-act" disabled={busy} onClick={finish}>{saying.watching ? 'Close sketch' : 'Save sketch'}</button>
+          : board && onRemove && <button type="button" className="ag-act" disabled={busy} onClick={() => draw(id)}>Draw</button>}
       </div>
     </div>
   )
@@ -32,7 +44,7 @@ const Whiteboard = Node.create({
   parseHTML: () => [{ tag: 'div[data-board]' }],
   renderHTML: ({ HTMLAttributes }) => ['div', mergeAttributes(HTMLAttributes)],
   addNodeView: () => ReactNodeViewRenderer(({ node, deleteNode, editor }) => (
-    <NodeViewWrapper contentEditable={false}><BoardCard id={node.attrs.board} onRemove={editor.isEditable ? deleteNode : null} /></NodeViewWrapper>
+    <NodeViewWrapper contentEditable={false}><BoardCard id={node.attrs.board} writing onRemove={editor.isEditable ? deleteNode : null} /></NodeViewWrapper>
   )),
 })
 

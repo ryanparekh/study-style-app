@@ -64,12 +64,12 @@ export async function putFile(path, blob) {
 export async function getFile(path) { const { data, error } = await store().download(path); if (error) throw error; return data }
 export const dropFile = async path => { try { await store().remove([path]) } catch { /* it goes when the board does */ } }
 
-// Lets the next person in straight away. Sent as the page closes, so it can't wait for anything.
+// Lets the next person in straight away. Sent as the page closes, so nothing has to wait for it.
 let token = null
 supabase?.auth.onAuthStateChange((_e, s) => { token = s?.access_token || null })
 export function stopEditing(id, session) {
   if (!token) return
-  fetch(import.meta.env.SUPABASE_URL.replace(/\/$/, '') + '/rest/v1/rpc/whiteboard_stop_editing', {
+  return fetch(import.meta.env.SUPABASE_URL.replace(/\/$/, '') + '/rest/v1/rpc/whiteboard_stop_editing', {
     method: 'POST', keepalive: true, headers: { apikey: import.meta.env.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
     body: JSON.stringify({ p_board: id, p_session: session }) }).catch(() => {})
 }

@@ -1,6 +1,6 @@
 # Agile Space
 
-Where students run a group project together: a **Board** (To do, In progress, Review, Done) and a **Huddle** (meetings, ideas, notes, files). Part of StudyStyle; it uses the shared StudyStyle sign-in and the shared Supabase project.
+Where students run a group project together: a **Board** (To do, In progress, Done) and a **Huddle** (meetings, ideas, notes, files). Part of StudyStyle; it uses the shared StudyStyle sign-in and the shared Supabase project.
 
 Stack: Vite, React 19, plain CSS, `@supabase/supabase-js`, and Tiptap (MIT) for writing notes. Fonts (Bricolage Grotesque, Caveat) are bundled with the app, not loaded from Google.
 
@@ -18,7 +18,7 @@ npm run dev            # http://localhost:5178
 - **Addresses:** `?project=<id>` opens a project and `?invite=<code>` opens an invite. Inside a project, `&note=<id>` or `&idea=<id>` opens one, and `&full=1` makes it fill the page. All of them survive signing in.
 - **Notes and ideas** save as you type. Until a save arrives the writing is also kept on the device. If a teammate saved first, both versions are shown and nothing is overwritten.
 - **Sign-in:** signed-out visitors go to the shared StudyStyle sign-in page (`/signin/`) and come straight back. On the dev server, build that page once first: `npm --prefix ../studystyle run build`.
-- **Boards:** notes open boards in the Whiteboard app (`../whiteboard-main`) at `/apps/whiteboard/`. On the dev server, build it once first: `npm --prefix ../whiteboard-main run build`. Agile Space itself never loads the drawing library.
+- **Boards:** a sketch in a note is a board from the Whiteboard app (`../whiteboard-main`), at `/apps/whiteboard/`. Drawing in the note shows that app in a small frame; "Open in Whiteboard" opens it in a new tab. On the dev server, build it once first: `npm --prefix ../whiteboard-main run build`. Agile Space itself never loads the drawing library.
 
 ## On the whole site
 

@@ -155,3 +155,12 @@ a:hover { color: var(--ink); }
   .wb-starters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .wb-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); }
 }
+
+/* ---------- inside an Agile Space note (?small) ---------- */
+.wb-small .ag-home { display: none; }
+.wb-small .ag-msg { padding: 12px; }
+.wb-small .ag-msg-card { padding: 12px; box-shadow: none; background: none; text-align: center; }
+.wb-small .ag-msg-card h1 { font-size: 17px; }
+.wb-small .ag-msg-card .ag-form-foot { justify-content: center; margin-top: 10px; }
+.wb-small .wb-turn { font-size: 14px; padding: 5px 12px; }
+.wb-small body, .wb-small .wb-page { background: #fff; }

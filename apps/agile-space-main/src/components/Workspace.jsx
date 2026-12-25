@@ -90,6 +90,17 @@ export default function Workspace({ data, actions, sync = 'synced', start = {}, 
     rescuing.current = false
   }, [actions, group.id, me, openId, say])
   useEffect(() => { if (sync === 'synced') rescue() }, [sync, rescue])
+  // A sketch is drawn on inside its note, or in the Whiteboard app in a new tab (this one, if the browser blocks that).
+  const toBoard = api.boardUrl || boardUrl
+  const boardFrame = useCallback(id => toBoard(id, { small: 1 }), [toBoard])
+  function openBoard(board, id, tab) {
+    const back = noteAddress(group.id, written.kind, id, full)
+    if (!tab) { window.location.assign(toBoard(board, { back })); return }
+    tab.location.replace(new URL(toBoard(board, { back, tab: 1 }), window.location.href))
+    // Whiteboard saves its last picture as they leave it, so look once more just after they come back.
+    const again = () => { if (document.visibilityState !== 'visible') return; document.removeEventListener('visibilitychange', again); setTimeout(() => actions.boardDrawn(board, null), 3000) }
+    document.addEventListener('visibilitychange', again)
+  }
   const askDeleteDoc = forget => setAsking({
     title: `Delete ${writtenItem.title}?`, yes: 'Delete', text: 'It goes for the whole group. Any boards in it are kept in Whiteboard. It can’t be undone.',
     go: async () => { await actions.deleteDoc(written.kind, written.id); forget(); setAsking(null); closeDoc(); say('Deleted') },
@@ -136,6 +147,7 @@ export default function Workspace({ data, actions, sync = 'synced', start = {}, 
     let id
     if (!await attempt(async () => { id = await actions.addTask(fields) })) return
     setAdding(false); setTab('board'); setLandId(id)
+    setTimeout(() => document.querySelector(`[data-card="${id}"]`)?.scrollIntoView({ block: 'nearest' }), 60) // it goes last, which may be out of view
     say(`${fields.title} added to To do`)
   }
   async function saveTask(fields) { if (await attempt(() => actions.updateTask(task.id, fields))) { setEditTask(false); say('Saved') } }
@@ -240,7 +252,7 @@ export default function Workspace({ data, actions, sync = 'synced', start = {}, 
       <NoteEditor key={written.id} kind={written.kind} id={written.id} item={writtenItem} full={full} me={me} groupId={group.id} groupName={group.name} boards={data.boards} namer={namer} actions={actions} say={say}
         head={!writtenItem ? 'New ' + written.kind : (writtenItem.created_by === me ? 'Your ' : namer.first(writtenItem.created_by) + '’s ') + written.kind}
         onSaved={() => openDoc(written.kind, written.id, false, true)} onFull={next => openDoc(written.kind, written.id, next)}
-        onOpenBoard={(board, id) => window.location.assign((api.boardUrl || boardUrl)(board, noteAddress(group.id, written.kind, id, full)))}
+        boardFrame={boardFrame} onOpenBoard={openBoard}
         onDelete={writtenItem && canDelete(writtenItem) ? askDeleteDoc : null} onClose={closeDoc} />
     </Suspense>
   )
@@ -256,7 +268,6 @@ export default function Workspace({ data, actions, sync = 'synced', start = {}, 
           <header className="ag-head">
             <h1>Agile<span>Space</span></h1>
             <span className={'ag-sync' + (sync === 'offline' ? ' warn' : '')} role="status">{SYNC[sync]}</span>
-            {tab === 'board' && <button type="button" className="ag-cta" onClick={() => setAdding(true)}><span aria-hidden="true">+</span>Add</button>}
           </header>
           <div className="ag-sub">
             <div className="ag-tabs" role="tablist" aria-label="Agile Space views">
@@ -281,7 +292,7 @@ export default function Workspace({ data, actions, sync = 'synced', start = {}, 
           {elsewhere > 0 && <div className="ag-strip calm" role="status"><span>{elsewhere === 1 ? '1 match' : `${elsewhere} matches`} {tab === 'board' ? 'in the Huddle' : 'on the Board'}</span><button type="button" className="ag-textlink" onClick={() => goTab(other)}>Show {elsewhere === 1 ? 'it' : 'them'}</button></div>}
           {tab === 'board'
             ? <Board tasks={tasks} found={foundTasks} sections={data.sections} links={data.links} namer={namer} q={q} litId={litId} landId={landId} openId={taskId}
-                onOpen={id => { setTaskId(id); setLitId(null) }} onPlace={place} onLink={openLink} onEditLink={setLinkSlot} />
+                onOpen={id => { setTaskId(id); setLitId(null) }} onAdd={() => setAdding(true)} onPlace={place} onLink={openLink} onEditLink={setLinkSlot} />
             : <Huddle data={data} found={foundHuddle} namer={namer} q={q}
                 onOpen={(kind, id) => (kind === 'note' || kind === 'idea' ? openDoc(kind, id) : setEditor({ kind, id }))} onAdd={addItem}
                 onReply={reply} onLike={i => attempt(() => actions.toggleLike(i.id))} onMakeTask={makeTask} onShowTask={showTask} onFile={chooseFile} />}

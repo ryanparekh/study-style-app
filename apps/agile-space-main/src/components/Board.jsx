@@ -6,22 +6,18 @@ import { dayLabel, daysLate, lateText } from '../lib/dates.js'
 
 function Face({ task: t, namer, section }) {
   const late = daysLate(t)
-  const checked = t.col === 'review' || t.col === 'done'
   return <>
     <span><span className="ag-card-t">{t.title}</span>{section && <span className="ag-card-tag">{section}</span>}</span>
     <span className="ag-card-meta">
       <span>Who</span><b>{namer.short(t.owner_id)}</b>
-      <span>{t.col === 'done' ? 'Checked by' : t.col === 'review' ? 'Checking' : 'Due'}</span>
-      {checked
-        ? <b>{t.checker_id ? namer.short(t.checker_id) : 'Anyone'}</b>
-        : <b className={late ? 'late' : ''}>{late ? lateText(late) : t.due_on ? dayLabel(t.due_on) : 'Not set'}</b>}
+      <span>Due</span><b className={late ? 'late' : ''}>{late ? lateText(late) : t.due_on ? dayLabel(t.due_on) : 'Not set'}</b>
     </span>
   </>
 }
 
-// Four columns. Cards drag between columns and into an order (see useCardDrag). Every move between columns also
+// Three columns. Cards drag between columns and into an order (see useCardDrag). Every move between columns also
 // works from the task panel, and Alt with an arrow key moves the focused card.
-export default function Board({ tasks, found, sections, links, namer, q, litId, landId, openId, onOpen, onPlace, onLink, onEditLink }) {
+export default function Board({ tasks, found, sections, links, namer, q, litId, landId, openId, onOpen, onAdd, onPlace, onLink, onEditLink }) {
   const { root, ghost, drag, onPointerDown, wasDrag } = useCardDrag(onPlace)
   const sectionName = id => sections.find(s => s.id === id)?.name || ''
   const held = drag && tasks.find(t => t.id === drag.id)
@@ -37,7 +33,7 @@ export default function Board({ tasks, found, sections, links, namer, q, litId, 
   }
 
   return (
-    <div className="ag-cols ag-l" ref={root}>
+    <div className="ag-cols three ag-l" ref={root}>
       <p id="ag-keys" className="sr-only">To move a card with the keyboard, hold Alt and press an arrow key, or open it.</p>
       {COLS.map(col => {
         const all = tasks.filter(t => t.col === col).sort(byPosition)
@@ -52,7 +48,7 @@ export default function Board({ tasks, found, sections, links, namer, q, litId, 
               <button type="button" className="ag-link" onClick={() => onLink(link.slot)}>{link.label}{!links[link.slot] && <span className="sr-only">, not added yet</span>}<OpenArrow /></button>
               {links[link.slot] && <button type="button" className="ag-link-edit" aria-label={`Change ${link.label.toLowerCase()}`} title="Change" onClick={() => onEditLink(link.slot)}><Pencil /></button>}
             </div>
-            <div className="ag-scroll">
+            <div className={'ag-scroll' + (col === 'todo' ? ' fit' : '')}>
               {cards.map(t => {
                 const lit = openId === t.id || litId === t.id
                 return (
@@ -67,8 +63,9 @@ export default function Board({ tasks, found, sections, links, namer, q, litId, 
                 )
               })}
               {gap && !drag.before && gap}
-              {showing.length === 0 && !gap && <p className="ag-empty">{q.trim() ? 'No matches' : tasks.length === 0 && col === 'todo' ? 'Add your first task with + Add' : 'Drop a card here'}</p>}
+              {showing.length === 0 && !gap && (q.trim() || col !== 'todo') && <p className="ag-empty">{q.trim() ? 'No matches' : 'Drop a card here'}</p>}
             </div>
+            {col === 'todo' && <button type="button" className="ag-newtask" aria-label="Add a task" onClick={onAdd}><span aria-hidden="true">+</span>Task</button>}
           </section>
         )
       })}

@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { CaptureUpdateAction } from '@excalidraw/excalidraw'
 import { dropDraft, getDraft, putDraft } from './drafts.js'
 import { storable, toDataURL } from './images.js'
+import { SMALL } from './small.js'
 import { markOf, pictureOf, wordsIn } from './scene.js'
 
 const SESSION = crypto.randomUUID() // this tab
@@ -76,11 +77,12 @@ export function useBoard(api, id, me, onMoved) {
     const files = await store(id, snap.used, snap.all, g.stored)
     let preview = null
     if (withPicture) {
-      try { const blob = await pictureOf({ ...snap, files: snap.all }, { side: 1100 }); preview = `${id}/preview-${crypto.randomUUID()}.png`; await api.putFile(preview, blob) } catch { preview = null }
+      try { const blob = await pictureOf({ ...snap, files: snap.all }, { side: 1100 }); preview = `${id}/preview-${crypto.randomUUID()}.png`; await api.putFile(preview, blob); g.picture = blob } catch { preview = null }
     }
     const res = await api.save(id, SESSION, g.version, { elements: snap.elements, appState: snap.appState, files }, wordsIn(snap.elements), preview)
     if (res.status === 'copy') {
       await store(res.board_id, snap.used, snap.all)
+      if (SMALL) await api.stopEditing(res.board_id, SESSION) // the note opens the copy afresh, as if in a new tab
       g.dirty = false; g.over = true
       await dropDraft(me, id)
       moved.current(res.board_id, res.name)
@@ -152,7 +154,7 @@ export function useBoard(api, id, me, onMoved) {
     const g = r.current
     const res = await api.startEditing(id, SESSION, takeOver)
     if (r.current !== g || g.over) return
-    if (res.status === 'unknown') { setState({ status: 'gone' }); return }
+    if (res.status === 'unknown') { g.over = !g.dirty; setState({ status: 'gone' }); return }
     if (res.status === 'watching') { g.editing = false; follow(res); return }
     if (res.version !== g.version) await refresh()
     g.editing = true; g.beat = Date.now()
@@ -175,7 +177,7 @@ export function useBoard(api, id, me, onMoved) {
     let row
     try { row = await api.peek(id) } catch { return }
     if (r.current !== g || g.over) return
-    if (!row) { if (g.dirty) flush(false); else setState({ status: 'gone' }); return }
+    if (!row) { if (g.dirty) flush(false); else { g.over = true; setState({ status: 'gone' }) } return } // over: nothing left to save
     setState(s => (s.board && s.board.name !== row.name ? { ...s, board: { ...s.board, name: row.name } } : s))
     if (g.editing) { if (row.editor_session && row.editor_session !== SESSION) { if (g.dirty) flush(false); else claim().catch(() => {}) } return }
     if (row.version !== g.version) await refresh().catch(() => {})
@@ -205,7 +207,7 @@ export function useBoard(api, id, me, onMoved) {
           if (as !== SESSION && res.status === 'editing') api.stopEditing(id, SESSION)
           if (as !== SESSION) await wait(400)
           const out = await api.save(id, as, draft.version, { ...draft.scene, files }, draft.words, null)
-          if (out.status === 'copy') await store(out.board_id, Object.keys(all), all)
+          if (out.status === 'copy') { await store(out.board_id, Object.keys(all), all); if (SMALL) await api.stopEditing(out.board_id, as) }
           await dropDraft(me, id)
           if (!live) return
           if (out.status === 'copy') { g.over = true; moved.current(out.board_id, out.name); return }
@@ -259,5 +261,14 @@ export function useBoard(api, id, me, onMoved) {
     setName: name => setState(s => ({ ...s, board: { ...s.board, name } })),
     // Before leaving the page: finish saving, but don't hold anyone up for long. Anything unsaved is on this device.
     leave: () => Promise.race([flush(true), wait(6000)]),
+    // The same inside a note, which needs to know how it went, and lets the next person in at once.
+    async finish() {
+      const g = r.current
+      const all = flush(true).then(ok => (ok && g.dirty && !g.over ? flush(true) : ok))
+      const ok = await Promise.race([all, wait(5000).then(() => false)])
+      if (!ok || g.dirty) { await wait(400); return { ok: false } } // long enough for the copy on this device to be written
+      if (g.editing && !g.over) { g.over = true; await Promise.race([api.stopEditing(id, SESSION), wait(1500)]) }
+      return { ok: true, picture: g.picture || null }
+    },
   }
 }

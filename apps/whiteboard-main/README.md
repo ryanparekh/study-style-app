@@ -17,7 +17,7 @@ npm run dev            # http://localhost:5179
 - **Sign-in:** build that page once first: `npm --prefix ../studystyle run build`.
 - **On the whole site:** `npm run apps:build`, then `npm run start:site` from the repo root. Whiteboard is at `/apps/whiteboard/`.
 
-`?board=<id>` opens a board. `&back=<path on this site>` makes the way back say "Back to note".
+`?board=<id>` opens a board. `&back=<path on this site>` makes the way back say "Back to note". With `&tab=1` as well, going back closes the tab, because the note is still open in the one before. `&small` drops the top bar: an Agile Space note uses it to hold a small working drawing area (`src/lib/small.js`).
 
 ## How saving works
 

@@ -1,53 +1,43 @@
 import { useRef } from 'react'
 import Dialog from './Dialog.jsx'
-import { COLS, COL_LABEL, canCheck } from './board.js'
+import { COLS, COL_LABEL } from './board.js'
 import { ACCEPT } from '../lib/files.js'
 import { Cross, Squiggle } from './icons.jsx'
 import { dayLabel, daysLate } from '../lib/dates.js'
 import { initialOf } from '../lib/people.js'
 
-// "About this task" beside three steps: Read the brief, Do the work, Get it checked.
+// "About this task" beside three steps: Read the brief, Start the work, Finish it.
 // The button on the current step moves the task on.
 export default function TaskPanel({ task, data, namer, nudged, onClose, onMove, onLink, onNudge, onOpenFile, onAddFile, onOpenIdea, onEdit }) {
-  const { me, group, members, sections, files, ideas } = data
+  const { me, group, sections, files, ideas } = data
   const picker = useRef(null)
   const section = sections.find(s => s.id === task.section_id)
   const owner = namer.member(task.owner_id)
   const mine = task.owner_id === me
   const late = daysLate(task) > 0
-  const step = task.col === 'todo' || task.col === 'doing' ? 1 : task.col === 'review' ? 2 : 3
+  const step = task.col === 'todo' ? 1 : task.col === 'doing' ? 2 : 3
   const myFiles = files.filter(f => f.task_id === task.id)
   const idea = ideas.find(i => i.task_id === task.id)
   const ownerName = namer.first(task.owner_id)
-  const mayCheck = canCheck(task, me, members)
-  const checkerSays = task.checker_id ? (task.checker_id === me ? 'You read' : namer.first(task.checker_id) + ' reads') : 'A teammate reads'
 
   const rows = [
     ['Who', namer.short(task.owner_id)],
     ['Due', task.due_on ? dayLabel(task.due_on) + (late ? ', late' : '') : 'Not set', late],
     section?.marks != null && ['Marks', `Part of ${section.marks} for ${section.name.toLowerCase()}`],
-    ['Checked by', task.checker_id ? namer.short(task.checker_id) : owner ? 'Anyone but ' + (mine ? 'you' : ownerName) : 'Anyone'],
   ].filter(Boolean)
 
   const steps = [
     { t: 'Read the brief', s: 'See what a First looks like' + (section ? ' for ' + section.name.toLowerCase() : '') + '.', b: 'Open brief', tint: 'rose', go: () => onLink('brief') },
     {
-      t: 'Do the work',
-      s: task.col === 'todo' ? 'Start it so everyone knows you’re on it.' : task.col === 'doing' ? (mine ? 'You’re' : ownerName + ' is') + ' on this one.' : task.col === 'review' ? (mine ? 'You’ve' : ownerName + ' has') + ' sent it to be checked.' : 'All finished.',
-      b: task.col === 'todo' ? 'Start it' : task.col === 'doing' ? 'Send to review' : myFiles[0] ? 'Open file' : 'Add a file',
-      tint: 'amber',
-      go: () => {
-        if (task.col === 'todo') onMove(task.id, 'doing')
-        else if (task.col === 'doing') onMove(task.id, 'review')
-        else if (myFiles[0]) onOpenFile(myFiles[0].id)
-        else picker.current.click()
-      },
+      t: 'Start the work', tint: 'amber',
+      s: task.col === 'todo' ? 'Start it so everyone knows you’re on it.' : task.col === 'doing' ? (mine ? 'You’re' : ownerName + ' is') + ' on this one.' : 'All finished.',
+      b: task.col === 'todo' ? 'Start it' : myFiles[0] ? 'Open file' : 'Add a file',
+      go: () => { if (task.col === 'todo') onMove(task.id, 'doing'); else if (myFiles[0]) onOpenFile(myFiles[0].id); else picker.current.click() },
     },
     {
-      t: 'Get it checked', tint: 'green', done: task.col === 'done', go: () => onMove(task.id, 'done'),
-      s: checkerSays + ' it against the brief.',
-      b: task.col === 'done' ? 'Checked' : task.col === 'review' && mayCheck ? 'Looks good' : null,
-      wait: task.col !== 'review' ? 'After Review' : task.checker_id ? 'Waiting for ' + namer.first(task.checker_id) : 'Waiting for a teammate',
+      t: 'Finish it', tint: 'green', done: task.col === 'done', go: () => onMove(task.id, 'done'),
+      s: task.col === 'done' ? 'It’s in Done for the whole group to see.' : 'Read it against the brief, then move it to Done.',
+      b: task.col === 'done' ? 'Done' : task.col === 'doing' ? 'Mark as done' : null, wait: 'Once it’s started',
     },
   ]
   const prev = COLS[COLS.indexOf(task.col) - 1]

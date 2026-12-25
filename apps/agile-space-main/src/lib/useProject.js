@@ -100,7 +100,7 @@ export function useProject(groupId, me) {
         return run(async () => { for (const [id, position] of at) await db.moveTask(id, col, position) },
           d => ({ ...d, tasks: d.tasks.map(t => (at.has(t.id) ? { ...t, col, position: at.get(t.id) } : t)) }), d => ({ ...d, tasks: before }))
       },
-      addTask: fields => run(() => db.addTask(groupId, { ...fields, position: Math.min(1, ...data.current.tasks.filter(t => t.col === 'todo').map(t => t.position)) - 1 })),
+      addTask: fields => run(() => db.addTask(groupId, { ...fields, position: Math.max(0, ...data.current.tasks.filter(t => t.col === 'todo').map(t => t.position)) + 1 })),
       updateTask: (id, fields) => { const old = task(id); return run(() => db.updateTask(id, fields), editTask(id, fields), editTask(id, Object.fromEntries(Object.keys(fields).map(k => [k, old[k]])))) },
       deleteTask: id => run(() => db.deleteTask(id)),
       nudge: id => run(() => db.nudge(id)),
@@ -124,6 +124,7 @@ export function useProject(groupId, me) {
       },
       deleteDoc: (kind, id) => run(() => db.deleteDoc(kind, id)),
       async createBoard(name) { const b = await db.createBoard(groupId, name); patch(d => ({ ...d, boards: [...d.boards, { ...b, picture: null }] })); return b.id },
+      boardDrawn: () => load(), // its new picture, name and words
       saveMeeting: m => run(() => db.saveMeeting(groupId, me, m)),
       deleteMeeting: id => run(() => db.deleteMeeting(id)),
       saveLink: (slot, value, onProgress) => run(() => db.saveLink(groupId, slot, data.current.links[slot], value, onProgress)),

@@ -24,9 +24,9 @@ export function clockLabel(hhmm) {
 }
 export function daysBetween(a, b) { return Math.round((at(b) - at(a)) / 864e5) }
 
-// How many days late a task is (0 if it isn't). Work that has been handed in for review is not late.
+// How many days late a task is (0 if it isn't).
 export function daysLate(task) {
-  if (!task.due_on || task.col === 'review' || task.col === 'done') return 0
+  if (!task.due_on || task.col === 'done') return 0
   return Math.max(0, daysBetween(task.due_on, todayISO()))
 }
 export const lateText = n => (n === 1 ? '1 day late' : `${n} days late`)

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { COL_LABEL } from './board.js'
-import { Icon, Plus, UploadMark } from './icons.jsx'
+import { Icon, Plus, ThumbUp, UploadMark } from './icons.jsx'
 import { ACCEPT } from '../lib/files.js'
 import { clockLabel, dayLabel } from '../lib/dates.js'
 import { boardIds, previewText } from '../lib/content.js'
@@ -21,6 +21,11 @@ function Card({ title, preview, picture, meta, acts, onOpen }) {
 
 const Act = ({ on, onClick, children }) => (
   <button type="button" className="ag-act ag-btn" aria-pressed={on === undefined ? undefined : !!on} onClick={onClick}>{children}</button>
+)
+
+// A thumbs up with how many people have liked it. Green once you have.
+const Like = ({ on, count, title, onClick }) => (
+  <button type="button" className="ag-act ag-btn ag-like" aria-pressed={on} aria-label={`Like ${title}, ${count} ${count === 1 ? 'like' : 'likes'}`} title={on ? 'You like this' : 'Like'} onClick={onClick}><ThumbUp />{count}</button>
 )
 
 function Column({ label, icon, add, tint, onAdd, none, children }) {
@@ -72,13 +77,12 @@ export default function Huddle({ data, found, namer, q, onOpen, onAdd, onReply, 
       <Column label="Ideas" none={!!q.trim() && !found.ideas.length} icon="idea" add="Add an idea" tint="violet" onAdd={() => onAdd('idea')}>
         {found.ideas.map(i => {
           const liked = i.likes.includes(me)
-          const n = i.likes.length
           const t = taskOf(i.task_id)
           return (
             <Card key={i.id} title={i.title} preview={previewText(i.content)} picture={pictureIn(i.content)} onOpen={() => onOpen('idea', i.id)}
-              meta={`${from(i.created_by)}, ${n} ${n === 1 ? 'like' : 'likes'}`}
+              meta={from(i.created_by)}
               acts={<>
-                <Act on={liked} onClick={() => onLike(i)}>{liked ? 'Liked' : 'Like it'}</Act>
+                <Like on={liked} count={i.likes.length} title={i.title} onClick={() => onLike(i)} />
                 {t ? <Act onClick={() => onShowTask(t.id)}>Task: {COL_LABEL[t.col]}</Act> : <Act onClick={() => onMakeTask(i)}>Make it a task</Act>}
               </>} />
           )
