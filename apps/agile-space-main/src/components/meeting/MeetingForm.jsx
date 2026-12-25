@@ -7,16 +7,17 @@ import { clockLabel, dayLabel } from '../../lib/dates.js'
 import inPerson from './in-person.svg'
 import online from './online.svg'
 
-const KINDS = {
+export const KINDS = {
   room: { name: 'In person', hint: 'Meet up in the same place', picture: inPerson, where: 'Where?', eg: 'Library room 4' },
   online: { name: 'Online', hint: 'Join from wherever you are', picture: online, where: 'Meeting link', eg: 'Paste the link' },
 }
 // A meeting only stores its place, so online ones without a proper link are saved as "Online" or "Online: what they typed".
 const isLink = s => /^(https?:\/\/|www\.)\S+$|^[\w-]+(\.[\w-]+)+\/\S+$/i.test(s)
-const read = place => (isLink(place) ? ['online', place] : /^online(: |$)/i.test(place) ? ['online', place.replace(/^online(: )?/i, '')] : ['room', place])
+export const read = place => (isLink(place) ? ['online', place] : /^online(: |$)/i.test(place) ? ['online', place.replace(/^online(: )?/i, '')] : ['room', place])
 const write = (kind, where) => (kind === 'room' || isLink(where) ? where : where ? `Online: ${where}` : 'Online')
 
-export default function MeetingForm({ meeting, head, onClose, onSave, onDelete }) {
+// onFindTime: opens a poll for finding a time instead. asksAgain: a new day or time asks everyone again.
+export default function MeetingForm({ meeting, head, asksAgain, onFindTime, onClose, onSave, onDelete }) {
   const [first, was] = read(meeting?.place || '')
   const [kind, setKind] = useState(meeting ? first : null)
   const [picking, setPicking] = useState(!meeting)
@@ -39,15 +40,17 @@ export default function MeetingForm({ meeting, head, onClose, onSave, onDelete }
     setBusy(false)
   }
 
-  if (picking) return <PickPicture label={head} head="How are you meeting?" kinds={KINDS} kind={kind} onPick={pick} onClose={onClose} />
+  if (picking) return <PickPicture label={head} head="How are you meeting?" kinds={KINDS} kind={kind} onPick={pick} onClose={onClose}
+    foot={onFindTime && !meeting && <button type="button" className="hd-else mt-find" onClick={onFindTime}>Not sure when? Find a time that suits everyone</button>} />
 
+  const moved = asksAgain && meeting && date && (date !== meeting.date || (time || '') !== (meeting.time || ''))
   const K = KINDS[kind], place = write(kind, where.trim())
   const when = [dayLabel(date), clockLabel(time), place].filter(Boolean).join(', ')
   return (
     <PictureForm kind={kind} name={K.name} picture={K.picture} label={head} head={head} backLabel={`${K.name}. Change how you’re meeting`} onBack={() => setPicking(true)}
-      onClose={onClose} onSubmit={submit} onDelete={onDelete} err={err} busy={busy} cta={meeting?.id ? 'Save' : 'Add meeting'}
+      onClose={onClose} onSubmit={submit} onDelete={onDelete} err={err} note={moved ? 'Everyone will be asked again' : ''} busy={busy} cta={meeting?.id ? 'Save' : 'Add meeting'}
       card={<><span className={'ag-item-t' + (title.trim() ? '' : ' mt-faint')}>{title.trim() || 'Your meeting'}</span><span className="ag-item-p">{when || 'Day, time and place'}</span></>}>
-      <label className="ag-field">What’s it about?<input className="ag-in" data-autofocus autoComplete="off" maxLength={200} value={title} onChange={edit(setTitle)} placeholder="Valuation check-in" /></label>
+      <label className="ag-field">What’s it about?<input className="ag-in" data-autofocus autoComplete="off" maxLength={200} value={title} onChange={edit(setTitle)} placeholder="Weekly catch-up" /></label>
       <div className="ag-field" role="group" aria-label="Which day?">Which day?<DayPicker value={date} onChange={d => { setDate(d); setErr('') }} /></div>
       <div className="mt-row">
         <label className="ag-field">Time<input className="ag-in" type="time" value={time} onChange={edit(setTime)} /></label>

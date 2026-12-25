@@ -53,3 +53,36 @@ button.sh-open:hover { background: #fff; box-shadow: inset 0 0 0 1.5px var(--ink
   .sh-drop.small .ag-act { grid-column: 1 / 3; justify-content: center; }
   .sh-link.two { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* A few things the design's own stylesheet (board-buttons.css, kept as it came) doesn't cover. */
+.sh-row > .sh-act { flex: none; min-height: 40px; margin-right: 6px; padding: 0 14px; font-size: 14px; }
+.hd-set .ag-x svg { stroke: currentColor; }
+.hd-else.sh-skip { justify-self: start; align-self: flex-start; margin: -8px 0 -6px; }
+.mt-card > .mm-next { margin: 0; }
+.mm-faces .mm-more { background: #eaeef2; color: var(--body); font-size: 11px; }
+.mm-people { display: flex; flex-wrap: wrap; gap: 6px; }
+.mm-person { display: flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 12px 0 7px; border: 0; border-radius: 11px; background: var(--field); color: var(--ink); font-size: 14px; font-weight: 600; }
+.mm-person .ag-face { width: 26px; height: 26px; border: 0; font-size: 12px; }
+button.mm-person { background: #fff; box-shadow: inset 0 0 0 1px #dfe3e8; cursor: pointer; }
+button.mm-person:hover { box-shadow: inset 0 0 0 1.5px var(--ink); }
+button.mm-person[aria-pressed='true'] { background: var(--ink); color: #fff; }
+button.mm-person[aria-disabled] { cursor: default; opacity: .75; }
+button.mm-person.add { padding: 0 14px 0 10px; background: transparent; box-shadow: none; border: 2px dashed #b6c0ca; color: var(--body); }
+button.mm-person.add:hover { background: #fff; color: var(--ink); border-color: #8d9aa7; }
+.mm-people .mm-done { flex: none; min-height: 40px; }
+.ck-list .ck-mine { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+.ck-pen { margin: 0; }
+.ck-own.ck-edit { grid-template-columns: minmax(0, 1fr) auto auto; margin: 4px 8px; align-items: center; }
+@media (max-width: 900px) { button.mm-person, .mm-people .mm-done, .sh-row > .sh-act, .sh-row > .sh-final.ag-act { min-height: 44px; } }
+@media (max-width: 600px) {
+  .mm-under { padding: 6px 0 12px; }
+  .sh-brief > .sh-open { flex-basis: 100%; }
+  .sh-row.sh-brief > .sh-act { flex: 1; margin: 0 0 6px 6px; }
+  .sh-row.sh-brief > .sh-act:last-child { margin-right: 6px; }
+}
+/* the smallest blocks on the map, when there are a lot of sections */
+@container (max-width: 190px) and (max-height: 120px) {
+  .mm-in > .mm-n { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .mm-in > .mm-f .mm-faces { display: none; }
+}
+@container (max-width: 120px) { .mm-b > .mm-in { padding: 9px 10px; } .mm-in > .mm-n { font-size: 13px; overflow-wrap: break-word; hyphens: auto; } .mm-in > .mm-m { font-size: 23px; } .mm-in > .mm-f { font-size: 12.5px; } }

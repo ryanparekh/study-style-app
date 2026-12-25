@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import Dialog from './Dialog.jsx'
-import { Cross, Plus } from './icons.jsx'
+import { Cross, OpenArrow, Plus } from './icons.jsx'
+import { marksText, totalMarks } from '../lib/handin.js'
 
 let key = 0
 const blank = () => ({ key: ++key, name: '', marks: '' })
 
 // Owner only: the project's name, module, due date and sections, who is in it, and deleting it.
-export default function ProjectDetails({ data, onSave, onRemove, onDelete, onClose }) {
+export default function ProjectDetails({ data, onSave, onRemove, onDelete, onMarks, onClose }) {
   const { group, me, members } = data
   const [name, setName] = useState(group.name)
   const [module, setModule] = useState(group.module || '')
@@ -26,7 +27,7 @@ export default function ProjectDetails({ data, onSave, onRemove, onDelete, onClo
     setBusy(true)
     try {
       await onSave({ name: name.trim(), module: module.trim() || null, due_on: due || null },
-        kept.map(s => ({ id: s.id, name: s.name.trim(), marks: s.marks === '' ? null : Number(s.marks) })))
+        onMarks ? undefined : kept.map(s => ({ id: s.id, name: s.name.trim(), marks: s.marks === '' ? null : Number(s.marks) })))
     } catch { setErr('That didn’t save. Check your connection and try again.'); setBusy(false) }
   }
 
@@ -38,7 +39,10 @@ export default function ProjectDetails({ data, onSave, onRemove, onDelete, onClo
         <label className="ag-field">Module<input className="ag-in" autoComplete="off" maxLength={120} value={module} onChange={edit(setModule)} placeholder="Optional" /></label>
         <label className="ag-field">Due date<input className="ag-in" type="date" value={due} onChange={edit(setDue)} /></label>
       </div>
-      <fieldset className="ag-set">
+      {/* onMarks: sections have a form of their own, opened from the brief. Until the database is ready the real app edits them here. */}
+      {onMarks ? <div className="ag-set"><b className="ag-set-h">Sections and marks</b>
+        <button type="button" className="ag-act ag-btn ag-tomarks" onClick={onMarks}><span>{!data.sections.length ? 'Add your sections' : (data.sections.length === 1 ? '1 section' : `${data.sections.length} sections`) + (totalMarks(data.sections) ? `, ${marksText(totalMarks(data.sections))}` : '')}</span><OpenArrow /></button>
+      </div> : <fieldset className="ag-set">
         <legend>Sections and marks</legend>
         {sections.length === 0 && <p className="ag-small">Split the work into parts, like Valuation for 40 marks.</p>}
         {sections.map(s => (
@@ -49,7 +53,7 @@ export default function ProjectDetails({ data, onSave, onRemove, onDelete, onClo
           </div>
         ))}
         <button type="button" className="ag-act ag-btn ag-add-section" onClick={() => setSections(l => [...l, blank()])}><Plus />Add a section</button>
-      </fieldset>
+      </fieldset>}
       {members.length > 1 && (
         <fieldset className="ag-set">
           <legend>People</legend>

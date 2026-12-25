@@ -15,6 +15,7 @@ export default function TaskPanel({ task, data, namer, nudged, onClose, onMove, 
   const owner = namer.member(task.owner_id)
   const mine = task.owner_id === me
   const late = daysLate(task) > 0
+  const noBrief = data.shelves && !files.some(f => f.kind === 'brief')
   const step = task.col === 'todo' ? 1 : task.col === 'doing' ? 2 : 3
   const myFiles = files.filter(f => f.task_id === task.id)
   const idea = ideas.find(i => i.task_id === task.id)
@@ -26,11 +27,12 @@ export default function TaskPanel({ task, data, namer, nudged, onClose, onMove, 
   const rows = [
     ['Who', namer.short(task.owner_id)],
     ['Due', task.due_on ? dayLabel(task.due_on) + (late ? ', late' : '') : 'Not set', late],
+    task.col === 'done' && task.done_by && ['Marked done by', `${namer.short(task.done_by)}, ${dayLabel(task.done_on)}`],
     section?.marks != null && ['Marks', `Part of ${section.marks} for ${section.name.toLowerCase()}`],
   ].filter(Boolean)
 
   const steps = [
-    { t: 'Read the brief', s: 'See what a First looks like' + (section ? ' for ' + section.name.toLowerCase() : '') + '.', b: 'Open brief', tint: 'rose', go: () => onLink('brief') },
+    noBrief ? { t: 'Read the brief', s: 'Nobody’s added it yet.', b: 'Add the brief', tint: 'rose', wanting: true, go: () => onLink('brief') } : { t: 'Read the brief', s: 'See what a First looks like' + (section ? ' for ' + section.name.toLowerCase() : '') + '.', b: 'Open brief', tint: 'rose', go: () => onLink('brief') },
     {
       t: 'Start the work', tint: 'amber',
       s: task.col === 'todo' ? 'Start it so everyone knows you’re on it.' : task.col === 'doing' ? (mine ? 'You’re' : ownerName + ' is') + ' on this one.' : 'All finished.',
@@ -84,7 +86,7 @@ export default function TaskPanel({ task, data, namer, nudged, onClose, onMove, 
             <div key={s.t}>
               {i > 0 && <Squiggle />}
               <div className="ag-step">
-                <span className={'ag-step-n' + (i === step ? ' now' : '')} aria-hidden="true">{i === 0 || i < step ? '✓' : i + 1}</span>
+                <span className={'ag-step-n' + (i === step ? ' now' : '')} aria-hidden="true">{!s.wanting && (i === 0 || i < step) ? '✓' : i + 1}</span>
                 <span className="ag-step-txt"><b>{s.t}</b><span>{s.s}</span></span>
                 {!s.b ? <span className="ag-wait">{s.wait}</span> : <button type="button" className={'ag-step-btn ag-btn ' + (i === step ? 'now' : 'tint-' + s.tint)} disabled={s.done} onClick={s.go}>{s.b}</button>}
               </div>

@@ -21,6 +21,7 @@ export function sizeLabel(bytes) { return bytes < 1e6 ? Math.max(1, Math.round(b
 
 // Why this file can't be added, or '' if it can.
 export function fileProblem(file) {
+  if (/\.(mp4|mov|m4v|avi|mkv|webm|wmv)$/i.test(file.name)) return 'Videos can’t be uploaded here. Share a link to it in Our work instead'
   if (file.size > MAX) return `${file.name} is too big. Files can be up to 25 MB. You could share a link to it instead`
   if (!file.size) return `${file.name} is empty`
   if (!typeOf(file.name)) return 'That kind of file can’t be added. Try a document, slides, a spreadsheet, a PDF, a picture or a zip'

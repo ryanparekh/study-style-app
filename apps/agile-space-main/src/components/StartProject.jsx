@@ -28,7 +28,7 @@ export default function StartProject({ onCreate, onInvite, onCancel }) {
   return (
     <form className="ag-form" onSubmit={submit} noValidate>
       {mode === 'start' ? <>
-        <label className="ag-field">Project name<input className="ag-in" key="name" data-autofocus autoComplete="off" maxLength={120} value={name} onChange={edit(setName)} placeholder="Rightmove pitch" /></label>
+        <label className="ag-field">Project name<input className="ag-in" key="name" data-autofocus autoComplete="off" maxLength={120} value={name} onChange={edit(setName)} placeholder="Group presentation" /></label>
         <label className="ag-field">Module<input className="ag-in" autoComplete="off" maxLength={120} value={module} onChange={edit(setModule)} placeholder="Optional" /></label>
         <label className="ag-field">Due date<input className="ag-in" type="date" value={due} onChange={edit(setDue)} /></label>
       </> : (

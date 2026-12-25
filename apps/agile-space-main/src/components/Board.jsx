@@ -17,14 +17,17 @@ function Face({ task: t, namer, section }) {
 
 // Three columns. Cards drag between columns and into an order (see useCardDrag). Every move between columns also
 // works from the task panel, and Alt with an arrow key moves the focused card.
-export default function Board({ tasks, found, sections, links, namer, q, litId, landId, openId, onOpen, onAdd, onPlace, onLink, onEditLink }) {
+export default function Board({ tasks, found, sections, links, namer, q, litId, landId, openId, onOpen, onAdd, onPlace, onLink, onEditLink, notes, person }) {
   const { root, ghost, drag, onPointerDown, wasDrag } = useCardDrag(onPlace)
+  // person: only their tasks are showing (`found`), soonest due first, so cards move between columns but keep that order.
+  // notes: where each button has got to, like "100 marks". Without them (the real app, for now) the old link and pencil show.
   const sectionName = id => sections.find(s => s.id === id)?.name || ''
   const held = drag && tasks.find(t => t.id === drag.id)
 
   function onKey(e, t, cards) {
     if (!e.altKey || !e.key.startsWith('Arrow')) return
     e.preventDefault()
+    setTimeout(() => root.current?.querySelector(`[data-card="${t.id}"] .ag-card-btn`)?.focus(), 30) // it may be drawn again in another column
     const i = cards.findIndex(c => c.id === t.id)
     if (e.key === 'ArrowUp' && i > 0) onPlace(t.id, t.col, cards[i - 1].id)
     if (e.key === 'ArrowDown' && i < cards.length - 1) onPlace(t.id, t.col, cards[i + 2]?.id || null)
@@ -38,15 +41,16 @@ export default function Board({ tasks, found, sections, links, namer, q, litId, 
       {COLS.map(col => {
         const all = tasks.filter(t => t.col === col).sort(byPosition)
         const cards = all.filter(t => found.includes(t))
+        if (person) cards.sort((a, b) => (a.due_on || '9999').localeCompare(b.due_on || '9999'))
         const link = COL_LINK[col]
         const gap = drag?.col === col && <div className="ag-gap" style={{ height: drag.h }} aria-hidden="true" />
         const showing = cards.filter(t => t.id !== drag?.id)
         return (
           <section key={col} data-col={col} aria-label={COL_LABEL[col]} className={'ag-col' + (drag?.col === col ? ' over' : '')}>
-            <h2 className="ag-col-h">{COL_LABEL[col]}<span className="n">{all.length}</span></h2>
+            <h2 className="ag-col-h">{COL_LABEL[col]}<span className="n">{(person ? cards : all).length}</span></h2>
             <div className={`ag-linkrow tint-${link.tint}`}>
-              <button type="button" className="ag-link" onClick={() => onLink(link.slot)}>{link.label}{!links[link.slot] && <span className="sr-only">, not added yet</span>}<OpenArrow /></button>
-              {links[link.slot] && !links[link.slot].list && <button type="button" className="ag-link-edit" aria-label={`Change ${link.label.toLowerCase()}`} title="Change" onClick={() => onEditLink(link.slot)}><Pencil /></button>}
+              {notes ? <button type="button" className={'ag-link' + (notes.done && col === 'done' ? ' handed' : '')} onClick={() => onLink(link.slot)}>{link.label}<span className="bn">{notes[link.slot]}</span><OpenArrow /></button> : <><button type="button" className="ag-link" onClick={() => onLink(link.slot)}>{link.label}{!links[link.slot] && <span className="sr-only">, not added yet</span>}<OpenArrow /></button>
+              {links[link.slot] && <button type="button" className="ag-link-edit" aria-label={`Change ${link.label.toLowerCase()}`} title="Change" onClick={() => onEditLink(link.slot)}><Pencil /></button>}</>}
             </div>
             <div className={'ag-scroll' + (col === 'todo' ? ' fit' : '')}>
               {cards.map(t => {
@@ -63,7 +67,7 @@ export default function Board({ tasks, found, sections, links, namer, q, litId, 
                 )
               })}
               {gap && !drag.before && gap}
-              {showing.length === 0 && !gap && (q.trim() || col !== 'todo') && <p className="ag-empty">{q.trim() ? 'No matches' : 'Drop a card here'}</p>}
+              {showing.length === 0 && !gap && (q.trim() || person || col !== 'todo') && <p className="ag-empty">{q.trim() ? 'No matches' : person ? 'Nothing here' : 'Drop a card here'}</p>}
             </div>
             {col === 'todo' && <button type="button" className="ag-newtask" aria-label="Add a task" onClick={onAdd}><span aria-hidden="true">+</span>Task</button>}
           </section>

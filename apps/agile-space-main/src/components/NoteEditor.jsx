@@ -12,7 +12,8 @@ const filled = content => (content?.content?.length ? content : EMPTY)
 const STATE = { saved: 'Saved', saving: 'Saving…', offline: 'Not connected. Your writing is kept on this device', toobig: 'This is too long to save. Move some of it into a new note', conflict: 'Not saved yet', gone: 'Not saved' }
 
 // Notes and ideas are written here, in a panel or filling the page. They save as you type (see useDoc).
-export default function NoteEditor({ kind, id, item, head, full, me, groupId, groupName, boards, namer, actions, say, onSaved, boardFrame, onOpenBoard, onDelete, onFull, onClose }) {
+// only: why it can't be changed by you, like "Only Leo can change this". Then it is only to read.
+export default function NoteEditor({ kind, id, item, head, only, full, me, groupId, groupName, boards, namer, actions, say, onSaved, boardFrame, onOpenBoard, onDelete, onFull, onClose }) {
   const [title, setTitle] = useState(item?.title || '')
   const [menu, setMenu] = useState(false)
   const [broken, setBroken] = useState(false) // made by something newer than this page: show it, but don't edit it
@@ -35,7 +36,7 @@ export default function NoteEditor({ kind, id, item, head, full, me, groupId, gr
 
   const setAll = row => { now.current.title = row.title; setTitle(row.title); editor.commands.setContent(filled(row.content), { emitUpdate: false }) }
   const stopped = doc.state === 'conflict' || doc.state === 'gone'
-  useEffect(() => { editor.setEditable(!stopped && !broken, false) }, [editor, stopped, broken])
+  useEffect(() => { editor.setEditable(!stopped && !broken && !only, false) }, [editor, stopped, broken, only])
 
   // A teammate's newer version appears by itself, as long as there is nothing of yours it would replace.
   useEffect(() => {
@@ -136,13 +137,13 @@ export default function NoteEditor({ kind, id, item, head, full, me, groupId, gr
   const more = on.table
     ? [['Add a row', c => c.addRowAfter()], ['Add a column', c => c.addColumnAfter()], ['Remove this row', c => c.deleteRow()], ['Remove this column', c => c.deleteColumn()], ['Remove table', c => c.deleteTable()]]
     : [['Add a table', c => c.insertTable({ rows: 3, cols: 3, withHeaderRow: true })]]
-  const locked = stopped || broken || busy || !!live // while drawing, the sketch covers the writing
+  const locked = stopped || broken || !!only || busy || !!live // while drawing, the sketch covers the writing
   const inTable = on.table // boards can't go inside a table cell
 
   const inner = <>
     <div className="ag-note-tb">
       <span className="ag-note-head">{full ? <button type="button" className="ag-textlink" onClick={close}>Back to {groupName}</button> : head}</span>
-      <div className="ag-tools" role="toolbar" aria-label={`${kind === 'idea' ? 'Idea' : 'Note'} tools`} onMouseDown={e => { if (e.target.closest('button')) e.preventDefault() }}>
+      {!only && <div className="ag-tools" role="toolbar" aria-label={`${kind === 'idea' ? 'Idea' : 'Note'} tools`} onMouseDown={e => { if (e.target.closest('button')) e.preventDefault() }}>
         <button ref={menuBtn} type="button" className={'ag-tool aa' + (menu ? ' on' : '')} aria-label="Text style" aria-haspopup="menu" aria-expanded={menu} disabled={locked} onClick={e => { setMenu(m => !m); if (e.detail === 0) setTimeout(() => menuBtn.current.parentElement.querySelector('.ag-styles button')?.focus(), 0) }}>Aa<Chevron /></button>
         <button type="button" className="ag-tool" aria-pressed={on.bullets} disabled={locked} onClick={run(c => c.toggleBulletList())}><Icon name="bullets" size={20} width={2} />Bullets</button>
         <button type="button" className="ag-tool" aria-pressed={on.checks} disabled={locked} onClick={run(c => c.toggleTaskList())}><Icon name="checklist" size={20} width={2} />Checklist</button>
@@ -161,7 +162,7 @@ export default function NoteEditor({ kind, id, item, head, full, me, groupId, gr
             {more.map(([name, go]) => <button key={name} type="button" role="menuitem" onClick={run(go)}>{name}</button>)}
           </div>
         </>}
-      </div>
+      </div>}
       <span className="ag-note-end">
         <button type="button" className="ag-x" onClick={async () => { if (!await putDown()) say(KEPT); else if (doc.version() !== null || await doc.save()) onFull(!full); else say('Write something first') }} aria-label={full ? 'Show in a panel' : 'Open as a full page'} title={full ? 'Show in a panel' : 'Open as a full page'}>{full ? <Shrink /> : <Expand />}</button>
         <button type="button" className="ag-x" onClick={close} aria-label="Close"><Cross /></button>
@@ -187,15 +188,15 @@ export default function NoteEditor({ kind, id, item, head, full, me, groupId, gr
       const last = editor.state.doc.lastChild
       if (last && last.type.name !== 'paragraph' && !last.isTextblock) editor.chain().insertContentAt(editor.state.doc.content.size, { type: 'paragraph' }).focus('end').run(); else editor.commands.focus('end')
     }}>
-      <input className="ag-note-title" data-autofocus={item ? undefined : true} autoComplete="off" aria-label="Title" placeholder="Title" maxLength={200} readOnly={stopped || broken} value={title}
+      <input className="ag-note-title" data-autofocus={item ? undefined : true} autoComplete="off" aria-label="Title" placeholder="Title" maxLength={200} readOnly={stopped || broken || !!only} value={title}
         onChange={e => { setTitle(e.target.value); now.current.title = e.target.value; doc.changed() }}
         onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); editor.commands.setTextSelection(0); editor.view.focus() } }} />
-      {broken ? <><p className="ag-small">This was written in a newer version. Refresh the page to edit it.</p><DocView doc={item?.content} /></> : <EditorContent editor={editor} />}
+      {only ? <DocView doc={item?.content} /> : broken ? <><p className="ag-small">This was written in a newer version. Refresh the page to edit it.</p><DocView doc={item?.content} /></> : <EditorContent editor={editor} />}
     </div></div>
     <div className="ag-note-foot">
       {onDelete && <button type="button" className="ag-textlink red ag-left" onClick={() => onDelete(() => doc.forget())}>Delete</button>}
-      <span role="status" className={['offline', 'toobig', 'conflict', 'gone'].includes(doc.state) ? 'warn' : ''}>{!item && doc.version() === null && doc.state === 'saved' ? 'Saves as you write' : STATE[doc.state]}</span>
-      <button type="button" className="ag-cta" disabled={busy} onClick={close}>Save</button>
+      <span role="status" className={['offline', 'toobig', 'conflict', 'gone'].includes(doc.state) ? 'warn' : ''}>{only || (!item && doc.version() === null && doc.state === 'saved' ? 'Saves as you write' : STATE[doc.state])}</span>
+      <button type="button" className="ag-cta" disabled={busy} onClick={close}>{only ? 'Done' : 'Save'}</button>
     </div>
   </>
 

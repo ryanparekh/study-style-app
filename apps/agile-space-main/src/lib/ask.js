@@ -1,5 +1,5 @@
 // Ask the group: working out where a poll, idea or request for help has got to.
-import { todayISO } from './dates.js'
+import { clockLabel, dayLabel, todayISO } from './dates.js'
 
 // A poll is open until everyone has voted, its day has passed, or the person who asked closes it. Then it is decided, a tie,
 // or nobody voted. Only votes from people still in the group count.
@@ -11,10 +11,13 @@ export function pollState(poll, members) {
   const leaders = top ? poll.choices.filter(c => count(c.id) === top) : []
   const closed = !!poll.closed_at || (!!poll.closes_on && poll.closes_on < todayISO())
   const winner = closed ? poll.choices.find(c => c.id === poll.winner_id) || (leaders.length === 1 ? leaders[0] : null) : null
-  return { votes: votes.length, count, top, leaders, winner, state: !closed ? 'open' : winner ? 'decided' : leaders.length ? 'tie' : 'none' }
+  return { votes: new Set(votes.map(v => v.user_id)).size, count, top, leaders, winner, state: !closed ? 'open' : winner ? 'decided' : leaders.length ? 'tie' : 'none' }
 }
 // Closing a poll, breaking a tie and so on are for whoever asked. If they have left, the project's owner does it instead.
 export function askerOf(x, members) { return members.some(m => m.user_id === x.created_by) ? x.created_by : members.find(m => m.role === 'owner')?.user_id }
+// A poll for finding a time (poll.times): people tick every time they can do, and names show beside each one.
+export const canDo = (poll, choice, members) => members.filter(m => poll.votes.some(v => v.user_id === m.user_id && v.choice_id === choice)).map(m => m.user_id)
+export const slotLabel = s => `${dayLabel(s.date)}, ${clockLabel(s.time)}`
 export const myVote = (poll, me) => poll.votes.find(v => v.user_id === me)?.choice_id || null
 
 const finished = (kind, x, members) => (kind === 'poll' ? pollState(x, members).state === 'decided' : kind === 'help' ? !!x.sorted_at : !!x.task_id)

@@ -13,7 +13,9 @@ npm run dev            # http://localhost:5178
 ```
 
 - **Preview with sample data:** open <http://localhost:5178/?mock>. This shows the design's sample project ("Rightmove pitch"). Nothing is saved, and "today" is fixed at Mon 11 Jan 2027 so the sample looks as designed. `?mock` only exists on the dev server, never in the built site.
-- **Open a particular screen:** add `&view=` with `board`, `huddle`, `task`, `note`, `file` or `people` (the six frames in `design/`), or `start`, `projects`, `details`, `invite`, `ask-states` (every way a poll, idea or request can look) or `board-files` (a brief and some work already added). For the invite page use `&invite=` with `ok`, `full`, `expired`, `cancelled` or `unknown`.
+- **Open a particular screen:** add `&view=` with `board`, `huddle`, `task`, `note`, `file` or `people` (the six frames in `design/`), or `start`, `projects`, `details`, `invite`, `ask-states` (every way a poll, idea or request can look), `marks`, `map`, `work`, `hand-in`, `checklist` (the three Board buttons), `meetings` (one that has gone, one that was moved, and a poll for finding a time), `empty` (a project with nothing in it) or `handed-in`. For the invite page use `&invite=` with `ok`, `full`, `expired`, `cancelled` or `unknown`.
+- **Be someone else:** add `&as=` with `jas`, `maya`, `tom`, `priya` or `leo` to see the sample as they would. Ryan owns the project, so this is how to check what members can't do.
+- **Only in the preview so far** (`data.shelves` in the code; the real app gets them once the database can hold them): the three Board buttons, My tasks and tapping a person, sharing out someone's tasks, opening a meeting to see who's coming, asking again when it moves, polls for finding a time, who marked a task done, who changed a note last, ideas only their writer can edit, and choosing where tasks go when a section is removed.
 - **Real data:** <http://localhost:5178> without `?mock`. Settings come from this folder's `.env.local` (copy `.env.example`; it is git-ignored) or, if there isn't one, from `apps/studystyle/.env.local`. Only the Supabase URL and the anon key reach the browser.
 - **Addresses:** `?project=<id>` opens a project and `?invite=<code>` opens an invite. Inside a project, `&note=<id>` or `&idea=<id>` opens one, and `&full=1` makes it fill the page. All of them survive signing in.
 - **Ask the group:** one column for polls, ideas and requests for help. A poll is decided when everyone has voted, when its day has passed (UK date), or when whoever asked closes it; the rules live in `007_ask_the_group.sql`, and `src/lib/ask.js` works out what each card shows. If whoever asked has left, the project's owner can close, reopen and break ties. Finished cards go to the bottom the next time the project loads. An idea with more than plain text (a sketch, a checklist) opens in the note editor instead of the form.
@@ -51,6 +53,7 @@ Agile Space and Whiteboard share the StudyStyle Supabase project. The files are 
 Then check the rules, from this folder:
 
 ```sh
+node tests/check_handin.mjs            # the marks map and hand-in checklist rules; needs no database
 python3 tests/check_permissions.py
 node tests/check_live_updates.mjs      # after 006 and 007
 ```

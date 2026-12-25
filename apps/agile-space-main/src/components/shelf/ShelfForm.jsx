@@ -2,12 +2,13 @@
 // the Huddle's Files. The brief is one thing; Our work is as many as the group likes.
 import { useState } from 'react'
 import { PictureForm } from '../meeting/parts.jsx'
-import { Cross, Icon, UploadMark } from '../icons.jsx'
+import { Check, Cross, Icon, UploadMark } from '../icons.jsx'
 import { ACCEPT, fileProblem, sizeLabel } from '../../lib/files.js'
-import { kindName, kindOf, linkName, siteOf, webLink } from '../../lib/links.js'
+import { appName, kindName, kindOf, linkName, siteOf, webLink } from '../../lib/links.js'
 import brief from './brief.svg'
 import work from './work.svg'
 import './shelf.css'
+import './board-buttons.css'
 
 const SHELF = {
   brief: { name: 'Assignment brief', picture: brief, drop: 'Drop the brief here', add: 'Add the brief', swap: 'Drop a new one to replace it', none: 'Choose the brief or paste a link to it first.', hint: 'A PDF or Word file, up to 25 MB', eg: 'Paste a link, like one from Moodle' },
@@ -19,18 +20,20 @@ const about = f => (f.url ? `${kindName(f)}, ${siteOf(f.url)}` : `${kindName(f)}
 // A small coloured page, so slides, spreadsheets and documents can be told apart at a glance.
 export const KindMark = ({ file }) => <span className={'sh-mark ' + kindOf(file)} aria-hidden="true"><Icon name={kindOf(file) === 'link' ? 'link' : 'file'} size={17} width={2.1} /></span>
 
-function Row({ file, title, onOpen, onRemove }) {
-  const text = <><KindMark file={file} /><span className="sh-row-t"><b>{title}</b><span>{about(file)}</span></span></>
+// line: what it says under the name. onFinal is for Our work: one version of each thing is the one to hand in.
+function Row({ file, title, line = about(file), onOpen, onRemove, onFinal }) {
+  const text = <><KindMark file={file} /><span className="sh-row-t"><b>{title}</b><span>{line}</span></span></>
   return (
     <li className="sh-row">
-      {onOpen ? <button type="button" className="sh-open" onClick={onOpen} aria-label={`Open ${title}, ${about(file)}`}>{text}<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 14L14 6M7 6h7v7" /></svg></button> : <div className="sh-open">{text}</div>}
+      {onOpen ? <button type="button" className="sh-open" onClick={onOpen} aria-label={`Open ${title}, ${line}`}>{text}{!onFinal && <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 14L14 6M7 6h7v7" /></svg>}</button> : <div className="sh-open">{text}</div>}
+      {onFinal && <button type="button" className="ag-act ag-btn sh-final" aria-pressed={!!file.final} aria-label={`${title}: ${file.final ? 'final version' : 'mark as final'}`} onClick={() => onFinal(file, !file.final)}>{file.final && <Check size={14} width={3.4} />}{file.final ? 'Final' : 'Mark as final'}</button>}
       {onRemove && <button type="button" className="sh-x" onClick={onRemove} aria-label={`Leave out ${title}`}><Cross /></button>}
     </li>
   )
 }
 
-// have: what is already there. onSave([{ file } or { url, label }], onProgress).
-export default function ShelfForm({ shelf, have, namer, me, onSave, onOpen, onDelete, onClose }) {
+// have: what is already there. onSave([{ file } or { url, label }], onProgress). onSkip: add the marks without the brief.
+export default function ShelfForm({ shelf, have, namer, me, onSave, onFinal, onSkip, onOpen, onDelete, onClose }) {
   const S = SHELF[shelf], many = shelf === 'work', now = many ? null : have[0]
   const [picked, setPicked] = useState([]) // files chosen but not added yet
   const [link, setLink] = useState('')
@@ -80,8 +83,8 @@ export default function ShelfForm({ shelf, have, namer, me, onSave, onOpen, onDe
     <PictureForm kind={'shelf-' + shelf} picture={S.picture} label={S.name} head={S.name} card={card} err={err} busy={busy !== null} onClose={onClose} onSubmit={submit}
       onDelete={onDelete} cta={busy !== null ? (busy > 0 ? `Uploading ${Math.round(busy * 100)}%` : 'Saving…') : now ? 'Replace it' : S.add}>
       {have.length > 0 && (
-        <div className="sh-have"><h3>{many ? (`${have.length} added so far`) : `Added by ${now.created_by === me ? 'you' : namer.first(now.created_by)}`}</h3>
-          <ul className="sh-list">{have.map(f => <Row key={f.id} file={f} title={many ? f.label : f.file_name || siteOf(f.url)} onOpen={() => onOpen(f)} />)}</ul></div>
+        <div className="sh-have">{!many && <h3>Added by {now.created_by === me ? 'you' : namer.first(now.created_by)}</h3>}
+          <ul className="sh-list">{have.map(f => <Row key={f.id} file={f} title={many ? f.label : f.file_name || siteOf(f.url)} onOpen={() => onOpen(f)} {...(many ? { onFinal, line: `${appName(f)}, from ${f.created_by === me ? 'you' : namer.first(f.created_by)}` } : {})} />)}</ul></div>
       )}
       {picked.length > 0 && (
         <div className="sh-have"><h3>Ready to add</h3>
@@ -94,6 +97,7 @@ export default function ShelfForm({ shelf, have, namer, me, onSave, onOpen, onDe
           {many && url && <label className="ag-field">What is it?<input className="ag-in" autoComplete="off" maxLength={200} disabled={busy !== null} value={name} onChange={e => setName(e.target.value)} placeholder={linkName(url)} /></label>}
         </div>
       )}
+      {onSkip && busy === null && <button type="button" className="hd-else sh-skip" onClick={onSkip}>Add the marks without it</button>}
       {busy > 0 && <span className="ag-prog-track wide" role="progressbar" aria-label="Uploading" aria-valuenow={Math.round(busy * 100)}><span className="ag-prog-fill" style={{ width: busy * 100 + '%' }} /></span>}
     </PictureForm>
   )

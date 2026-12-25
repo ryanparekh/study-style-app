@@ -22,6 +22,13 @@ export function kindOf({ file_name, url }) {
   const ext = (file_name || '').split('.').pop().toLowerCase()
   return Object.keys(EXT).find(k => EXT[k].split(' ').includes(ext)) || 'file'
 }
+// The app it was made in, which is what students call it: PowerPoint, Google Docs, Word.
+const APP = { doc: 'docx? docm', slides: 'pptx? pptm', sheet: 'xlsx? xlsm' }, MADE = { doc: 'Word', slides: 'PowerPoint', sheet: 'Excel' }, GOOGLE = { doc: 'Google Docs', slides: 'Google Slides', sheet: 'Google Sheets' }
+export function appName(f) {
+  const kind = kindOf(f)
+  if (f.url) return kind === 'link' ? siteOf(f.url) : /docs\.google\.com/.test(f.url) ? GOOGLE[kind] : MADE[kind]
+  return APP[kind] && new RegExp(`\\.(${APP[kind].replace(' ', '|')})$`, 'i').test(f.file_name) ? MADE[kind] : KIND[kind]
+}
 export const kindName = f => KIND[kindOf(f)]
 export const siteOf = url => new URL(url).hostname.replace(/^www\./, '')
 // What to call a pasted link until someone gives it a name.
