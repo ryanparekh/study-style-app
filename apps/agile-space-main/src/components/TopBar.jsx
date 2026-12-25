@@ -1,9 +1,7 @@
 import { SearchMark, StudyStyleMark } from './icons.jsx'
 import PeopleMenu from './PeopleMenu.jsx'
 import { dayLabel, todayISO } from '../lib/dates.js'
-
-// Where the StudyStyle mark goes: the shared home screen that lists every app.
-const HOME = import.meta.env.VITE_STUDYSTYLE_SIGNIN_URL || '/signin/'
+import { HOME } from '../lib/signin.js'
 
 export default function TopBar({ q, setQ, people, meId, group, tasks, onInvite, peopleOpen }) {
   return (

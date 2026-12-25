@@ -11,7 +11,12 @@ import { fileURLToPath } from 'node:url'
 // Dev only: serve the built StudyStyle sign-in page at /signin/ on this same address, so
 // sign-in and Agile Space share one origin (and one session), as they do on the real site.
 // Build the sign-in page first:  npm --prefix ../studystyle run build
-const SIGNIN_DIST = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../studystyle/dist')
+const HERE = path.dirname(fileURLToPath(import.meta.url))
+const SIGNIN_DIST = path.resolve(HERE, '../studystyle/dist')
+
+// Settings come from this folder's .env.local. Without one, use the sign-in page's: every StudyStyle
+// app shares one Supabase project, and that file holds only the two public values.
+const ENV_DIR = fs.existsSync(path.join(HERE, '.env.local')) ? HERE : path.resolve(HERE, '../studystyle')
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.webp': 'image/webp', '.png': 'image/png', '.json': 'application/json' }
 const serveSignin = {
   name: 'serve-signin-dev',
@@ -32,6 +37,7 @@ const serveSignin = {
 export default defineConfig({
   base: './',
   plugins: [react(), serveSignin],
+  envDir: ENV_DIR,
   envPrefix: ['VITE_', 'SUPABASE_URL', 'SUPABASE_ANON_KEY'],
   server: { port: 5178, strictPort: true },
 })

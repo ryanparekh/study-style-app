@@ -7,8 +7,15 @@ let n = 100
 const nid = prefix => `${prefix}${++n}`
 const wait = () => new Promise(r => setTimeout(r, 120))
 
-export function useMockProject() {
-  const [data, setData] = useState(sampleProject)
+// The sample project is full; any other project starts empty with just you in it.
+function begin(group) {
+  const sample = sampleProject()
+  if (group.id === sample.group.id) return sample
+  return { ...sample, group: { ...group, created_by: sample.me }, members: sample.members.slice(0, 1), sections: [], tasks: [], meetings: [], ideas: [], notes: [], files: [] }
+}
+
+export function useMockProject(group) {
+  const [data, setData] = useState(() => begin(group))
   const ref = useRef(data)
   ref.current = data
 
@@ -64,7 +71,16 @@ export function useMockProject() {
       await wait()
     },
     async nudge() { await wait() },
+    async saveDetails(fields, sections) {
+      await wait()
+      update(d => ({ ...d, group: { ...d.group, ...fields }, sections: sections.map(s => ({ ...s, id: s.id || nid('s') })) }))
+    },
+    async removeMember(id) {
+      await wait()
+      update(d => ({ ...d, members: d.members.filter(m => m.user_id !== id),
+        tasks: d.tasks.map(t => ({ ...t, owner_id: t.owner_id === id ? null : t.owner_id, checker_id: t.checker_id === id ? null : t.checker_id })) }))
+    },
   }), [update])
 
-  return { data, actions, sync: 'synced' }
+  return { data, status: 'ready', actions, sync: 'synced', reload: () => {} }
 }

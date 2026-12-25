@@ -1,0 +1,97 @@
+// Every database call Agile Space makes. Components never talk to Supabase themselves.
+// What a student may see or change is decided by the database rules (supabase/migrations), not here.
+import { supabase } from './supabase.js'
+
+const ok = ({ data, error }) => { if (error) throw error; return data }
+// The rules hide rows rather than complain, so "nothing changed" has to be treated as a failure.
+const changed = res => { const rows = ok(res); if (!rows?.length) throw new Error('Nothing was changed'); return rows }
+
+// ---------------------------------------------------------------- projects
+export const listGroups = async () => ok(await supabase.from('agile_groups').select('id, name, module, due_on').order('created_at'))
+export const createGroup = async ({ name, module, due_on }) => ok(await supabase.rpc('agile_create_group', { p_name: name, p_module: module || null, p_due_on: due_on || null }))
+export const updateGroup = async (id, fields) => { changed(await supabase.from('agile_groups').update(fields).eq('id', id).select('id')) }
+
+// Everything in one project, or null if it doesn't exist or isn't yours (the two look the same on purpose).
+export async function loadProject(id, me) {
+  const all = (table, order) => supabase.from(table).select('*').eq('group_id', id).order(order)
+  const [group, members, people, sections, tasks, links, meetings, replies, ideas, likes, notes, files, nudges] = (await Promise.all([
+    supabase.from('agile_groups').select('*').eq('id', id).maybeSingle(),
+    all('agile_members', 'joined_at'), supabase.rpc('agile_people', { p_group: id }), all('agile_sections', 'position'), all('agile_tasks', 'position'),
+    all('agile_links', 'slot'), all('agile_meetings', 'meets_on'), all('agile_meeting_replies', 'meeting_id'), all('agile_ideas', 'created_at'),
+    all('agile_idea_likes', 'idea_id'), all('agile_notes', 'created_at'), all('agile_files', 'created_at'), all('agile_nudges', 'created_at'),
+  ])).map(ok)
+  if (!group || !members.some(m => m.user_id === me)) return null
+  const names = new Map(people.map(p => [p.user_id, p.full_name]))
+  return {
+    me, group, sections, tasks, notes, files, nudges,
+    members: members.map(m => ({ ...m, full_name: names.get(m.user_id) || '' })),
+    links: Object.fromEntries(links.map(l => [l.slot, l])),
+    meetings: meetings.map(m => ({ ...m, date: m.meets_on, time: (m.meets_at || '').slice(0, 5), replies: Object.fromEntries(replies.filter(r => r.meeting_id === m.id).map(r => [r.user_id, r.reply])) })),
+    ideas: ideas.map(i => ({ ...i, likes: likes.filter(l => l.idea_id === i.id).map(l => l.user_id) })),
+  }
+}
+
+// Sections: add the new ones, change the edited ones, remove the ones taken out.
+export async function saveSections(groupId, before, after) {
+  const keep = new Set(after.map(s => s.id).filter(Boolean))
+  const gone = before.filter(s => !keep.has(s.id)).map(s => s.id)
+  if (gone.length) changed(await supabase.from('agile_sections').delete().in('id', gone).select('id'))
+  for (const [position, s] of after.entries()) {
+    const old = before.find(x => x.id === s.id)
+    if (!old) ok(await supabase.from('agile_sections').insert({ group_id: groupId, name: s.name, marks: s.marks, position }))
+    else if (old.name !== s.name || old.marks !== s.marks || old.position !== position) changed(await supabase.from('agile_sections').update({ name: s.name, marks: s.marks, position }).eq('id', s.id).select('id'))
+  }
+}
+
+// Stored files don't disappear with the project, so they are cleared first, while we still have permission.
+async function emptyFolder(bucket, folder) {
+  const store = supabase.storage.from(bucket)
+  for (;;) {
+    const items = ok(await store.list(folder, { limit: 100 }))
+    if (!items.length) return
+    const files = items.filter(i => i.id).map(i => `${folder}/${i.name}`)
+    for (const dir of items.filter(i => !i.id)) await emptyFolder(bucket, `${folder}/${dir.name}`)
+    if (files.length && !ok(await store.remove(files)).length) throw new Error('Could not remove the files')
+  }
+}
+export const countBoards = async groupId => {
+  const { count, error } = await supabase.from('whiteboards').select('id', { count: 'exact', head: true }).eq('group_id', groupId)
+  if (error) throw error
+  return count
+}
+export async function deleteGroup(id) {
+  const boards = ok(await supabase.from('whiteboards').select('id').eq('group_id', id))
+  await emptyFolder('agile-files', id)
+  for (const b of boards) await emptyFolder('whiteboard-files', b.id)
+  changed(await supabase.from('agile_groups').delete().eq('id', id).select('id'))
+}
+
+// ---------------------------------------------------------------- people and invites
+export const removeMember = async (groupId, userId) => { changed(await supabase.from('agile_members').delete().eq('group_id', groupId).eq('user_id', userId).select('user_id')) }
+// The newest link that still works, or null.
+export const currentInvite = async groupId => ok(await supabase.from('agile_invites').select('id, code, expires_at').eq('group_id', groupId).eq('cancelled', false)
+  .gt('expires_at', new Date().toISOString()).order('expires_at', { ascending: false }).limit(1))[0] || null
+export const createInvite = async groupId => ok(await supabase.from('agile_invites').insert({ group_id: groupId }).select('id, code, expires_at').single())
+export const cancelInvites = async groupId => { changed(await supabase.from('agile_invites').update({ cancelled: true }).eq('group_id', groupId).eq('cancelled', false).select('id')) }
+export const inviteInfo = async code => ok(await supabase.rpc('agile_invite_info', { p_code: code }))
+export const join = async code => ok(await supabase.rpc('agile_join', { p_code: code }))
+
+// ---------------------------------------------------------------- the Board and the Huddle
+export const moveTask = async (id, col, position) => { changed(await supabase.from('agile_tasks').update({ col, position }).eq('id', id).select('id')) }
+export const addTask = async (groupId, fields) => ok(await supabase.from('agile_tasks').insert({ group_id: groupId, ...fields }).select('id').single()).id
+export const nudge = async taskId => ok(await supabase.rpc('agile_nudge', { p_task: taskId }))
+export async function setLike(groupId, ideaId, me, on) {
+  if (on) ok(await supabase.from('agile_idea_likes').insert({ group_id: groupId, idea_id: ideaId, user_id: me }))
+  else ok(await supabase.from('agile_idea_likes').delete().eq('idea_id', ideaId).eq('user_id', me))
+}
+export async function setReply(groupId, meetingId, me, reply) {
+  if (reply) ok(await supabase.from('agile_meeting_replies').upsert({ group_id: groupId, meeting_id: meetingId, user_id: me, reply }))
+  else ok(await supabase.from('agile_meeting_replies').delete().eq('meeting_id', meetingId).eq('user_id', me))
+}
+export const ideaToTask = async ideaId => ok(await supabase.rpc('agile_idea_to_task', { p_idea: ideaId }))
+export async function saveMeeting(groupId, me, m) {
+  const row = { title: m.title, meets_on: m.date, meets_at: m.time || null, place: m.place || null }
+  if (m.id) { changed(await supabase.from('agile_meetings').update(row).eq('id', m.id).select('id')); return }
+  const { id } = ok(await supabase.from('agile_meetings').insert({ group_id: groupId, ...row }).select('id').single())
+  await setReply(groupId, id, me, 'yes')
+}

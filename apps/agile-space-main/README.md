@@ -13,8 +13,9 @@ npm run dev            # http://localhost:5178
 ```
 
 - **Preview with sample data:** open <http://localhost:5178/?mock>. This shows the design's sample project ("Rightmove pitch"). Nothing is saved, and "today" is fixed at Mon 11 Jan 2027 so the sample looks as designed. `?mock` only exists on the dev server, never in the built site.
-- **Open a particular screen:** add `&view=` with `board`, `huddle`, `task`, `note`, `file` or `people`. These match the six frames in `design/`.
-- **Real data:** copy `.env.example` to `.env.local` and fill in the values from Supabase (Project Settings → API). `.env.local` is git-ignored. Only the URL and the anon key reach the browser.
+- **Open a particular screen:** add `&view=` with `board`, `huddle`, `task`, `note`, `file` or `people` (the six frames in `design/`), or `start`, `projects`, `details` or `invite`. For the invite page use `&invite=` with `ok`, `full`, `expired`, `cancelled` or `unknown`.
+- **Real data:** <http://localhost:5178> without `?mock`. Settings come from this folder's `.env.local` (copy `.env.example`; it is git-ignored) or, if there isn't one, from `apps/studystyle/.env.local`. Only the Supabase URL and the anon key reach the browser.
+- **Addresses:** `?project=<id>` opens a project and `?invite=<code>` opens an invite. Both survive signing in.
 - **Sign-in:** signed-out visitors go to the shared StudyStyle sign-in page (`/signin/`) and come straight back. On the dev server, build that page once first: `npm --prefix ../studystyle run build`.
 
 ## On the whole site
@@ -27,8 +28,8 @@ From the repo root: `npm run apps:build`, then `npm run start:site`. Agile Space
 | --- | --- |
 | `supabase/migrations/` | The database: tables, permissions, functions, whiteboards and file storage |
 | `design/` | The finished design (source for each frame). The spec: match it, don't redesign it. |
-| `src/components/` | Screens and parts: `Workspace`, `TopBar`, `PeopleMenu`, `Board`, `TaskPanel`, `Huddle`, `NoteEditor`, forms, `Dialog`, `Toast` |
-| `src/lib/` | Everything that isn't drawing: dates, people, note content, sign-in. Database calls live here too, never in components. |
+| `src/components/` | Screens and parts: `Home` (decides what to show), `StartProject`, `JoinInvite`, `Workspace`, `ProjectMenu`, `ProjectDetails`, `TopBar`, `PeopleMenu`, `Board`, `TaskPanel`, `Huddle`, `NoteEditor`, forms, `Dialog`, `Toast` |
+| `src/lib/` | Everything that isn't drawing. `db.js` makes every database call, `useProject.js` holds the open project, `address.js` reads the page address |
 | `src/lib/mock/` | The `?mock` sample project (dev only) |
 | `src/styles/app.css` | All styles, with the design's exact values |
 
