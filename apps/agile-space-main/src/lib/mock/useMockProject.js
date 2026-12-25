@@ -11,7 +11,7 @@ const wait = () => new Promise(r => setTimeout(r, 120))
 function begin(group) {
   const sample = sampleProject()
   if (group.id === sample.group.id) return sample
-  return { ...sample, group: { ...group, created_by: sample.me }, members: sample.members.slice(0, 1), sections: [], tasks: [], meetings: [], ideas: [], notes: [], files: [], nudges: [], links: {} }
+  return { ...sample, group: { ...group, created_by: sample.me }, members: sample.members.slice(0, 1), sections: [], tasks: [], meetings: [], ideas: [], notes: [], files: [], nudges: [], boards: [], links: {} }
 }
 
 export function useMockProject(group) {
@@ -76,6 +76,15 @@ export function useMockProject(group) {
     async addFile({ file, label, task_id }, onProgress) { onProgress?.(0.5); await wait(); update(d => ({ ...d, files: [...d.files, { id: nid('f'), label, task_id, file, file_name: file.name, size: file.size, created_by: d.me }] })) },
     async updateFile(id, fields) { await wait(); update(d => ({ ...d, files: d.files.map(f => (f.id === id ? { ...f, ...fields } : f)) })) },
     async deleteFile(f) { await wait(); update(d => ({ ...d, files: d.files.filter(x => x.id !== f.id) })) },
+    async saveDoc(kind, { id, title, content }) {
+      await wait()
+      const list = kind + 's', old = ref.current[list].find(x => x.id === id)
+      const row = { likes: [], task_id: null, created_by: ref.current.me, ...old, id, title, content, updated_by: ref.current.me, version: (old?.version || 0) + 1 }
+      update(d => ({ ...d, [list]: old ? d[list].map(x => (x.id === id ? row : x)) : [...d[list], row] }))
+      return { status: 'saved', row }
+    },
+    async deleteDoc(kind, id) { await wait(); update(d => ({ ...d, [kind + 's']: d[kind + 's'].filter(x => x.id !== id) })) },
+    async createBoard(name) { await wait(); const id = nid('b'); update(d => ({ ...d, boards: [...d.boards, { id, name, picture: null, search_text: '' }] })); return id },
     async fileUrl(f) { return URL.createObjectURL(f.file || new Blob(['Sample file'], { type: 'text/plain' })) },
     async saveDetails(fields, sections) {
       await wait()

@@ -49,7 +49,7 @@ export default function Home({ api, me, onSignOut, start }) {
   }
   const last = lastProject()
   const id = address.project || (groups.some(g => g.id === last) ? last : groups[groups.length - 1].id)
-  return <Project key={id} id={id} api={api} me={me} groups={groups} welcome={welcome} onWelcomed={() => setWelcome(null)} start={start}
+  return <Project key={id} id={id} address={address} go={go} api={api} me={me} groups={groups} welcome={welcome} onWelcomed={() => setWelcome(null)} start={start}
     onOpen={open} onCreate={create} onInvite={code => go({ invite: code })} onChanged={changed} onSignOut={onSignOut} />
 }
 

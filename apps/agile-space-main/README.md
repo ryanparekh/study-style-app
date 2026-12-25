@@ -2,7 +2,7 @@
 
 Where students run a group project together: a **Board** (To do, In progress, Review, Done) and a **Huddle** (meetings, ideas, notes, files). Part of StudyStyle; it uses the shared StudyStyle sign-in and the shared Supabase project.
 
-Stack: Vite, React 19, plain CSS, `@supabase/supabase-js`. Fonts (Bricolage Grotesque, Caveat) are bundled with the app, not loaded from Google.
+Stack: Vite, React 19, plain CSS, `@supabase/supabase-js`, and Tiptap (MIT) for writing notes. Fonts (Bricolage Grotesque, Caveat) are bundled with the app, not loaded from Google.
 
 ## Run it on your computer
 
@@ -15,8 +15,10 @@ npm run dev            # http://localhost:5178
 - **Preview with sample data:** open <http://localhost:5178/?mock>. This shows the design's sample project ("Rightmove pitch"). Nothing is saved, and "today" is fixed at Mon 11 Jan 2027 so the sample looks as designed. `?mock` only exists on the dev server, never in the built site.
 - **Open a particular screen:** add `&view=` with `board`, `huddle`, `task`, `note`, `file` or `people` (the six frames in `design/`), or `start`, `projects`, `details` or `invite`. For the invite page use `&invite=` with `ok`, `full`, `expired`, `cancelled` or `unknown`.
 - **Real data:** <http://localhost:5178> without `?mock`. Settings come from this folder's `.env.local` (copy `.env.example`; it is git-ignored) or, if there isn't one, from `apps/studystyle/.env.local`. Only the Supabase URL and the anon key reach the browser.
-- **Addresses:** `?project=<id>` opens a project and `?invite=<code>` opens an invite. Both survive signing in.
+- **Addresses:** `?project=<id>` opens a project and `?invite=<code>` opens an invite. Inside a project, `&note=<id>` or `&idea=<id>` opens one, and `&full=1` makes it fill the page. All of them survive signing in.
+- **Notes and ideas** save as you type. Until a save arrives the writing is also kept on the device. If a teammate saved first, both versions are shown and nothing is overwritten.
 - **Sign-in:** signed-out visitors go to the shared StudyStyle sign-in page (`/signin/`) and come straight back. On the dev server, build that page once first: `npm --prefix ../studystyle run build`.
+- **Boards:** notes open boards in the Whiteboard app (`../whiteboard-main`) at `/apps/whiteboard/`. On the dev server, build it once first: `npm --prefix ../whiteboard-main run build`. Agile Space itself never loads the drawing library.
 
 ## On the whole site
 
@@ -29,7 +31,7 @@ From the repo root: `npm run apps:build`, then `npm run start:site`. Agile Space
 | `supabase/migrations/` | The database: tables, permissions, functions, whiteboards and file storage |
 | `design/` | The finished design (source for each frame). The spec: match it, don't redesign it. |
 | `src/components/` | Screens and parts: `Home` (decides what to show), `StartProject`, `JoinInvite`, `Workspace`, `ProjectMenu`, `ProjectDetails`, `useCardDrag` (dragging), `TopBar`, `PeopleMenu`, `Board`, `TaskPanel`, `Huddle`, `NoteEditor`, forms, `Dialog`, `Toast` |
-| `src/lib/` | Everything that isn't drawing. `db.js` makes every database call, `useProject.js` holds the open project, `address.js` reads the page address |
+| `src/lib/` | Everything that isn't drawing. `db.js` makes every database call, `useProject.js` holds the open project, `address.js` reads the page address, `drafts.js` keeps unsaved writing on the device |
 | `src/lib/mock/` | The `?mock` sample project (dev only) |
 | `src/styles/app.css` | All styles, with the design's exact values |
 

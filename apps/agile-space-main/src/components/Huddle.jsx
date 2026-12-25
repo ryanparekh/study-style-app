@@ -3,15 +3,15 @@ import { COL_LABEL, matches } from './board.js'
 import { Icon, Plus, UploadMark } from './icons.jsx'
 import { ACCEPT } from '../lib/files.js'
 import { clockLabel, dayLabel } from '../lib/dates.js'
-import { firstSketch, previewText, searchText, svgSrc } from '../lib/content.js'
+import { boardIds, previewText, searchText } from '../lib/content.js'
 
-function Card({ title, preview, sketch, meta, acts, onOpen }) {
+function Card({ title, preview, picture, meta, acts, onOpen }) {
   return (
     <article className="ag-card">
       <button type="button" className={'ag-item-btn' + (acts ? ' has-acts' : '')} onClick={onOpen}>
         <span className="ag-item-t">{title}</span>
         {preview && <span className="ag-item-p">{preview}</span>}
-        {sketch && <span className="ag-thumb" aria-hidden="true"><img src={svgSrc(sketch)} alt="" /></span>}
+        {picture && <span className="ag-thumb" aria-hidden="true"><img src={picture} alt="" loading="lazy" /></span>}
         <span className="ag-item-m">{meta}</span>
       </button>
       {acts && <div className="ag-acts">{acts}</div>}
@@ -36,7 +36,9 @@ function Column({ label, icon, add, tint, onAdd, children }) {
 }
 
 export default function Huddle({ data, namer, q, onOpen, onAdd, onReply, onLike, onMakeTask, onShowTask, onFile }) {
-  const { me, meetings, ideas, notes, files, tasks, members } = data
+  const { me, meetings, ideas, notes, files, tasks, members, boards } = data
+  // The first board in a note that has a picture.
+  const pictureIn = doc => boardIds(doc).map(id => boards.find(b => b.id === id)?.picture).find(Boolean)
   const [zone, setZone] = useState(false)
   const from = id => 'From ' + (id === me ? 'you' : namer.first(id))
   const taskOf = id => tasks.find(t => t.id === id)
@@ -67,12 +69,12 @@ export default function Huddle({ data, namer, q, onOpen, onAdd, onReply, onLike,
       </Column>
 
       <Column label="Ideas" icon="idea" add="Add an idea" tint="violet" onAdd={() => onAdd('idea')}>
-        {ideas.filter(i => matches(q, i.title, namer.first(i.created_by), searchText(i.content))).map(i => {
+        {ideas.filter(i => matches(q, i.title, namer.first(i.created_by), searchText(i.content, boards))).map(i => {
           const liked = i.likes.includes(me)
           const n = i.likes.length
           const t = taskOf(i.task_id)
           return (
-            <Card key={i.id} title={i.title} preview={previewText(i.content)} onOpen={() => onOpen('idea', i.id)}
+            <Card key={i.id} title={i.title} preview={previewText(i.content)} picture={pictureIn(i.content)} onOpen={() => onOpen('idea', i.id)}
               meta={`${from(i.created_by)}, ${n} ${n === 1 ? 'like' : 'likes'}`}
               acts={<>
                 <Act on={liked} onClick={() => onLike(i)}>{liked ? 'Liked' : 'Like it'}</Act>
@@ -83,8 +85,8 @@ export default function Huddle({ data, namer, q, onOpen, onAdd, onReply, onLike,
       </Column>
 
       <Column label="Notes" icon="note" add="Add a note" tint="amber" onAdd={() => onAdd('note')}>
-        {notes.filter(n => matches(q, n.title, namer.first(n.created_by), searchText(n.content))).map(n => (
-          <Card key={n.id} title={n.title} preview={previewText(n.content)} sketch={firstSketch(n.content)?.attrs?.preview}
+        {notes.filter(n => matches(q, n.title, namer.first(n.created_by), searchText(n.content, boards))).map(n => (
+          <Card key={n.id} title={n.title} preview={previewText(n.content)} picture={pictureIn(n.content)}
             meta={from(n.created_by)} onOpen={() => onOpen('note', n.id)} />
         ))}
       </Column>

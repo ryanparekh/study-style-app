@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import TopBar from './TopBar.jsx'
 import Board from './Board.jsx'
 import Huddle from './Huddle.jsx'
@@ -7,7 +7,6 @@ import TaskForm from './TaskForm.jsx'
 import LinkForm from './LinkForm.jsx'
 import MeetingForm from './MeetingForm.jsx'
 import FileForm from './FileForm.jsx'
-import NoteEditor from './NoteEditor.jsx'
 import ProjectMenu from './ProjectMenu.jsx'
 import ProjectDetails from './ProjectDetails.jsx'
 import InviteDialog from './InviteDialog.jsx'
@@ -16,22 +15,28 @@ import StartProject from './StartProject.jsx'
 import Dialog from './Dialog.jsx'
 import { Cross } from './icons.jsx'
 import { COL_LABEL, LINK_NAME, byPosition, placeCard } from './board.js'
+import { dropDraft, leftOverDrafts } from '../lib/drafts.js'
+import { boardUrl, noteAddress } from '../lib/whiteboard.js'
 import { fileProblem, opensInTab } from '../lib/files.js'
 import { Toast, useToast } from './Toast.jsx'
 import { firstName, makeNamer, orderPeople } from '../lib/people.js'
+
+// The editor loads when a note or idea is first opened.
+const NoteEditor = lazy(() => import('./NoteEditor.jsx'))
 
 const FAILED = 'That didn’t save. Check your connection and try again'
 const SYNC = { synced: 'Everything synced', saving: 'Saving…', offline: 'Not connected' }
 
 // One open project: the top bar, the Board and Huddle tabs, and every panel and form.
 // `actions` is the database layer (or the ?mock stand-in); this component never talks to Supabase itself.
-export default function Workspace({ data, actions, sync = 'synced', start = {}, api, groups, welcome, onWelcomed, onOpen, onCreate, onInvite, onChanged, onSignOut }) {
+export default function Workspace({ data, actions, sync = 'synced', start = {}, api, address, go, groups, welcome, onWelcomed, onOpen, onCreate, onInvite, onChanged, onSignOut }) {
   const { me, group, members, tasks, meetings, ideas, notes, files } = data
   const [tab, setTab] = useState(start.tab || 'board')
   const [q, setQ] = useState('')
   const [taskId, setTaskId] = useState(start.taskId || null)
   const [adding, setAdding] = useState(false)
-  const [editor, setEditor] = useState(start.editor || null) // { kind: 'meeting'|'idea'|'note'|'file', id, draft }
+  const [editor, setEditor] = useState(start.editor || null) // { kind: 'meeting'|'file', id, draft }
+  const [fresh, setFresh] = useState(null) // a note or idea being started: { kind, id }
   const [litId, setLitId] = useState(null)
   const [landId, setLandId] = useState(null)
   const [linkSlot, setLinkSlot] = useState(null) // which column-top link is being set
@@ -56,6 +61,38 @@ export default function Workspace({ data, actions, sync = 'synced', start = {}, 
 
   // Runs a change and says so if it didn't save. Gives back whether it worked.
   async function attempt(fn) { try { await fn(); return true } catch { say(FAILED); return false } }
+
+  // ---- notes and ideas. The page address says which one is open, so it can be refreshed, shared or come back to.
+  const written = address.note ? { kind: 'note', id: address.note } : address.idea ? { kind: 'idea', id: address.idea } : fresh
+  const writtenItem = written && (written.kind === 'note' ? notes : ideas).find(x => x.id === written.id)
+  const openDoc = (kind, id, full, replace) => { setTab('huddle'); go({ project: group.id, [kind]: id, full: full ? '1' : null }, { replace }) }
+  const closeDoc = () => { setFresh(null); go({ project: group.id }, { replace: true }) }
+  const lost = written && !writtenItem && written.id !== fresh?.id
+  useEffect(() => { if (lost) { say('That isn’t in this project any more'); go({ project: group.id }, { replace: true }) } }, [lost, say, go, group.id])
+  useEffect(() => { if (address.note || address.idea) setTab('huddle') }, [address.note, address.idea])
+  // Writing that never got saved, from a dropped connection or a closed tab, goes in now.
+  const rescuing = useRef(false)
+  const openId = written?.id
+  const rescue = useCallback(async () => {
+    if (rescuing.current) return
+    rescuing.current = true
+    try {
+      for (const d of await leftOverDrafts(me, group.id)) {
+        if (d.id === openId) continue
+        let r = await actions.saveDoc(d.kind, d)
+        if (r.status !== 'saved') r = await actions.saveDoc(d.kind, { ...d, id: crypto.randomUUID(), version: null, title: d.title.slice(0, 185) + ' (my version)' })
+        if (r.status !== 'saved') continue
+        dropDraft(me, group.id, d.kind, d.id)
+        say(`${r.row.title} is saved now`)
+      }
+    } catch { /* still not connected: it stays on this device for next time */ }
+    rescuing.current = false
+  }, [actions, group.id, me, openId, say])
+  useEffect(() => { if (sync === 'synced') rescue() }, [sync, rescue])
+  const askDeleteDoc = forget => setAsking({
+    title: `Delete ${writtenItem.title}?`, yes: 'Delete', text: 'It goes for the whole group. Any boards in it are kept in Whiteboard. It can’t be undone.',
+    go: async () => { await actions.deleteDoc(written.kind, written.id); forget(); setAsking(null); closeDoc(); say('Deleted') },
+  })
 
   function goTab(next) { setTab(next); setLitId(null); setLandId(null) }
 
@@ -148,8 +185,7 @@ export default function Workspace({ data, actions, sync = 'synced', start = {}, 
   }
 
   function addItem(kind) {
-    if (kind !== 'meeting' && !actions.saveNote) { say('Notes and ideas arrive in Stage 5'); return }
-    setEditor({ kind, id: null })
+    if (kind === 'meeting') setEditor({ kind, id: null }); else setFresh({ kind, id: crypto.randomUUID() })
   }
 
   // ---- the project itself
@@ -184,12 +220,25 @@ export default function Workspace({ data, actions, sync = 'synced', start = {}, 
     })
   }
 
-  const list = { meeting: meetings, idea: ideas, note: notes, file: files }
+  const list = { meeting: meetings, file: files }
   const item = editor?.id ? list[editor.kind].find(x => x.id === editor.id) : null
   const head = !editor ? '' : item
     ? (item.created_by === me ? 'Your ' : namer.first(item.created_by) + '’s ') + editor.kind
     : editor.kind === 'file' ? 'Label your file' : 'New ' + editor.kind
   const closeEditor = () => setEditor(null)
+
+  const full = !!address.full && !!writtenItem
+  const doc = written && !lost && (
+    <Suspense fallback={null}>
+      <NoteEditor key={written.id} kind={written.kind} id={written.id} item={writtenItem} full={full} me={me} groupId={group.id} groupName={group.name} boards={data.boards} namer={namer} actions={actions} say={say}
+        head={!writtenItem ? 'New ' + written.kind : (writtenItem.created_by === me ? 'Your ' : namer.first(writtenItem.created_by) + '’s ') + written.kind}
+        onSaved={() => openDoc(written.kind, written.id, false, true)} onFull={next => openDoc(written.kind, written.id, next)}
+        onOpenBoard={(board, id) => window.location.assign((api.boardUrl || boardUrl)(board, noteAddress(group.id, written.kind, id, full)))}
+        onDelete={writtenItem && canDelete(writtenItem) ? askDeleteDoc : null} onClose={closeDoc} />
+    </Suspense>
+  )
+  const asks = asking && <ConfirmDialog title={asking.title} text={asking.text} yes={asking.yes} onYes={asking.go} onClose={() => setAsking(null)} />
+  if (full) return <>{doc}{asks}<Toast toast={toast} onClear={clear} /></>
 
   return (
     <div className="ag-root">
@@ -226,7 +275,7 @@ export default function Workspace({ data, actions, sync = 'synced', start = {}, 
             ? <Board tasks={tasks} sections={data.sections} links={data.links} namer={namer} q={q} litId={litId} landId={landId} openId={taskId}
                 onOpen={id => { setTaskId(id); setLitId(null) }} onPlace={place} onLink={openLink} onEditLink={setLinkSlot} />
             : <Huddle data={data} namer={namer} q={q}
-                onOpen={(kind, id) => setEditor({ kind, id })} onAdd={addItem}
+                onOpen={(kind, id) => (kind === 'note' || kind === 'idea' ? openDoc(kind, id) : setEditor({ kind, id }))} onAdd={addItem}
                 onReply={reply} onLike={i => attempt(() => actions.toggleLike(i.id))} onMakeTask={makeTask} onShowTask={showTask} onFile={chooseFile} />}
         </main>
       </div>
@@ -234,7 +283,7 @@ export default function Workspace({ data, actions, sync = 'synced', start = {}, 
       {task && <TaskPanel task={task} data={data} namer={namer} nudged={nudgedToday(task)} onEdit={() => setEditTask(true)} onAddFile={chooseFile}
         onClose={() => { setTaskId(null); setEditTask(false) }} onMove={move} onLink={openLink} onNudge={nudge}
         onOpenFile={id => { setTaskId(null); setTab('huddle'); setEditor({ kind: 'file', id }) }}
-        onOpenIdea={id => { setTaskId(null); setTab('huddle'); setEditor({ kind: 'idea', id }) }} />}
+        onOpenIdea={id => { setTaskId(null); openDoc('idea', id) }} />}
       {adding && <TaskForm data={data} onClose={() => setAdding(false)} onSave={addTask} />}
       {task && editTask && <TaskForm data={data} task={task} onClose={() => setEditTask(false)} onSave={saveTask} onDelete={isOwner || task.created_by === me ? askDeleteTask : null} />}
       {linkSlot && <LinkForm slot={linkSlot} link={data.links[linkSlot]} onClose={() => setLinkSlot(null)} onSave={saveLink} onRemove={removeLink} />}
@@ -243,11 +292,11 @@ export default function Workspace({ data, actions, sync = 'synced', start = {}, 
         onSave={async m => { if (!await attempt(() => actions.saveMeeting(m))) return; closeEditor(); say(m.id ? 'Saved' : 'Meeting added') }} />}
       {editor?.kind === 'file' && <FileForm file={item || editor.draft} head={head} tasks={tasks} onClose={closeEditor} canDelete={item && canDelete(item)}
         onOpen={() => openFile(item)} onDelete={() => askDeleteItem('file', item)} onShowTask={showTask} onSave={saveFile} />}
-      {(editor?.kind === 'note' || editor?.kind === 'idea') && <NoteEditor key={editor.id || 'new'} item={item} head={head} onClose={closeEditor} say={say} />}
+      {!full && doc}
       {panel === 'invite' && <InviteDialog api={api} group={group} count={members.length} isOwner={isOwner} onClose={() => setPanel(null)} say={say} />}
       {panel === 'details' && isOwner && <ProjectDetails data={data} onClose={() => setPanel(null)} onSave={saveDetails} onRemove={askRemove} onDelete={() => askDelete(false)} />}
       {panel === 'start' && <Dialog label="Start a group project" onClose={() => setPanel(null)}><h2>Start a group project</h2><StartProject onCreate={onCreate} onInvite={onInvite} onCancel={() => setPanel(null)} /></Dialog>}
-      {asking && <ConfirmDialog title={asking.title} text={asking.text} yes={asking.yes} onYes={asking.go} onClose={() => setAsking(null)} />}
+      {asks}
       <Toast toast={toast} onClear={clear} />
     </div>
   )

@@ -15,21 +15,33 @@ export const updateGroup = async (id, fields) => { changed(await supabase.from('
 // Everything in one project, or null if it doesn't exist or isn't yours (the two look the same on purpose).
 export async function loadProject(id, me) {
   const all = (table, order) => supabase.from(table).select('*').eq('group_id', id).order(order)
-  const [group, members, people, sections, tasks, links, meetings, replies, ideas, likes, notes, files, nudges] = (await Promise.all([
+  const [group, members, people, sections, tasks, links, meetings, replies, ideas, likes, notes, files, nudges, boards] = (await Promise.all([
     supabase.from('agile_groups').select('*').eq('id', id).maybeSingle(),
     all('agile_members', 'joined_at'), supabase.rpc('agile_people', { p_group: id }), all('agile_sections', 'position'), all('agile_tasks', 'position'),
     all('agile_links', 'slot'), all('agile_meetings', 'meets_on'), all('agile_meeting_replies', 'meeting_id'), all('agile_ideas', 'created_at'),
     all('agile_idea_likes', 'idea_id'), all('agile_notes', 'created_at'), all('agile_files', 'created_at'), all('agile_nudges', 'created_at'),
+    supabase.from('whiteboards').select('id, name, preview_path, search_text, updated_at').eq('group_id', id),
   ])).map(ok)
   if (!group || !members.some(m => m.user_id === me)) return null
   const names = new Map(people.map(p => [p.user_id, p.full_name]))
   return {
-    me, group, sections, tasks, notes, files, nudges,
+    me, group, sections, tasks, notes, files, nudges, boards: await withPictures(boards),
     members: members.map(m => ({ ...m, full_name: names.get(m.user_id) || '' })),
     links: Object.fromEntries(links.map(l => [l.slot, l])),
     meetings: meetings.map(m => ({ ...m, date: m.meets_on, time: (m.meets_at || '').slice(0, 5), replies: Object.fromEntries(replies.filter(r => r.meeting_id === m.id).map(r => [r.user_id, r.reply])) })),
     ideas: ideas.map(i => ({ ...i, likes: likes.filter(l => l.idea_id === i.id).map(l => l.user_id) })),
   }
+}
+
+// Board pictures are private, so each needs a link that works for an hour. Links are reused until they are nearly out of time.
+const pictures = new Map() // path -> { url, until }
+async function withPictures(boards) {
+  const want = boards.map(b => b.preview_path).filter(p => p && !(pictures.get(p)?.until > Date.now()))
+  if (want.length) {
+    const { data } = await supabase.storage.from('whiteboard-files').createSignedUrls(want, 3600)
+    for (const s of data || []) if (s.signedUrl) pictures.set(s.path, { url: s.signedUrl, until: Date.now() + 50 * 60e3 })
+  }
+  return boards.map(b => ({ ...b, picture: pictures.get(b.preview_path)?.url || null }))
 }
 
 // Sections: add the new ones, change the edited ones, remove the ones taken out.
@@ -129,3 +141,27 @@ export async function saveMeeting(groupId, me, m) {
   const { id } = ok(await supabase.from('agile_meetings').insert({ group_id: groupId, ...row }).select('id').single())
   await setReply(groupId, id, me, 'yes')
 }
+
+// ---------------------------------------------------------------- notes and ideas
+// Saving says which version it was written on top of. If someone else has saved since, nothing is overwritten.
+const TABLE = { note: 'agile_notes', idea: 'agile_ideas' }
+export const getDoc = async (kind, id) => ok(await supabase.from(TABLE[kind]).select('*').eq('id', id).maybeSingle())
+export async function saveDoc(kind, groupId, { id, title, content, version }) {
+  if (version == null) {
+    const { data, error } = await supabase.from(TABLE[kind]).insert({ id, group_id: groupId, title, content }).select('*').single()
+    if (!error) return { status: 'saved', row: data }
+    if (error.code !== '23505') throw error // 23505: our first try did arrive, we just never heard back
+    version = 1
+  }
+  const rows = ok(await supabase.from(TABLE[kind]).update({ title, content }).eq('id', id).eq('version', version).select('*'))
+  if (rows.length) return { status: 'saved', row: rows[0] }
+  const row = await getDoc(kind, id)
+  if (!row) return { status: 'gone' }
+  return same(row, { title, content }) ? { status: 'saved', row } : { status: 'conflict', row }
+}
+export const deleteDoc = async (kind, id) => { changed(await supabase.from(TABLE[kind]).delete().eq('id', id).select('id')) }
+export const createBoard = async (groupId, name) => ok(await supabase.from('whiteboards').insert({ group_id: groupId, name }).select('id, name, preview_path, search_text, updated_at').single())
+
+// The database stores the fields of a document in its own order, so compare meaning rather than text.
+const sorted = v => (Array.isArray(v) ? v.map(sorted) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k => [k, sorted(v[k])])) : v)
+export const same = (a, b) => a.title === b.title && JSON.stringify(sorted(a.content)) === JSON.stringify(sorted(b.content))

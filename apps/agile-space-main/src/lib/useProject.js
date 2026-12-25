@@ -98,6 +98,14 @@ export function useProject(groupId, me) {
         return run(() => db.setReply(groupId, id, me, answer), reply(id, answer), reply(id, old))
       },
       ideaToTask: id => run(() => db.ideaToTask(id)),
+      // Notes and ideas save as you type, so they skip the full re-read that other changes do.
+      async saveDoc(kind, doc) {
+        const res = await db.saveDoc(kind, groupId, doc)
+        if (res.status === 'saved') patch(d => { const list = kind + 's', has = d[list].some(x => x.id === res.row.id); const row = kind === 'idea' ? { likes: [], ...d.ideas.find(x => x.id === res.row.id), ...res.row } : res.row; return { ...d, [list]: has ? d[list].map(x => (x.id === row.id ? row : x)) : [...d[list], row] } })
+        return res
+      },
+      deleteDoc: (kind, id) => run(() => db.deleteDoc(kind, id)),
+      async createBoard(name) { const b = await db.createBoard(groupId, name); patch(d => ({ ...d, boards: [...d.boards, { ...b, picture: null }] })); return b.id },
       saveMeeting: m => run(() => db.saveMeeting(groupId, me, m)),
       deleteMeeting: id => run(() => db.deleteMeeting(id)),
       saveLink: (slot, value, onProgress) => run(() => db.saveLink(groupId, slot, data.current.links[slot], value, onProgress)),

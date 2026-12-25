@@ -7,47 +7,29 @@ function textOf(node) {
   if (node.type === 'hardBreak') return '\n'
   return (node.content || []).map(textOf).join('')
 }
+function walk(node, visit) { if (!node) return; visit(node); node.content?.forEach(n => walk(n, visit)) }
 
 // One line per paragraph or list item, with "• " for bullets and "✓ " / "○ " for checklist items.
-export function previewLines(doc) {
+export function previewText(doc) {
   const out = []
-  const walk = (node, prefix = '') => {
-    for (const n of node?.content || []) {
-      if (n.type === 'bulletList') n.content?.forEach(li => out.push('• ' + textOf(li).trim()))
-      else if (n.type === 'taskList') n.content?.forEach(li => out.push((li.attrs?.checked ? '✓ ' : '○ ') + textOf(li).trim()))
-      else if (n.type === 'table') n.content?.forEach(row => out.push(row.content.map(c => textOf(c).trim()).join(' · ')))
-      else if (n.type === 'sketch') continue
-      else { const t = textOf(n).trim(); if (t) out.push(prefix + t) }
-    }
+  for (const n of doc?.content || []) {
+    if (n.type === 'bulletList') n.content?.forEach(li => out.push('• ' + textOf(li).trim()))
+    else if (n.type === 'taskList') n.content?.forEach(li => out.push((li.attrs?.checked ? '✓ ' : '○ ') + textOf(li).trim()))
+    else if (n.type === 'table') n.content?.forEach(row => out.push((row.content || []).map(c => textOf(c).trim()).filter(Boolean).join(' · ')))
+    else out.push(textOf(n).trim())
+    if (out.length > 12) break // cards show three lines
   }
-  walk(doc)
-  return out.filter(l => l.replace(/^[•✓○] /, '').trim())
+  return out.filter(l => l.replace(/^[•✓○] /, '').trim()).join('\n')
 }
 
-export function previewText(doc) { return previewLines(doc).join('\n') }
+// The boards shown in a note, in order. A note stores only each board's ID.
+export function boardIds(doc) { const ids = []; walk(doc, n => { if (n.type === 'whiteboard' && n.attrs?.board) ids.push(n.attrs.board) }); return ids }
 
-// Everything a search should find: all text plus the labels inside sketches.
-export function searchText(doc) {
+// Everything a search should find: all the text, plus the names of and words on its boards.
+export function searchText(doc, boards = []) {
   const parts = []
-  const walk = node => {
-    if (!node) return
-    if (node.type === 'text') parts.push(node.text || '')
-    if (node.type === 'sketch') parts.push(...(node.attrs?.labels || []))
-    node.content?.forEach(walk)
-  }
-  walk(doc)
+  walk(doc, n => { if (n.type === 'text') parts.push(n.text || '') })
+  for (const id of boardIds(doc)) { const b = boards.find(x => x.id === id); if (b) parts.push(b.name, b.search_text) }
   return parts.join(' ')
 }
-
-export function firstSketch(doc) {
-  let found = null
-  const walk = node => { if (found || !node) return; if (node.type === 'sketch') found = node; else node.content?.forEach(walk) }
-  walk(doc)
-  return found
-}
-
-// A plain one-paragraph document.
-export const docFromText = text => ({ type: 'doc', content: [{ type: 'paragraph', content: text ? [{ type: 'text', text }] : [] }] })
-
-// A sketch picture is only ever shown through <img>, so nothing inside it can run.
-export const svgSrc = svg => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)
+export const isBlank = doc => { let any = false; walk(doc, n => { if ((n.type === 'text' && n.text.trim()) || n.type === 'whiteboard') any = true }); return !any }

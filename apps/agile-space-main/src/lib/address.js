@@ -1,9 +1,11 @@
-// The page address says what is open: ?project=<id> or ?invite=<code>. Anything else in it is left alone.
+// The page address says what is open: ?project=<id> or ?invite=<code>, and inside a project &note=<id> or &idea=<id>
+// (with &full=1 when it fills the page). Anything else in the address is left alone.
 import { useCallback, useEffect, useState } from 'react'
 
+const KEYS = ['project', 'invite', 'note', 'idea', 'full']
 const read = () => {
   const q = new URLSearchParams(window.location.search)
-  return { project: q.get('project'), invite: q.get('invite') }
+  return Object.fromEntries(KEYS.map(k => [k, q.get(k)]))
 }
 
 export function useAddress() {
@@ -15,7 +17,7 @@ export function useAddress() {
   }, [])
   const go = useCallback((next, { replace = false } = {}) => {
     const url = new URL(window.location.href)
-    for (const k of ['project', 'invite']) { if (next[k]) url.searchParams.set(k, next[k]); else url.searchParams.delete(k) }
+    for (const k of KEYS) { if (next[k]) url.searchParams.set(k, next[k]); else url.searchParams.delete(k) }
     window.history[replace ? 'replaceState' : 'pushState'](null, '', url)
     setAddress(read())
   }, [])

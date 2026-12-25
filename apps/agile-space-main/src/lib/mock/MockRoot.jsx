@@ -11,7 +11,7 @@ pinToday(MOCK_TODAY)
 const VIEWS = {
   huddle: { tab: 'huddle' },
   task: { taskId: 't5' },
-  note: { tab: 'huddle', editor: { kind: 'note', id: 'n1' } },
+  note: { tab: 'huddle' },
   file: { tab: 'huddle', editor: { kind: 'file', id: null, draft: { file_name: 'Pitch deck.pptx', label: 'Pitch deck', task_id: 't4', size: 2400000, mime: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' } } },
   people: { tab: 'huddle', peopleOpen: true },
   projects: { projectsOpen: true },
@@ -20,6 +20,7 @@ const VIEWS = {
 }
 const view = new URLSearchParams(window.location.search).get('view')
 if (view === 'start') noProjects()
+if (view === 'note') window.history.replaceState(null, '', window.location.search + '&project=g-rightmove&note=n1')
 
 export default function MockRoot() {
   return <Home api={mockApi} me={ME} start={VIEWS[view] || {}} onSignOut={() => window.location.assign('/signin/')} />
