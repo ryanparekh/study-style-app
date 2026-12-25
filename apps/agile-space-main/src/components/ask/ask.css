@@ -49,6 +49,7 @@ button.ask-vote:hover { background: var(--field); }
 .ask-done { display: flex; align-items: center; gap: 9px; margin: 0 14px 10px; min-height: 42px; padding: 6px 12px; border-radius: 11px; background: #e0f0e9; color: #1f5c40; font-size: 14.5px; font-weight: 700; }
 .ask-meta { margin: 0; padding: 0 14px 11px; font-size: 14px; line-height: 1.35; color: var(--body); }
 .ask-list.ag-scroll { flex: 0 1 auto; padding-bottom: 10px; }
+.ask-list.ag-scroll:empty { padding: 0; }
 .ask-col > .ag-add { margin: 0 4px 4px; }
 
 /* on phones the choices are easier to tap */
