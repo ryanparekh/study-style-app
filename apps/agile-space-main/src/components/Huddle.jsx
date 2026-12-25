@@ -40,9 +40,9 @@ export default function Huddle({ data, found, namer, q, onOpen, onAdd, onReply, 
   const pictureIn = doc => boardIds(doc).map(id => boards.find(b => b.id === id)?.picture).find(Boolean)
   const [zone, setZone] = useState(false)
   const [past, setPast] = useState(false) // showing the meetings that have gone
-  // data.shelves: only in ?mock so far. Soonest first, and the ones that have gone are folded away.
-  const soon = data.shelves ? found.meetings.filter(m => !hasGone(m)).sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || ''))) : found.meetings
-  const gone = data.shelves ? found.meetings.filter(hasGone).sort((a, b) => b.date.localeCompare(a.date)) : []
+  // Soonest first, and the ones that have gone are folded away.
+  const soon = found.meetings.filter(m => !hasGone(m)).sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')))
+  const gone = found.meetings.filter(hasGone).sort((a, b) => b.date.localeCompare(a.date))
   const from = id => 'From ' + (id === me ? 'you' : namer.first(id))
   const taskOf = id => tasks.find(t => t.id === id)
 
@@ -58,10 +58,10 @@ export default function Huddle({ data, found, namer, q, onOpen, onAdd, onReply, 
       <Column label="Meetings" none={!!q.trim() && !found.meetings.length} icon="meeting" add="Add a meeting" tint="green" onAdd={() => onAdd('meeting')}>
         {soon.map(m => {
           const going = Object.values(m.replies || {}).filter(a => a === 'yes').length
-          const mine = m.replies?.[me], url = data.shelves && joinLink(m)
+          const mine = m.replies?.[me], url = joinLink(m)
           return (
             <Card key={m.id} title={m.title} onOpen={() => onOpen('meeting', m.id)}
-              preview={[dayLabel(m.date), clockLabel(m.time), data.shelves ? placeText(m) : m.place].filter(Boolean).join(', ')}
+              preview={[dayLabel(m.date), clockLabel(m.time), placeText(m)].filter(Boolean).join(', ')}
               meta={(m.moved_from ? `Moved from ${whenText(m.moved_from)}. ` : '') + `${going} of ${members.length} going`}
               acts={<>
                 <Act on={mine === 'yes'} onClick={() => onReply(m, mine === 'yes' ? null : 'yes')}>I’m in</Act>
@@ -79,7 +79,7 @@ export default function Huddle({ data, found, namer, q, onOpen, onAdd, onReply, 
       <Column label="Notes" none={!!q.trim() && !found.notes.length} icon="note" add="Add a note" tint="amber" onAdd={() => onAdd('note')}>
         {found.notes.map(n => (
           <Card key={n.id} title={n.title} preview={previewText(n.content)} picture={pictureIn(n.content)}
-            meta={from(n.created_by) + (data.shelves && n.updated_by && n.updated_by !== n.created_by ? `. Changed by ${n.updated_by === me ? 'you' : namer.first(n.updated_by)}` : '')} onOpen={() => onOpen('note', n.id)} />
+            meta={from(n.created_by) + (n.updated_by && n.updated_by !== n.created_by ? `. Changed by ${n.updated_by === me ? 'you' : namer.first(n.updated_by)}` : '')} onOpen={() => onOpen('note', n.id)} />
         ))}
       </Column>
 

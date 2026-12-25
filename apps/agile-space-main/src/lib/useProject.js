@@ -4,6 +4,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import * as db from './db.js'
 import { todayISO } from './dates.js'
 
+// Who marked a task done, and when, until the database has said so itself (see agile_task_done in 008). was: how it stood before, for an undo.
+const finished = (t, col, me, was) => (col !== 'done' ? { done_by: null, done_on: null } : t.col === 'done' ? {} : was?.col === 'done' ? { done_by: was.done_by, done_on: was.done_on } : { done_by: me, done_on: todayISO() })
+
 export function useProject(groupId, me) {
   const [state, setState] = useState({ data: null, status: 'loading' }) // loading | ready | gone | failed
   const [sync, setSync] = useState('synced') // synced | saving | offline
@@ -95,16 +98,16 @@ export function useProject(groupId, me) {
     const reply = (id, answer) => d => ({ ...d, meetings: d.meetings.map(m => { if (m.id !== id) return m; const replies = { ...m.replies }; if (answer) replies[me] = answer; else delete replies[me]; return { ...m, replies } }) })
 
     return {
-      moveTask(id, col, position) {
-        const { col: c, position: p } = task(id)
-        return run(() => db.moveTask(id, col, position), editTask(id, { col, position }), editTask(id, { col: c, position: p }))
+      moveTask(id, col, position, was) {
+        const { col: c, position: p, done_by, done_on } = task(id)
+        return run(() => db.moveTask(id, col, position), editTask(id, { col, position, ...finished(task(id), col, me, was) }), editTask(id, { col: c, position: p, done_by, done_on }))
       },
       // Renumbers a column when two cards have ended up too close together to fit one between them.
       orderColumn(col, ids) {
         const before = data.current.tasks
         const at = new Map(ids.map((id, i) => [id, i + 1]))
         return run(async () => { for (const [id, position] of at) await db.moveTask(id, col, position) },
-          d => ({ ...d, tasks: d.tasks.map(t => (at.has(t.id) ? { ...t, col, position: at.get(t.id) } : t)) }), d => ({ ...d, tasks: before }))
+          d => ({ ...d, tasks: d.tasks.map(t => (at.has(t.id) ? { ...t, ...finished(t, col, me), col, position: at.get(t.id) } : t)) }), d => ({ ...d, tasks: before }))
       },
       addTask: fields => run(() => db.addTask(groupId, { ...fields, position: Math.max(0, ...data.current.tasks.filter(t => t.col === 'todo').map(t => t.position)) + 1 })),
       updateTask: (id, fields) => { const old = task(id); return run(() => db.updateTask(id, fields), editTask(id, fields), editTask(id, Object.fromEntries(Object.keys(fields).map(k => [k, old[k]])))) },
@@ -133,6 +136,13 @@ export function useProject(groupId, me) {
         const now = data.current.polls.find(p => p.id === id)
         return now && { ...now, closed_at: now.closed_at || new Date().toISOString() }
       },
+      // Finding a time: each time ticks on and off by itself.
+      tickTime(id, choice) {
+        const mine = v => v.user_id === me && v.choice_id === choice, { votes } = data.current.polls.find(p => p.id === id), on = !votes.some(mine)
+        const set = yes => d => ({ ...d, polls: d.polls.map(p => (p.id === id ? { ...p, votes: [...p.votes.filter(v => !mine(v)), ...(yes ? [{ user_id: me, choice_id: choice }] : [])] } : p)) })
+        return run(() => db.tickTime(id, choice, on), set(on), set(!on))
+      },
+      pollToMeeting: id => run(() => db.pollToMeeting(id)),
       undoVote: id => run(() => db.undoVote(id)),
       closePoll: id => run(() => db.closePoll(id), ...edit('polls', id, { closed_at: new Date().toISOString() })),
       reopenPoll: id => { const { closes_on: day } = data.current.polls.find(p => p.id === id); return run(() => db.reopenPoll(id), ...edit('polls', id, { closed_at: null, winner_id: null, closes_on: day < todayISO() ? null : day })) },
@@ -156,13 +166,29 @@ export function useProject(groupId, me) {
       boardDrawn: () => load(), // its new picture, name and words
       saveMeeting: m => run(() => db.saveMeeting(groupId, me, m)),
       deleteMeeting: id => run(() => db.deleteMeeting(id)),
-      saveLink: (slot, value, onProgress) => run(() => db.saveLink(groupId, slot, data.current.links[slot], value, onProgress)),
-      removeLink: slot => run(() => db.removeLink(groupId, data.current.links[slot])),
       addFile: (f, onProgress) => run(() => db.addFile(groupId, f, onProgress)),
       updateFile: (id, fields) => run(() => db.updateFile(id, fields)),
+      markFinal: (id, final) => run(() => db.markFinal(id, final), ...edit('files', id, { final })),
       deleteFile: f => run(() => db.deleteFile(f)),
       fileUrl: db.fileUrl,
-      saveDetails: (fields, sections) => run(async () => { await db.updateGroup(groupId, fields); await db.saveSections(groupId, data.current.sections, sections) }),
+      saveDetails: fields => run(() => db.updateGroup(groupId, fields)),
+      // ---- the three Board buttons
+      saveSections: (list, moves) => run(() => db.saveSections(groupId, list, moves)),
+      restoreSections: was => run(() => db.restoreSections(groupId, was)),
+      setEveryone: (id, everyone) => run(() => db.setEveryone(id, everyone), ...edit('sections', id, { everyone })),
+      setOnSection(id, user, on) {
+        const people = data.current.sections.find(s => s.id === id).people.filter(u => u !== user)
+        return run(() => db.setOnSection(groupId, id, user, on), edit('sections', id, { people: on ? [...people, user] : people })[0], edit('sections', id, { people: on ? people : [...people, user] })[0])
+      },
+      saveKinds: kinds => run(() => db.saveKinds(groupId, kinds)),
+      handIn: on => run(() => db.handIn(groupId, on)),
+      tick(item, on) {
+        const { checks } = data.current, rest = d => d.checks.filter(c => c.item !== item)
+        return run(() => db.tick(groupId, item, on), d => ({ ...d, checks: [...rest(d), ...(on ? [{ item, user_id: me }] : [])] }), d => ({ ...d, checks: [...rest(d), ...checks.filter(c => c.item === item)] }))
+      },
+      addCheckItem: text => run(() => db.addCheckItem(groupId, text)),
+      editCheckItem: (id, text) => run(() => db.editCheckItem(id, text), ...edit('checkItems', id, { text })),
+      deleteCheckItem: id => run(() => db.deleteCheckItem(id)),
       removeMember: id => run(() => db.removeMember(groupId, id)),
     }
   }, [groupId, me, load, put])

@@ -22,10 +22,9 @@ const fromItem = (kind, x) => ({
 })
 const tidy = s => s.trim().replace(/\s+/g, ' ')
 
-// begin: 'times' goes straight to finding a time for a meeting. onlyMine: an idea can only be changed by whoever wrote it.
-// canFindTime: offers that from the poll form too.
+// begin: 'times' goes straight to finding a time for a meeting.
 // `draft` is what they had typed if they clicked away by accident. onClose(draft) hands it back; the cross and saving clear it.
-export default function AskForm({ item, kind: itemKind, draft, begin, onlyMine, canFindTime, data, people, namer, head, onSave, onDelete, onClose }) {
+export default function AskForm({ item, kind: itemKind, draft, begin, data, people, namer, head, onSave, onDelete, onClose }) {
   const { me, members, sections, tasks } = data
   const [f, setF] = useState(() => (item ? fromItem(itemKind, item) : begin ? { ...BLANK, kind: 'poll', times: true } : draft || { ...BLANK, kind: null }))
   const [picking, setPicking] = useState(!item && !begin)
@@ -44,9 +43,9 @@ export default function AskForm({ item, kind: itemKind, draft, begin, onlyMine, 
       onPick={k => { set(k === kind ? { times: false } : { ...BLANK, kind: k }); setPicking(false) }} />
   )
 
-  // What can still be changed. Anyone in the group can improve an idea; a poll or a request belongs to whoever asked.
+  // What can still be changed. Each one belongs to whoever asked; an idea whose writer has left belongs to the project's owner.
   const state = item && kind === 'poll' ? pollState(item, members) : null
-  const asker = item && item.created_by !== me && (kind !== 'idea' || (onlyMine && askerOf(item, members) !== me)) ? (namer.member(item.created_by) ? namer.first(item.created_by) : 'the person who asked') : null
+  const asker = item && item.created_by !== me && (kind !== 'idea' || askerOf(item, members) !== me) ? (namer.member(item.created_by) ? namer.first(item.created_by) : 'the person who asked') : null
   const fixed = !!asker || (state && state.state !== 'open') || (kind === 'help' && !!item?.sorted_at)
   const voted = !!state?.votes
   // Once someone votes, even while this is open, the question and choices are what they voted on.
@@ -115,7 +114,7 @@ export default function AskForm({ item, kind: itemKind, draft, begin, onlyMine, 
             ))}
             {f.choices.length < 6 && !fixed && !voted && <button type="button" className="ask-more" onClick={() => { set({ choices: [...f.choices, ''] }); focusChoice(f.choices.length) }}><Plus />Add a choice</button>}
           </div>
-          {canFindTime && !item && <button type="button" className="hd-else ask-swap" onClick={() => set({ times: true })}>Finding a time to meet? Let people tick every time they can do</button>}
+          {!item && <button type="button" className="hd-else ask-swap" onClick={() => set({ times: true })}>Finding a time to meet? Let people tick every time they can do</button>}
         </div>}
         <div className="ag-field" role="group" aria-label="Answer by, optional"><span>Answer by <span className="ask-opt">(optional)</span></span><DayPicker optional disabled={fixed} value={f.closes_on} onChange={d => set({ closes_on: d })} /></div>
       </>}

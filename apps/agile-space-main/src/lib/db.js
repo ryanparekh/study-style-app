@@ -2,37 +2,53 @@
 // What a student may see or change is decided by the database rules (supabase/migrations), not here.
 import { supabase } from './supabase.js'
 import { opensInTab, typeOf, upload } from './files.js'
+import { slotLabel } from './ask.js'
+import { landing } from './handin.js'
 
 const ok = ({ data, error }) => { if (error) throw error; return data }
 // The rules hide rows rather than complain, so "nothing changed" has to be treated as a failure.
 const changed = res => { const rows = ok(res); if (!rows?.length) throw new Error('Nothing was changed'); return rows }
+const run = async (fn, args) => ok(await supabase.rpc(fn, args))
 
 // ---------------------------------------------------------------- projects
 export const listGroups = async () => ok(await supabase.from('agile_groups').select('id, name, module, due_on').order('created_at'))
 export const createGroup = async ({ name, module, due_on }) => ok(await supabase.rpc('agile_create_group', { p_name: name, p_module: module || null, p_due_on: due_on || null }))
 export const updateGroup = async (id, fields) => { changed(await supabase.from('agile_groups').update(fields).eq('id', id).select('id')) }
 
+const clock = t => (t || '').slice(0, 5) // '14:00:00' -> '14:00'
+// What hangs off a project, and the order each comes in. Read in one request: asking for each table by itself made the database
+// queue them, which took seconds. The same rules decide what you may see. A poll links to its choices twice (its choices, and the
+// winner), so that one is named.
+const PARTS = { agile_members: 'joined_at', agile_sections: 'position', agile_tasks: 'position', agile_handin: null, agile_checks: 'ticked_at', agile_check_items: 'created_at', agile_meetings: 'meets_on',
+  agile_ideas: 'created_at', agile_polls: 'created_at', agile_help_requests: 'created_at', agile_notes: 'created_at', agile_files: 'created_at', agile_nudges: 'created_at' }
+const INSIDE = { agile_sections: ', agile_section_people(user_id)', agile_meetings: ', agile_meeting_replies(user_id, reply)', agile_ideas: ', agile_idea_likes(user_id)',
+  agile_polls: ', agile_poll_choices!agile_poll_choices_group_id_poll_id_fkey(*), agile_poll_votes(user_id, choice_id), agile_poll_ticks(user_id, choice_id)' }
+const WHOLE = '*, ' + Object.keys(PARTS).map(t => `${t}(*${INSIDE[t] || ''})`).join(', ')
+
 // Everything in one project, or null if it doesn't exist or isn't yours (the two look the same on purpose).
 export async function loadProject(id, me) {
-  const all = (table, order) => supabase.from(table).select('*').eq('group_id', id).order(order)
-  const [group, members, people, sections, tasks, links, meetings, replies, ideas, likes, polls, choices, votes, helps, notes, files, nudges, boards] = (await Promise.all([
-    supabase.from('agile_groups').select('*').eq('id', id).maybeSingle(),
-    all('agile_members', 'joined_at'), supabase.rpc('agile_people', { p_group: id }), all('agile_sections', 'position'), all('agile_tasks', 'position'),
-    all('agile_links', 'slot'), all('agile_meetings', 'meets_on'), all('agile_meeting_replies', 'meeting_id'), all('agile_ideas', 'created_at'),
-    all('agile_idea_likes', 'idea_id'), all('agile_polls', 'created_at'), all('agile_poll_choices', 'position'), all('agile_poll_votes', 'poll_id'),
-    all('agile_help_requests', 'created_at'), all('agile_notes', 'created_at'), all('agile_files', 'created_at'), all('agile_nudges', 'created_at'),
+  let whole = supabase.from('agile_groups').select(WHOLE).eq('id', id)
+  for (const [t, by] of Object.entries(PARTS)) if (by) whole = whole.order(by, { referencedTable: t })
+  const [found, people, boards] = (await Promise.all([
+    whole.order('position', { referencedTable: 'agile_polls.agile_poll_choices' }).maybeSingle(), supabase.rpc('agile_people', { p_group: id }),
     supabase.from('whiteboards').select('id, name, preview_path, search_text, updated_at').eq('group_id', id),
   ])).map(ok)
-  if (!group || !members.some(m => m.user_id === me)) return null
+  if (!found) return null
+  const { agile_members: members, agile_sections: sections, agile_tasks: tasks, agile_handin: handin, agile_checks: checks, agile_check_items: checkItems, agile_meetings: meetings,
+    agile_ideas: ideas, agile_polls: polls, agile_help_requests: helps, agile_notes: notes, agile_files: files, agile_nudges: nudges, ...group } = found
+  if (!members.some(m => m.user_id === me)) return null
   const names = new Map(people.map(p => [p.user_id, p.full_name]))
   return {
     // The Board used to have a Review column. Anything still in it shows as In progress.
-    me, group, sections, tasks: tasks.map(t => (t.col === 'review' ? { ...t, col: 'doing' } : t)), notes, files, nudges, boards: await withPictures(boards),
+    me, group, sections: sections.map(({ agile_section_people: on, ...s }) => ({ ...s, people: on.map(p => p.user_id) })), handin, checks, checkItems,
+    tasks: tasks.map(t => (t.col === 'review' ? { ...t, col: 'doing' } : t)), notes, files, nudges, boards: await withPictures(boards),
     members: members.map(m => ({ ...m, full_name: names.get(m.user_id) || '' })),
-    links: Object.fromEntries(links.map(l => [l.slot, l])),
-    meetings: meetings.map(m => ({ ...m, date: m.meets_on, time: (m.meets_at || '').slice(0, 5), replies: Object.fromEntries(replies.filter(r => r.meeting_id === m.id).map(r => [r.user_id, r.reply])) })),
-    ideas: ideas.map(i => ({ ...i, likes: likes.filter(l => l.idea_id === i.id).map(l => l.user_id) })),
-    polls: polls.map(p => ({ ...p, choices: choices.filter(c => c.poll_id === p.id), votes: votes.filter(v => v.poll_id === p.id) })), helps,
+    meetings: meetings.map(({ agile_meeting_replies: replies, ...m }) => ({ ...m, date: m.meets_on, time: clock(m.meets_at), moved_from: m.moved_from_on ? { date: m.moved_from_on, time: clock(m.moved_from_at) } : null,
+      replies: Object.fromEntries(replies.map(r => [r.user_id, r.reply])) })),
+    ideas: ideas.map(({ agile_idea_likes: likes, ...i }) => ({ ...i, likes: likes.map(l => l.user_id) })),
+    // Finding a time has ticks, as many each as they like, where other polls have one vote each.
+    polls: polls.map(({ agile_poll_choices: choices, agile_poll_votes: votes, agile_poll_ticks: ticks, ...p }) => ({ ...p, votes: p.times ? ticks : votes,
+      choices: choices.map(c => { if (!p.times) return c; const s = { date: c.meets_on, time: clock(c.meets_at) }; return { ...c, ...s, label: slotLabel(s) } }) })), helps,
   }
 }
 
@@ -57,18 +73,28 @@ export function listen(groupId, onChange, onState) {
   return () => { closed = true; supabase.removeChannel(channel) }
 }
 
-// Sections: add the new ones, change the edited ones, remove the ones taken out.
-export async function saveSections(groupId, before, after) {
-  const keep = new Set(after.map(s => s.id).filter(Boolean))
-  const gone = before.filter(s => !keep.has(s.id)).map(s => s.id)
-  if (gone.length) changed(await supabase.from('agile_sections').delete().in('id', gone).select('id'))
-  for (const [position, s] of after.entries()) {
-    const old = before.find(x => x.id === s.id)
-    if (!old) ok(await supabase.from('agile_sections').insert({ group_id: groupId, name: s.name, marks: s.marks, position }))
-    else if (old.name !== s.name || old.marks !== s.marks || old.position !== position) changed(await supabase.from('agile_sections').update({ name: s.name, marks: s.marks, position }).eq('id', s.id).select('id'))
-  }
+// Sections and marks, saved in one go. moves: { a removed section: where its tasks go }. Gives back the IDs of the new ones.
+export const saveSections = (groupId, list, moves) => run('agile_save_sections', { p_group: groupId, p_sections: list.map(({ id, name, marks }) => ({ id: id || null, name, marks })), p_moves: Object.fromEntries(Object.keys(moves).map(id => [id, landing(moves, id)])) })
+export const restoreSections = (groupId, { sections, at, added }) => run('agile_restore_sections', { p_group: groupId, p_sections: sections.map(({ id, name, marks, everyone, people }) => ({ id, name, marks, everyone, people })), p_tasks: at, p_added: added })
+export const setEveryone = async (id, everyone) => { changed(await supabase.from('agile_sections').update({ everyone }).eq('id', id).select('id')) }
+export async function setOnSection(groupId, section_id, user_id, on) {
+  if (on) ok(await supabase.from('agile_section_people').upsert({ group_id: groupId, section_id, user_id }, { onConflict: 'section_id,user_id', ignoreDuplicates: true }))
+  else ok(await supabase.from('agile_section_people').delete().eq('section_id', section_id).eq('user_id', user_id))
 }
 
+// ---------------------------------------------------------------- the hand-in checklist
+export const saveKinds = (groupId, kinds) => run('agile_save_kinds', { p_group: groupId, p_kinds: kinds })
+export const handIn = (groupId, on) => run('agile_hand_in', { p_group: groupId, p_on: on })
+// The database fills in who ticked it. If a teammate got there first, their tick stays.
+export async function tick(groupId, item, on) {
+  if (on) ok(await supabase.from('agile_checks').upsert({ group_id: groupId, item }, { onConflict: 'group_id,item', ignoreDuplicates: true }))
+  else ok(await supabase.from('agile_checks').delete().eq('group_id', groupId).eq('item', item))
+}
+export const addCheckItem = async (groupId, text) => { ok(await supabase.from('agile_check_items').insert({ group_id: groupId, text })) }
+export const editCheckItem = async (id, text) => { changed(await supabase.from('agile_check_items').update({ text }).eq('id', id).select('id')) }
+export const deleteCheckItem = async id => { changed(await supabase.from('agile_check_items').delete().eq('id', id).select('id')) }
+
+// ---------------------------------------------------------------- deleting a project
 // Stored files don't disappear with the project, so they are cleared first, while we still have permission.
 async function emptyFolder(bucket, folder) {
   const store = supabase.storage.from(bucket)
@@ -110,30 +136,20 @@ export const deleteTask = async id => { changed(await supabase.from('agile_tasks
 export const nudge = async taskId => ok(await supabase.rpc('agile_nudge', { p_task: taskId }))
 export const nudgesSeen = async ids => { changed(await supabase.from('agile_nudges').update({ seen: true }).in('id', ids).select('id')) }
 
-// The link at the top of a column is a web address or an uploaded file. `was` is what it pointed to before.
-export async function saveLink(groupId, slot, was, { url, file }, onProgress) {
-  const path = file ? await upload('agile-files', groupId, file, onProgress) : null
-  const row = { url: url || null, storage_path: path, file_name: file ? file.name.slice(-255) : null }
-  try {
-    const updated = ok(await supabase.from('agile_links').update(row).eq('group_id', groupId).eq('slot', slot).select('slot'))
-    if (!updated.length) ok(await supabase.from('agile_links').insert({ group_id: groupId, slot, ...row }))
-  } catch (e) { if (path) await dropFile(path); throw e }
-  if (was?.storage_path) await dropFile(was.storage_path)
-}
-export async function removeLink(groupId, link) {
-  changed(await supabase.from('agile_links').delete().eq('group_id', groupId).eq('slot', link.slot).select('slot'))
-  if (link.storage_path) await dropFile(link.storage_path)
-}
-
+// ---------------------------------------------------------------- files, the brief and Our work
 // Best effort: a stored file nothing points to is invisible, and goes when the project does.
 async function dropFile(path) { try { await supabase.storage.from('agile-files').remove([path]) } catch { /* see above */ } }
-export async function addFile(groupId, { file, label, task_id }, onProgress) {
+// A file or a web link. kind: 'brief', 'work' or nothing. A new brief takes over; the old one stays as an ordinary file.
+export async function addFile(groupId, { file, url, label, task_id, kind }, onProgress) {
+  const row = { group_id: groupId, label, task_id: task_id || null, kind: kind || null }
+  if (!file) { ok(await supabase.from('agile_files').insert({ ...row, url })); return }
   const storage_path = await upload('agile-files', groupId, file, onProgress)
-  try { ok(await supabase.from('agile_files').insert({ group_id: groupId, label, task_id, file_name: file.name.slice(-255), storage_path, size: file.size, mime: typeOf(file.name) })) }
+  try { ok(await supabase.from('agile_files').insert({ ...row, file_name: file.name.slice(-255), storage_path, size: file.size, mime: typeOf(file.name) })) }
   catch (e) { await dropFile(storage_path); throw e }
 }
 export const updateFile = async (id, { label, task_id }) => { changed(await supabase.from('agile_files').update({ label, task_id }).eq('id', id).select('id')) }
-export async function deleteFile(f) { changed(await supabase.from('agile_files').delete().eq('id', f.id).select('id')); await dropFile(f.storage_path) }
+export const markFinal = async (id, final) => { changed(await supabase.from('agile_files').update({ final }).eq('id', id).select('id')) }
+export async function deleteFile(f) { changed(await supabase.from('agile_files').delete().eq('id', f.id).select('id')); if (f.storage_path) await dropFile(f.storage_path) }
 // A private file opens through a link that stops working after a minute.
 export const fileUrl = async ({ storage_path, file_name }) =>
   ok(await supabase.storage.from('agile-files').createSignedUrl(storage_path, 60, opensInTab(file_name) ? {} : { download: file_name })).signedUrl
@@ -156,9 +172,11 @@ export async function saveMeeting(groupId, me, m) {
 }
 
 // ---------------------------------------------------------------- Ask the group
-// Everything that decides a poll or a request for help goes through a function that checks who is asking (007_ask_the_group.sql).
-const run = async (fn, args) => ok(await supabase.rpc(fn, args))
-export const savePoll = (groupId, { id, title, closes_on, choices }) => run('agile_save_poll', { p_poll: id || null, p_group: groupId, p_title: title, p_closes_on: closes_on, p_choices: choices })
+// Everything that decides a poll or a request for help goes through a function that checks who is asking (007_ask_the_group.sql, and 008 for finding a time).
+// times: finding a time, so the choices are days and times.
+export const savePoll = (groupId, { id, title, closes_on, choices, times }) => run('agile_save_poll', { p_poll: id || null, p_group: groupId, p_title: title, p_closes_on: closes_on, p_choices: times ? null : choices, p_slots: (times && choices?.map(({ date, time }) => ({ date, time }))) || null })
+export const tickTime = (id, choice, on) => run('agile_tick_time', { p_poll: id, p_choice: choice, p_on: on })
+export const pollToMeeting = id => run('agile_poll_to_meeting', { p_poll: id })
 export const vote = (id, choice) => run('agile_vote', { p_poll: id, p_choice: choice }) // true if it was the last vote needed
 export const undoVote = id => run('agile_undo_vote', { p_poll: id })
 export const closePoll = id => run('agile_close_poll', { p_poll: id })

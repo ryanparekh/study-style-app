@@ -17,7 +17,7 @@ const number = r => (/^\d*\.?\d*$/.test(r.marks) && Number(r.marks)) || 0
 
 // file: the brief, if there is one. draft: what they had typed if they clicked away by accident; onClose(draft) hands it back.
 // onRemoving(section, others, moves, go) asks first when a section has tasks in it, and where they should go: go(section or null).
-// moves: { removed section: where its tasks go }, saved along with the rest.
+// moves: { removed section: where its tasks go }, saved along with the rest. It has every section being removed in it.
 export default function MarksForm({ sections, file, addedBy, draft, onSave, onOpenFile, onReplaceFile, onRemoving, onClose }) {
   const [rows, setRows] = useState(() => draft?.rows || (sections.length ? sections.map(row) : [row(), row()]))
   const [moves, setMoves] = useState(draft?.moves || {})
@@ -25,6 +25,7 @@ export default function MarksForm({ sections, file, addedBy, draft, onSave, onOp
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
   const box = useRef(null)
+  const had = useRef(sections.map(s => s.id)) // what was here when this opened, so one a teammate adds meanwhile isn't taken out
   const change = fn => { setRows(fn); setTouched(true); setErr('') }
   const set = (key, o) => change(l => l.map(r => (r.key === key ? { ...r, ...o } : r)))
   const drop = r => change(l => l.filter(x => x.key !== r.key))
@@ -39,7 +40,7 @@ export default function MarksForm({ sections, file, addedBy, draft, onSave, onOp
     if (kept.some(r => r.marks && !(/^(\d+\.?\d*|\.\d+)$/.test(r.marks) && Number(r.marks) <= 1000))) { setErr('Marks should be a number, like 40.'); return }
     if (new Set(kept.map(r => tidy(r.name).toLowerCase())).size < kept.length) { setErr('Two sections have the same name.'); return }
     setBusy(true)
-    try { await onSave(kept.map(r => ({ id: r.id, name: tidy(r.name), marks: r.marks === '' ? null : Number(r.marks) })), moves) }
+    try { await onSave(kept.map(r => ({ id: r.id, name: tidy(r.name), marks: r.marks === '' ? null : Number(r.marks) })), { ...Object.fromEntries(had.current.filter(id => !kept.some(r => r.id === id)).map(id => [id, null])), ...moves }) }
     catch { setErr('That didn’t save. Check your connection and try again.'); setBusy(false) }
   }
 

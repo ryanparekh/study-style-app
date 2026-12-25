@@ -8,14 +8,14 @@ import { initialOf } from '../lib/people.js'
 
 // "About this task" beside three steps: Read the brief, Start the work, Finish it.
 // The button on the current step moves the task on.
-export default function TaskPanel({ task, data, namer, nudged, onClose, onMove, onLink, onNudge, onOpenFile, onAddFile, onShowAsk, onEdit }) {
+export default function TaskPanel({ task, data, namer, nudged, onClose, onMove, onBrief, onNudge, onOpenFile, onAddFile, onShowAsk, onEdit }) {
   const { me, group, sections, files, ideas, polls, helps } = data
   const picker = useRef(null)
   const section = sections.find(s => s.id === task.section_id)
   const owner = namer.member(task.owner_id)
   const mine = task.owner_id === me
   const late = daysLate(task) > 0
-  const noBrief = data.shelves && !files.some(f => f.kind === 'brief')
+  const noBrief = !files.some(f => f.kind === 'brief')
   const step = task.col === 'todo' ? 1 : task.col === 'doing' ? 2 : 3
   const myFiles = files.filter(f => f.task_id === task.id)
   const idea = ideas.find(i => i.task_id === task.id)
@@ -32,7 +32,7 @@ export default function TaskPanel({ task, data, namer, nudged, onClose, onMove, 
   ].filter(Boolean)
 
   const steps = [
-    noBrief ? { t: 'Read the brief', s: 'Nobody’s added it yet.', b: 'Add the brief', tint: 'rose', wanting: true, go: () => onLink('brief') } : { t: 'Read the brief', s: 'See what a First looks like' + (section ? ' for ' + section.name.toLowerCase() : '') + '.', b: 'Open brief', tint: 'rose', go: () => onLink('brief') },
+    noBrief ? { t: 'Read the brief', s: 'Nobody’s added it yet.', b: 'Add the brief', tint: 'rose', wanting: true, go: onBrief } : { t: 'Read the brief', s: 'See what a First looks like' + (section ? ' for ' + section.name.toLowerCase() : '') + '.', b: 'Open brief', tint: 'rose', go: onBrief },
     {
       t: 'Start the work', tint: 'amber',
       s: task.col === 'todo' ? 'Start it so everyone knows you’re on it.' : task.col === 'doing' ? (mine ? 'You’re' : ownerName + ' is') + ' on this one.' : 'All finished.',

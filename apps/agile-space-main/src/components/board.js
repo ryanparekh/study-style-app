@@ -1,13 +1,12 @@
 // Board wording and layout shared by the Board, the task panel and the Huddle.
 export const COLS = ['todo', 'doing', 'done']
 export const COL_LABEL = { todo: 'To do', doing: 'In progress', done: 'Done' }
-// The link at the top of each column, its slot in agile_links, and its colour.
-export const COL_LINK = {
+// The button at the top of each column, what it opens, and its colour.
+export const COL_BUTTON = {
   todo: { slot: 'brief', label: 'Assignment brief', tint: 'rose' },
-  doing: { slot: 'deck', label: 'Our work', tint: 'amber' },
+  doing: { slot: 'work', label: 'Our work', tint: 'amber' },
   done: { slot: 'checklist', label: 'Hand-in checklist', tint: 'green' },
 }
-export const LINK_NAME = Object.fromEntries(Object.values(COL_LINK).map(l => [l.slot, l.label]))
 export const byPosition = (a, b) => a.position - b.position || String(a.id).localeCompare(String(b.id))
 // Every word has to be there somewhere, in any order. Accents don't matter.
 const plain = s => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/[’‘]/g, "'").toLowerCase()

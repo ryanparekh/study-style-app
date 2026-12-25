@@ -51,12 +51,10 @@ export function sampleProject() {
     members, sections, tasks,
     nudges: [],
     boards: [{ id: 'b3', name: 'Slide storyboard', picture: storyboard, search_text: 'Rental demand Our valuation What to do next slides 1 to 3 slides 4 to 9 slides 10 to 12' }],
-    shelves: true, // the three Board buttons; the real app has them once the database can hold them
     // What the group is handing in, who has ticked what, and the lines they added themselves.
     handin: { kinds: ['slides', 'video'], handed_at: null, handed_by: null },
     checks: [{ item: 'slides-sources', user_id: 'u-priya' }, { item: 'video-time', user_id: 'u-leo' }],
     checkItems: [{ id: 'k1', text: '15 minutes at most', created_by: 'u-ryan' }, { id: 'k2', text: 'Harvard references', created_by: 'u-jas' }],
-    links: { brief: null, deck: null, first: null, checklist: null },
     meetings: [
       { id: 'm1', title: 'Valuation check-in', date: '2027-01-13', time: '14:00', place: 'library room 4', created_by: 'u-priya',
         replies: { 'u-jas': 'yes', 'u-maya': 'yes', 'u-tom': 'yes', 'u-leo': 'yes' } },
@@ -122,4 +120,4 @@ export function sampleProject() {
     checks: ['slides-sources', 'slides-spelling', 'slides-practised', 'video-sound', 'video-time', 'video-link', 'k1', 'k2'].map((item, i) => ({ item, user_id: members[i % 6].user_id })) }
   return project
 }
-export const nothingYet = { sections: [], tasks: [], meetings: [], ideas: [], polls: [], helps: [], notes: [], files: [], nudges: [], boards: [], links: {}, checks: [], checkItems: [], handin: null }
+export const nothingYet = { sections: [], tasks: [], meetings: [], ideas: [], polls: [], helps: [], notes: [], files: [], nudges: [], boards: [], checks: [], checkItems: [], handin: null }

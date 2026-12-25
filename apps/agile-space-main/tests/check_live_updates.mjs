@@ -1,4 +1,4 @@
-// Checks live updates (migrations 006 and 007) against the real database. Run from apps/agile-space-main, after npm install:
+// Checks live updates (migrations 006 to 008) against the real database. Run from apps/agile-space-main, after npm install:
 //   node tests/check_live_updates.mjs
 // It makes three temporary students and one project, checks that members hear about changes and an outsider doesn't,
 // then deletes everything it made. It never prints keys. They come from .env.local here or in ../interncrawl-main.
@@ -64,6 +64,18 @@ try {
   const [asked, help] = await hears('agile_help_requests', async () => ok(await ann.db.from('agile_help_requests').insert({ group_id: group, title: 'SECRET help' }).select('id').single()))
   check('They hear about a request for help', asked)
   check('They hear when it is sorted', (await hears('agile_help_requests', async () => ok(await ann.db.rpc('agile_sort_help', { p_help: help.id }))))[0])
+  // The Board buttons and finding a time.
+  const hear = async (name, what, fn) => { const [good, r] = await hears(what, fn); check('They hear ' + name, good); return r }
+  const [section] = await hear('when the sections change', 'agile_sections', async () => ok(await ann.db.rpc('agile_save_sections', { p_group: group, p_sections: [{ name: 'SECRET section', marks: 40 }], p_moves: {} })))
+  await hear('when someone goes on a section', 'agile_section_people', async () => ok(await ann.db.from('agile_section_people').insert({ group_id: group, section_id: section, user_id: ben.id })))
+  await hear('about the brief', 'agile_files', async () => ok(await ann.db.from('agile_files').insert({ group_id: group, label: 'SECRET brief', kind: 'brief', url: 'https://example.com/SECRET' })))
+  await hear('what is being handed in', 'agile_handin', async () => ok(await ann.db.rpc('agile_save_kinds', { p_group: group, p_kinds: ['report'] })))
+  await hear('about a tick', 'agile_checks', async () => ok(await ann.db.from('agile_checks').insert({ group_id: group, item: 'report-words' })))
+  await hear('about a new line', 'agile_check_items', async () => ok(await ann.db.from('agile_check_items').insert({ group_id: group, text: 'SECRET line' })))
+  const when = ok(await ann.db.rpc('agile_save_poll', { p_poll: null, p_group: group, p_title: 'SECRET time', p_closes_on: null, p_choices: null, p_slots: [{ date: '2099-01-26', time: '17:00' }, { date: '2099-01-27', time: '10:00' }] }))
+  const [slot] = ok(await ann.db.from('agile_poll_choices').select('id').eq('poll_id', when).order('position'))
+  await hear('when someone can do a time', 'agile_poll_ticks', async () => ok(await ann.db.rpc('agile_tick_time', { p_poll: when, p_choice: slot.id, p_on: true })))
+  await hear('when it’s handed in', 'agile_handin', async () => ok(await ann.db.rpc('agile_hand_in', { p_group: group, p_on: true })))
   check('Messages say nothing about what it was', ben.heard.every(m => m.what && !JSON.stringify(m).includes('SECRET') && !JSON.stringify(m).includes(task.id)))
   check('The outsider heard nothing', out.heard.length === 0)
   const before = ann.heard.length

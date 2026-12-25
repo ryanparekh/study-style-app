@@ -5,7 +5,6 @@ import Huddle from './Huddle.jsx'
 import TaskPanel from './TaskPanel.jsx'
 import TaskForm from './TaskForm.jsx'
 import ShareOut from './ShareOut.jsx'
-import LinkForm from './LinkForm.jsx'
 import ShelfForm from './shelf/ShelfForm.jsx'
 import MarksForm from './shelf/MarksForm.jsx'
 import MarksMap from './shelf/MarksMap.jsx'
@@ -21,7 +20,7 @@ import ConfirmDialog from './ConfirmDialog.jsx'
 import StartProject from './StartProject.jsx'
 import Dialog from './Dialog.jsx'
 import { Cross } from './icons.jsx'
-import { COL_LABEL, LINK_NAME, byPosition, placeCard } from './board.js'
+import { COL_LABEL, byPosition, placeCard } from './board.js'
 import { findHuddle, findTasks } from '../lib/search.js'
 import { daysLate } from '../lib/dates.js'
 import { andList, checklist, isWork, landing, marksText, totalMarks } from '../lib/handin.js'
@@ -59,7 +58,6 @@ export default function Workspace({ data: raw, actions, sync = 'synced', start =
   const [fresh, setFresh] = useState(null) // a note being started: { kind, id }
   const [litId, setLitId] = useState(null)
   const [landId, setLandId] = useState(null)
-  const [linkSlot, setLinkSlot] = useState(null) // which column-top link is being set
   const [shelf, setShelf] = useState(start.shelf || null) // which of the three Board buttons is open: { name: 'brief'|'marks'|'map'|'work'|'pick'|'check', section }
   const [whose, setWhose] = useState(null) // the Board is only showing this person's tasks
   const [sharing, setSharing] = useState(false) // sharing out that person's tasks
@@ -165,13 +163,12 @@ export default function Workspace({ data: raw, actions, sync = 'synced', start =
     catch { tabbed?.close(); say('That file didn’t open. Check your connection and try again') }
   }
   // The brief and Our work are files (or shared links) with a mark on them, so they show in the Huddle's Files as well.
-  // data.shelves: only in ?mock so far. The real app keeps its plain links until the database can hold all this.
   const brief = files.find(f => f.kind === 'brief'), work = files.filter(isWork)
-  const list = data.shelves && checklist(raw, people, namer.first), marks = totalMarks(data.sections)
+  const list = checklist(raw, people, namer.first), marks = totalMarks(data.sections)
   // Where each button has got to, beside its arrow.
-  const boardNotes = data.shelves && {
+  const boardNotes = {
     brief: marks ? marksText(marks) : data.sections.length ? (data.sections.length === 1 ? '1 section' : `${data.sections.length} sections`) : brief ? 'Add marks' : 'Add it',
-    deck: !work.length ? 'Add files' : work.length === 1 ? '1 file' : `${work.length} files`,
+    work: !work.length ? 'Add files' : work.length === 1 ? '1 file' : `${work.length} files`,
     checklist: data.handin?.handed_at ? 'Handed in' : data.handin ? `${list.ready} of ${list.count}` : 'Start it', done: !!data.handin?.handed_at,
   }
   async function saveShelf(kind, items, onProgress, onDone) {
@@ -184,8 +181,8 @@ export default function Workspace({ data: raw, actions, sync = 'synced', start =
   }
   // ---- sections and marks
   async function saveMarks(sections, moves) {
-    const gone = data.sections.filter(s => !sections.some(x => x.id === s.id)), was = { sections: data.sections, at: Object.fromEntries(tasks.map(t => [t.id, t.section_id])) }
-    await actions.saveSections(sections, moves)
+    const gone = data.sections.filter(s => s.id in moves), was = { sections: data.sections, at: Object.fromEntries(tasks.filter(t => t.section_id in moves).map(t => [t.id, t.section_id])) }
+    was.added = await actions.saveSections(sections, moves)
     marksDraft.current = null
     if (panel === 'details') { setShelf(null); say('Saved') } else setShelf(sections.length ? { name: 'map' } : null)
     if (gone.length) say(`${andList(gone.map(s => s.name))} removed`, 'Undo', () => attempt(() => actions.restoreSections(was)))
@@ -211,14 +208,8 @@ export default function Workspace({ data: raw, actions, sync = 'synced', start =
   const askDeleteLine = item => setAsking({ title: `Delete “${item.text}”?`, yes: 'Delete', text: 'It comes off the checklist for the whole group. It can’t be undone.', go: async () => { await actions.deleteCheckItem(item.id); setAsking(null) } })
   function openLink(slot) {
     clear() // an old message would sit on top of the form's button on a phone
-    if (data.shelves) { setShelf({ name: slot === 'deck' ? 'work' : slot === 'checklist' ? (data.handin ? 'check' : 'pick') : data.sections.length ? 'map' : brief ? 'marks' : 'brief' }); return }
-    const link = data.links[slot]
-    if (!link) setLinkSlot(slot)
-    else if (link.url) window.open(link.url, '_blank', 'noopener,noreferrer')
-    else openFile(link)
+    setShelf({ name: slot === 'work' ? 'work' : slot === 'checklist' ? (data.handin ? 'check' : 'pick') : data.sections.length ? 'map' : brief ? 'marks' : 'brief' })
   }
-  async function saveLink(value, onProgress) { await actions.saveLink(linkSlot, value, onProgress); setLinkSlot(null); say(LINK_NAME[linkSlot] + ' saved') }
-  async function removeLink() { if (await attempt(() => actions.removeLink(linkSlot))) { setLinkSlot(null); say(LINK_NAME[linkSlot] + ' removed') } }
 
   async function addTask(fields) {
     let id
@@ -273,7 +264,7 @@ export default function Workspace({ data: raw, actions, sync = 'synced', start =
     landId,
     // Ideas are the group's. A poll or request opens for whoever asked, and for the project's owner, who can delete it.
     // An idea can only be changed by whoever wrote it, but one with a sketch still opens for everyone to look at.
-    canOpen: (kind, x) => (kind === 'idea' ? !data.shelves || isOwner || askerOf(x, members) === me || plainWhy(x.content) === null : canDelete(x)),
+    canOpen: (kind, x) => (kind === 'idea' ? isOwner || askerOf(x, members) === me || plainWhy(x.content) === null : canDelete(x)),
     on: {
       open: (kind, x) => (kind === 'idea' && plainWhy(x.content) === null ? openDoc('idea', x.id) : setEditor({ kind, id: x.id })),
       showTask, showMeeting: openMeeting,
@@ -349,7 +340,7 @@ export default function Workspace({ data: raw, actions, sync = 'synced', start =
     if (problem) { say(problem); return }
     picked.current = file
     setTaskId(null)
-    setEditor({ kind: 'file', id: null, from: data.shelves && taskId, draft: { file_name: file.name, size: file.size, task_id: taskId } })
+    setEditor({ kind: 'file', id: null, from: taskId, draft: { file_name: file.name, size: file.size, task_id: taskId } })
   }
   async function saveFile(fields, onProgress) {
     if (editor.id) await actions.updateFile(editor.id, fields); else await actions.addFile({ file: picked.current, ...fields }, onProgress)
@@ -362,8 +353,8 @@ export default function Workspace({ data: raw, actions, sync = 'synced', start =
   }
 
   // ---- the project itself
-  async function saveDetails(fields, sections) {
-    await actions.saveDetails(fields, sections)
+  async function saveDetails(fields) {
+    await actions.saveDetails(fields)
     setPanel(null); say('Saved'); onChanged()
   }
   const askRemove = m => setAsking({
@@ -375,7 +366,7 @@ export default function Workspace({ data: raw, actions, sync = 'synced', start =
     let boards = 0
     if (!await attempt(async () => { boards = await api.countBoards(group.id) })) return
     const n = (count, one, many = one + 's') => count > 0 && `${count} ${count === 1 ? one : many}`
-    const parts = [n(tasks.length, 'task'), n(meetings.length, 'meeting'), n(polls.length, 'poll'), n(ideas.length, 'idea'), n(helps.length, 'request for help', 'requests for help'), n(notes.length, 'note'), n(files.length, 'file'), n(boards, 'whiteboard')].filter(Boolean)
+    const parts = [n(tasks.length, 'task'), n(meetings.length, 'meeting'), n(polls.length, 'poll'), n(ideas.length, 'idea'), n(helps.length, 'request for help', 'requests for help'), n(notes.length, 'note'), n(files.length, 'file'), n(boards, 'whiteboard'), data.handin && 'hand-in checklist'].filter(Boolean)
     const what = parts.length ? `the project and its ${parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] : parts[0]}` : 'the project'
     setAsking({
       title: `${leaving ? 'Leave' : 'Delete'} ${group.name}?`, yes: 'Delete project',
@@ -414,12 +405,12 @@ export default function Workspace({ data: raw, actions, sync = 'synced', start =
 
   const full = !!address.full && !!writtenItem
   // A note anyone can change says who changed it last, if it wasn't whoever wrote it.
-  const changedBy = x => (data.shelves && x.updated_by && x.updated_by !== x.created_by ? (x.updated_by === me ? 'you' : namer.first(x.updated_by)) : '')
+  const changedBy = x => (x.updated_by && x.updated_by !== x.created_by ? (x.updated_by === me ? 'you' : namer.first(x.updated_by)) : '')
   const doc = written && !lost && (
     <Suspense fallback={null}>
       <NoteEditor key={written.id} kind={written.kind} id={written.id} item={writtenItem} full={full} me={me} groupId={group.id} groupName={group.name} boards={data.boards} namer={namer} actions={actions} say={say}
         head={!writtenItem ? 'New ' + written.kind : (writtenItem.created_by === me ? 'Your ' : namer.first(writtenItem.created_by) + '’s ') + written.kind + (changedBy(writtenItem) ? `, last changed by ${changedBy(writtenItem)}` : '')}
-        only={data.shelves && written.kind === 'idea' && writtenItem && askerOf(writtenItem, members) !== me ? `Only ${namer.first(askerOf(writtenItem, members))} can change this` : null}
+        only={written.kind === 'idea' && writtenItem && askerOf(writtenItem, members) !== me ? `Only ${namer.first(askerOf(writtenItem, members))} can change this` : null}
         onSaved={() => openDoc(written.kind, written.id, false, true)} onFull={next => openDoc(written.kind, written.id, next)}
         boardFrame={boardFrame} onOpenBoard={openBoard}
         onDelete={writtenItem && canDelete(writtenItem) ? askDeleteDoc : null} onClose={closeDoc} />
@@ -431,7 +422,7 @@ export default function Workspace({ data: raw, actions, sync = 'synced', start =
   return (
     <div className="ag-root">
       <div className="ag-shell">
-        <TopBar q={q} setQ={setQ} people={people} meId={me} group={group} tasks={tasks} peopleOpen={start.peopleOpen} onPerson={data.shelves ? id => { setWhose(id); setTab('board'); setLitId(null); setQ('') } : null}
+        <TopBar q={q} setQ={setQ} people={people} meId={me} group={group} tasks={tasks} peopleOpen={start.peopleOpen} onPerson={id => { setWhose(id); setTab('board'); setLitId(null); setQ('') }}
           onInvite={() => setPanel('invite')} />
         <main className="ag-main">
           <header className="ag-head">
@@ -444,7 +435,7 @@ export default function Workspace({ data: raw, actions, sync = 'synced', start =
               <button type="button" role="tab" className="ag-tab" aria-selected={tab === 'board'} onClick={() => goTab('board')}>Board<span className="ag-count">{tasks.length}</span></button>
               <button type="button" role="tab" className="ag-tab" aria-selected={tab === 'huddle'} onClick={() => goTab('huddle')}>Huddle<span className="ag-count">{huddleCount}</span></button>
             </div>
-              {data.shelves && tab === 'board' && <button type="button" className="ag-act ag-btn ag-mine" aria-pressed={person === me} onClick={() => setWhose(person === me ? null : me)}>My tasks{mineLeft > 0 && <span className="ag-count">{mineLeft}</span>}</button>}</div>
+              {tab === 'board' && <button type="button" className="ag-act ag-btn ag-mine" aria-pressed={person === me} onClick={() => setWhose(person === me ? null : me)}>My tasks{mineLeft > 0 && <span className="ag-count">{mineLeft}</span>}</button>}</div>
             <div className="ag-proj">
               <ProjectMenu group={group} groups={groups} isOwner={isOwner} startOpen={start.projectsOpen} onOpen={onOpen}
                 onStart={() => setPanel('start')} onDetails={() => setPanel('details')} onLeave={askLeave} onSignOut={onSignOut} />
@@ -464,8 +455,8 @@ export default function Workspace({ data: raw, actions, sync = 'synced', start =
             <button type="button" className="ag-textlink" onClick={() => setWhose(null)}>Show everyone</button></div>}
           {elsewhere > 0 && <div className="ag-strip calm" role="status"><span>{elsewhere === 1 ? '1 match' : `${elsewhere} matches`} {tab === 'board' ? 'in the Huddle' : 'on the Board'}</span><button type="button" className="ag-textlink" onClick={() => goTab(other)}>Show {elsewhere === 1 ? 'it' : 'them'}</button></div>}
           {tab === 'board'
-            ? <Board tasks={tasks} found={foundTasks} sections={data.sections} links={data.links} notes={boardNotes} namer={namer} q={q} litId={litId} landId={landId} openId={taskId} person={person}
-                onOpen={id => { setTaskId(id); setLitId(null) }} onAdd={() => setAdding(true)} onPlace={person ? (id, col) => { if (tasks.find(t => t.id === id).col !== col) place(id, col) } : place} onLink={openLink} onEditLink={setLinkSlot} />
+            ? <Board tasks={tasks} found={foundTasks} sections={data.sections} notes={boardNotes} namer={namer} q={q} litId={litId} landId={landId} openId={taskId} person={person}
+                onOpen={id => { setTaskId(id); setLitId(null) }} onAdd={() => setAdding(true)} onPlace={person ? (id, col) => { if (tasks.find(t => t.id === id).col !== col) place(id, col) } : place} onLink={openLink} />
             : <Huddle data={data} found={foundHuddle} namer={namer} q={q}
                 onOpen={(kind, id) => (kind === 'note' ? openDoc(kind, id) : setEditor({ kind, id }))} onAdd={addItem}
                 onReply={reply} onFile={f => chooseFile(f)} ask={ask} />}
@@ -478,26 +469,25 @@ export default function Workspace({ data: raw, actions, sync = 'synced', start =
       {shelf?.name === 'check' && data.handin && <HandInList list={list} handin={data.handin} group={group} me={me} namer={namer} canChange={canDelete} onClose={() => setShelf(null)} onKinds={() => setShelf({ name: 'pick' })} onGo={goFix} onHandIn={handIn}
         onTick={(item, on) => attempt(() => actions.tick(item, on))} onAddItem={text => attempt(() => actions.addCheckItem(text))} onEditItem={(item, text) => attempt(() => actions.editCheckItem(item.id, text))} onDeleteItem={askDeleteLine} />}
       {task && <TaskPanel task={task} data={data} namer={namer} nudged={nudgedToday(task)} onEdit={() => setEditTask(true)} onAddFile={chooseFile}
-        onClose={() => { setTaskId(null); setEditTask(false) }} onMove={move} onLink={slot => (!data.shelves ? openLink(slot) : brief ? openFile(brief) : setShelf({ name: 'brief' }))} onNudge={nudge}
-        onOpenFile={id => { setTaskId(null); setShelf(null); if (!data.shelves) setTab('huddle'); setEditor({ kind: 'file', id, from: data.shelves && task.id }) }} onShowAsk={showAsk} />}
+        onClose={() => { setTaskId(null); setEditTask(false) }} onMove={move} onBrief={() => (brief ? openFile(brief) : setShelf({ name: 'brief' }))} onNudge={nudge}
+        onOpenFile={id => { setTaskId(null); setShelf(null); setEditor({ kind: 'file', id, from: task.id }) }} onShowAsk={showAsk} />}
       {sharing && left?.length > 0 && <ShareOut person={person} tasks={[...left].sort((a, b) => (a.due_on || '9999').localeCompare(b.due_on || '9999'))} open={tasks.filter(t => t.col !== 'done')} people={people} me={me} namer={namer} onSave={shareOut} onClose={() => setSharing(false)} />}
-      {adding && <TaskForm data={data} who={person} pickSection={!!data.shelves} onClose={() => setAdding(false)} onSave={addTask} />}
+      {adding && <TaskForm data={data} who={person} onClose={() => setAdding(false)} onSave={addTask} />}
       {task && editTask && <TaskForm data={data} task={task} onClose={() => setEditTask(false)} onSave={saveTask} onDelete={isOwner || task.created_by === me ? askDeleteTask : null} />}
       {['brief', 'work'].includes(shelf?.name) && <ShelfForm key={shelf.name} shelf={shelf.name} have={shelf.name === 'brief' ? [brief].filter(Boolean) : work} me={me} namer={namer} onSave={(...a) => saveShelf(shelf.name, ...a)} onOpen={openFile} onClose={() => setShelf(null)}
         onFinal={(f, yes) => attempt(() => actions.markFinal(f.id, yes))} onSkip={shelf.name === 'brief' && !brief && !data.sections.length ? () => setShelf({ name: 'marks' }) : null}
         onDelete={shelf.name === 'brief' && brief && canDelete(brief) ? () => askDeleteItem('file', brief) : null} />}
-      {linkSlot && <LinkForm slot={linkSlot} link={data.links[linkSlot]} onClose={() => setLinkSlot(null)} onSave={saveLink} onRemove={removeLink} />}
-      {editor?.kind === 'meeting' && data.shelves && item && !editor.edit && <MeetingView meeting={item} people={people} me={me} namer={namer} onReply={reply} onClose={closeEditor} onEdit={canDelete(item) ? () => setEditor({ ...editor, edit: true }) : null} />}
-      {editor?.kind === 'meeting' && (!data.shelves || !editor.id || (item && editor.edit)) && <MeetingForm meeting={item} head={head} onClose={closeEditor} asksAgain={!!data.shelves && Object.keys(item?.replies || {}).some(u => u !== me)} onFindTime={data.shelves ? () => setEditor({ kind: 'ask', id: null, begin: 'times' }) : null}
+      {editor?.kind === 'meeting' && item && !editor.edit && <MeetingView meeting={item} people={people} me={me} namer={namer} onReply={reply} onClose={closeEditor} onEdit={canDelete(item) ? () => setEditor({ ...editor, edit: true }) : null} />}
+      {editor?.kind === 'meeting' && (!editor.id || (item && editor.edit)) && <MeetingForm meeting={item} head={head} onClose={closeEditor} asksAgain={Object.keys(item?.replies || {}).some(u => u !== me)} onFindTime={() => setEditor({ kind: 'ask', id: null, begin: 'times' })}
         onDelete={item && canDelete(item) ? () => askDeleteItem('meeting', item) : null}
         onSave={async m => { if (!await attempt(() => actions.saveMeeting(m))) return; closeEditor(); say(m.id ? 'Saved' : 'Meeting added') }} />}
-      {editor && ['ask', 'poll', 'idea', 'help'].includes(editor.kind) && (editor.kind === 'ask' || item) && <AskForm key={editor.id || 'new'} begin={editor.begin} onlyMine={!!data.shelves} canFindTime={!!data.shelves} item={item} kind={editor.kind} draft={askDraft.current} data={data} people={people} namer={namer} head={head}
+      {editor && ['ask', 'poll', 'idea', 'help'].includes(editor.kind) && (editor.kind === 'ask' || item) && <AskForm key={editor.id || 'new'} begin={editor.begin} item={item} kind={editor.kind} draft={askDraft.current} data={data} people={people} namer={namer} head={head}
         onSave={saveAsk} onDelete={item && canDelete(item) ? () => askDeleteItem(editor.kind, item) : null} onClose={d => { if (!editor.id) askDraft.current = d; closeEditor() }} />}
       {editor?.kind === 'file' && <FileForm file={item || editor.draft} head={head} tasks={tasks} onClose={closeEditor} canDelete={item && canDelete(item)}
         onOpen={() => openFile(item)} onDelete={() => askDeleteItem('file', item)} onShowTask={showTask} onSave={saveFile} />}
       {!full && doc}
       {panel === 'invite' && <InviteDialog api={api} group={group} count={members.length} isOwner={isOwner} onClose={() => setPanel(null)} say={say} />}
-      {panel === 'details' && isOwner && <ProjectDetails data={data} onClose={() => setPanel(null)} onSave={saveDetails} onRemove={askRemove} onDelete={() => askDelete(false)} onMarks={data.shelves ? () => setShelf({ name: 'marks' }) : null} />}
+      {panel === 'details' && isOwner && <ProjectDetails data={data} onClose={() => setPanel(null)} onSave={saveDetails} onRemove={askRemove} onDelete={() => askDelete(false)} onMarks={() => setShelf({ name: 'marks' })} />}
       {shelf?.name === 'marks' && <MarksForm sections={data.sections} file={brief} addedBy={brief && (brief.created_by === me ? 'you' : namer.first(brief.created_by))} draft={marksDraft.current?.was === data.sections ? marksDraft.current.draft : null}
         onSave={saveMarks} onOpenFile={() => openFile(brief)} onReplaceFile={() => setShelf({ name: 'brief' })} onRemoving={askRemoveSection} onClose={draft => { marksDraft.current = draft && { draft, was: data.sections }; setShelf(null) }} />}
       {panel === 'start' && <Dialog label="Start a group project" onClose={() => setPanel(null)}><h2>Start a group project</h2><StartProject onCreate={onCreate} onInvite={onInvite} onCancel={() => setPanel(null)} /></Dialog>}

@@ -3,12 +3,12 @@ import Dialog from './Dialog.jsx'
 import { firstName } from '../lib/people.js'
 
 // Adds a task, or edits one.
-// who: whose task it is likely to be. pickSection: start with no section chosen, so a task isn't put in the wrong one by accident.
-export default function TaskForm({ data, task, who: likely, pickSection, onClose, onSave, onDelete }) {
+// who: whose task it is likely to be. A new one starts with no section, so it isn't put in the wrong one by accident.
+export default function TaskForm({ data, task, who: likely, onClose, onSave, onDelete }) {
   const { me, members, sections } = data
   const [title, setTitle] = useState(task?.title || '')
   const [who, setWho] = useState(task ? task.owner_id || '' : likely || me)
-  const [section, setSection] = useState(task ? task.section_id || '' : pickSection ? '' : sections[0]?.id || '')
+  const [section, setSection] = useState(task?.section_id || '')
   const [due, setDue] = useState(task?.due_on || '')
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
@@ -36,7 +36,7 @@ export default function TaskForm({ data, task, who: likely, pickSection, onClose
         </label>
         <label className="ag-field">Section
           <select className="ag-in" value={section} onChange={e => setSection(e.target.value)}>
-            {(task || pickSection || sections.length === 0) && <option value="">{!task && sections.length ? 'Choose a section' : 'None'}</option>}
+            <option value="">{!task && sections.length ? 'Choose a section' : 'None'}</option>
             {sections.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
           </select>
         </label>

@@ -24,7 +24,7 @@ export default function FileForm({ file, head, tasks, canDelete, onClose, onSave
   return (
     <Dialog as="form" label={head} onClose={onClose} onSubmit={submit}>
       <div className="ag-dlg-top">
-        <div><h2>{head}</h2><p className="ag-dlg-note">{file.url ? 'A link to ' + siteOf(file.url) : `${file.file_name}, ${sizeLabel(file.size)}`}</p></div>
+        <div><h2>{head}</h2><p className="ag-dlg-note">{file.url ? 'A link to ' + siteOf(file.url) : file.file_name + (file.size ? ', ' + sizeLabel(file.size) : '')}</p></div>
         <button type="button" className="ag-x" onClick={onClose} aria-label="Close"><Cross /></button>
       </div>
       {file.id && <button type="button" className="ag-act ag-btn ag-openfile" data-autofocus onClick={onOpen}>{file.url ? 'Open link' : 'Open file'}</button>}

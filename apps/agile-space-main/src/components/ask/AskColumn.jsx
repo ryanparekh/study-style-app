@@ -73,7 +73,7 @@ function Card({ kind, x, data, namer, landing, on, canOpen }) {
     }
   }
 
-  const editWord = kind === 'idea' && (plainWhy(x.content) === null || (data.shelves && !mine)) ? 'Open' : 'Edit' // a sketch or checklist opens in the note editor
+  const editWord = kind === 'idea' && (plainWhy(x.content) === null || !mine) ? 'Open' : 'Edit' // a sketch or checklist opens in the note editor
   const top = <>
     <span className="ag-item-t">{x.title}</span>
     {text && <span className="ag-item-p ask-why">{text}</span>}

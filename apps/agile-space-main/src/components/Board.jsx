@@ -1,7 +1,7 @@
 import { Fragment } from 'react'
-import { COLS, COL_LABEL, COL_LINK, byPosition } from './board.js'
+import { COLS, COL_LABEL, COL_BUTTON, byPosition } from './board.js'
 import { useCardDrag } from './useCardDrag.js'
-import { OpenArrow, Pencil } from './icons.jsx'
+import { OpenArrow } from './icons.jsx'
 import { dayLabel, daysLate, lateText } from '../lib/dates.js'
 
 function Face({ task: t, namer, section }) {
@@ -17,10 +17,10 @@ function Face({ task: t, namer, section }) {
 
 // Three columns. Cards drag between columns and into an order (see useCardDrag). Every move between columns also
 // works from the task panel, and Alt with an arrow key moves the focused card.
-export default function Board({ tasks, found, sections, links, namer, q, litId, landId, openId, onOpen, onAdd, onPlace, onLink, onEditLink, notes, person }) {
+export default function Board({ tasks, found, sections, namer, q, litId, landId, openId, onOpen, onAdd, onPlace, onLink, notes, person }) {
   const { root, ghost, drag, onPointerDown, wasDrag } = useCardDrag(onPlace)
   // person: only their tasks are showing (`found`), soonest due first, so cards move between columns but keep that order.
-  // notes: where each button has got to, like "100 marks". Without them (the real app, for now) the old link and pencil show.
+  // notes: where each button has got to, like "100 marks".
   const sectionName = id => sections.find(s => s.id === id)?.name || ''
   const held = drag && tasks.find(t => t.id === drag.id)
 
@@ -42,15 +42,14 @@ export default function Board({ tasks, found, sections, links, namer, q, litId, 
         const all = tasks.filter(t => t.col === col).sort(byPosition)
         const cards = all.filter(t => found.includes(t))
         if (person) cards.sort((a, b) => (a.due_on || '9999').localeCompare(b.due_on || '9999'))
-        const link = COL_LINK[col]
+        const link = COL_BUTTON[col]
         const gap = drag?.col === col && <div className="ag-gap" style={{ height: drag.h }} aria-hidden="true" />
         const showing = cards.filter(t => t.id !== drag?.id)
         return (
           <section key={col} data-col={col} aria-label={COL_LABEL[col]} className={'ag-col' + (drag?.col === col ? ' over' : '')}>
             <h2 className="ag-col-h">{COL_LABEL[col]}<span className="n">{(person ? cards : all).length}</span></h2>
             <div className={`ag-linkrow tint-${link.tint}`}>
-              {notes ? <button type="button" className={'ag-link' + (notes.done && col === 'done' ? ' handed' : '')} onClick={() => onLink(link.slot)}>{link.label}<span className="bn">{notes[link.slot]}</span><OpenArrow /></button> : <><button type="button" className="ag-link" onClick={() => onLink(link.slot)}>{link.label}{!links[link.slot] && <span className="sr-only">, not added yet</span>}<OpenArrow /></button>
-              {links[link.slot] && <button type="button" className="ag-link-edit" aria-label={`Change ${link.label.toLowerCase()}`} title="Change" onClick={() => onEditLink(link.slot)}><Pencil /></button>}</>}
+              <button type="button" className={'ag-link' + (notes.done && col === 'done' ? ' handed' : '')} onClick={() => onLink(link.slot)}>{link.label}<span className="bn">{notes[link.slot]}</span><OpenArrow /></button>
             </div>
             <div className={'ag-scroll' + (col === 'todo' ? ' fit' : '')}>
               {cards.map(t => {

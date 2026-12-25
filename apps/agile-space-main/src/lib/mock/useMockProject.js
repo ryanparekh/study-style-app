@@ -1,5 +1,5 @@
-// ?mock only. Holds the sample project in memory and offers the same actions the real
-// database layer (src/lib/db.js, from Stage 2) will offer. Nothing is saved; a refresh resets it.
+// ?mock only. Holds the sample project in memory and offers the same actions as the
+// real one (src/lib/useProject.js). Nothing is saved; a refresh resets it.
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { nothingYet, sampleProject } from './data.js'
 import { todayISO } from '../dates.js'
@@ -147,13 +147,11 @@ export function useMockProject(group) {
     async updateTask(id, fields) { await wait(); update(d => ({ ...d, tasks: d.tasks.map(t => (t.id === id ? { ...t, ...fields } : t)) })) },
     async deleteTask(id) { await wait(); update(d => ({ ...d, tasks: d.tasks.filter(t => t.id !== id), ...Object.fromEntries(['ideas', 'polls', 'helps'].map(k => [k, d[k].map(x => (x.task_id === id ? { ...x, task_id: null } : x))])), files: d.files.map(f => (f.task_id === id ? { ...f, task_id: null } : f)) })) },
     async deleteMeeting(id) { await wait(); update(d => ({ ...d, meetings: d.meetings.filter(m => m.id !== id), polls: d.polls.map(p => (p.meeting_id === id ? { ...p, meeting_id: null } : p)) })) },
-    async saveLink(slot, { url, file }, onProgress) { onProgress?.(0.5); await wait(); update(d => ({ ...d, links: { ...d.links, [slot]: { slot, url: url || null, storage_path: file ? 'mock' : null, file_name: file?.name || null, file } } })) },
-    async removeLink(slot) { await wait(); update(d => ({ ...d, links: { ...d.links, [slot]: null } })) },
     async addFile({ file, url = null, label, task_id, kind = null }, onProgress) {
       if (file) { onProgress?.(0.5); await wait() }
       await wait()
       // One brief at a time: the one it replaces stays in Files as an ordinary file.
-      const before = d => (kind === 'brief' ? d.files.map(f => (f.kind === 'brief' ? { ...f, kind: null, label: 'Old assignment brief' } : f)) : d.files)
+      const before = d => (kind === 'brief' ? d.files.map(f => (f.kind === 'brief' ? { ...f, kind: null, label: f.label === 'Assignment brief' ? 'Old assignment brief' : f.label } : f)) : d.files)
       update(d => ({ ...d, files: [...before(d), { id: nid('f'), kind, url, label, task_id, file, file_name: file?.name || null, size: file?.size || null, final: false, created_by: d.me }] }))
     },
     async updateFile(id, fields) { await wait(); update(d => ({ ...d, files: d.files.map(f => (f.id === id ? { ...f, ...fields } : f)) })) },
@@ -169,21 +167,20 @@ export function useMockProject(group) {
     async createBoard(name) { await wait(); const id = nid('b'); update(d => ({ ...d, boards: [...d.boards, { id, name, picture: null, search_text: '' }] })); return id },
     async boardDrawn(id, picture) { if (picture) update(d => ({ ...d, boards: d.boards.map(b => (b.id === id ? { ...b, picture: URL.createObjectURL(picture) } : b)) })) },
     async fileUrl(f) { return URL.createObjectURL(f.file || new Blob(['Sample file'], { type: 'text/plain' })) },
-    async saveDetails(fields, sections) {
-      await wait()
-      update(d => ({ ...d, group: { ...d.group, ...fields }, sections: sections ? sections.map(s => ({ ...s, id: s.id || nid('s') })) : d.sections }))
-    },
+    async saveDetails(fields) { await wait(); update(d => ({ ...d, group: { ...d.group, ...fields } })) },
     // ---- the three Board buttons
-    // moves: { a removed section: where its tasks go }. Anything not in it is left without a section.
+    // moves: { every removed section: where its tasks go }. Gives back the IDs of the new ones.
     async saveSections(list, moves = {}) {
       await wait()
-      const ids = list.map(s => s.id)
-      update(d => ({ ...d, sections: list.map(s => ({ ...d.sections.find(x => x.id === s.id), ...s, id: s.id || nid('s') })), tasks: d.tasks.map(t => (ids.includes(t.section_id) ? t : { ...t, section_id: landing(moves, t.section_id) })).map(t => (t.section_id && !ids.includes(t.section_id) ? { ...t, section_id: null } : t)) }))
+      const rows = list.map(s => ({ ...s, id: s.id || nid('s') })), added = rows.filter((s, i) => !list[i].id).map(s => s.id), ids = rows.map(s => s.id)
+      update(d => ({ ...d, sections: [...rows.map(s => ({ ...d.sections.find(x => x.id === s.id), ...s })), ...d.sections.filter(s => !ids.includes(s.id) && !(s.id in moves))],
+        tasks: d.tasks.map(t => (t.section_id in moves ? { ...t, section_id: landing(moves, t.section_id) } : t)) }))
+      return added
     },
     // Undo for that: the sections as they were, with their people, and their tasks back in them.
-    async restoreSections(was) {
-      const here = was.sections.map(s => s.id)
-      update(d => ({ ...d, sections: was.sections, tasks: d.tasks.map(t => (here.includes(was.at[t.id]) ? { ...t, section_id: was.at[t.id] } : t)) }))
+    async restoreSections({ sections, at, added }) {
+      update(d => ({ ...d, sections: [...sections, ...d.sections.filter(s => !added.includes(s.id) && !sections.some(x => x.id === s.id))],
+        tasks: d.tasks.map(t => (at[t.id] ? { ...t, section_id: at[t.id] } : added.includes(t.section_id) ? { ...t, section_id: null } : t)) }))
       await wait()
     },
     async setEveryone(id, yes) { update(d => ({ ...d, sections: d.sections.map(s => (s.id === id ? { ...s, everyone: yes } : s)) })); await wait() },

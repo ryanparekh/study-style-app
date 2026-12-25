@@ -15,7 +15,7 @@ const SHELF = {
   work: { name: 'Our work', picture: work, drop: 'Drop your work here', add: 'Add to our work', none: 'Choose a file or paste a link first.', hint: 'Word, PowerPoint, Excel or PDF', eg: 'Paste a link to a shared document' },
 }
 const bare = name => name.replace(/\.[^.]+$/, '').slice(0, 200)
-const about = f => (f.url ? `${kindName(f)}, ${siteOf(f.url)}` : `${kindName(f)}, ${sizeLabel(f.size)}`)
+const about = f => (f.url ? `${kindName(f)}, ${siteOf(f.url)}` : kindName(f) + (f.size ? ', ' + sizeLabel(f.size) : ''))
 
 // A small coloured page, so slides, spreadsheets and documents can be told apart at a glance.
 export const KindMark = ({ file }) => <span className={'sh-mark ' + kindOf(file)} aria-hidden="true"><Icon name={kindOf(file) === 'link' ? 'link' : 'file'} size={17} width={2.1} /></span>

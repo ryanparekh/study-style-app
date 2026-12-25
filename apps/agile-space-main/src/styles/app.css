@@ -427,7 +427,6 @@ a.ag-act { display: flex; align-items: center; justify-content: center; gap: 7px
 .ag-set .ag-person { padding: 0; min-height: 44px; }
 .ag-section-row { display: grid; grid-template-columns: minmax(0, 1fr) 92px 44px; gap: 8px; align-items: center; }
 .ag-section-row .ag-x { width: 44px; height: 44px; }
-.ag-add-section { flex: none; justify-self: start; display: inline-flex; align-items: center; gap: 8px; }
 @media (max-width: 900px) {
   .ag-proj-btn { min-height: 44px; }
   .ag-proj-name .ag-menu { right: auto; left: -4px; }
@@ -443,8 +442,6 @@ a.ag-act { display: flex; align-items: center; justify-content: center; gap: 7px
 }
 
 /* ---------- Board (Stage 4) ---------- */
-.ag-link-edit { flex: none; width: 40px; border: 0; border-radius: 12px; background: transparent; color: var(--tint-ink); cursor: pointer; display: grid; place-items: center; }
-.ag-link-edit:hover { background: #ffffff80; }
 .ag-drag { cursor: grab; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .ag-drag .ag-card-btn { cursor: inherit; }
 .ag-card.away { display: none; }
@@ -458,12 +455,10 @@ a.ag-act { display: flex; align-items: center; justify-content: center; gap: 7px
 .ag-filebtn { position: relative; flex: none; display: flex; align-items: center; cursor: pointer; overflow: hidden; }
 .ag-filebtn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }
 .ag-filebtn:focus-within { outline: 3px solid var(--ink); outline-offset: 2px; }
-.ag-filebtn.off { opacity: .6; }
 .ag-openfile { flex: none; justify-self: start; min-height: 44px; padding: 0 18px; }
 .ag-strip { flex: none; display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 4px 6px 4px 16px; border-radius: 14px; background: #fde8dc; font-size: 15px; }
 .ag-strip > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .ag-strip .ag-x { background: transparent; }
-@media (max-width: 900px) { .ag-link-edit { width: 46px; } }
 @media (max-width: 900px) { .ag-row-link { min-height: 44px; margin: -12px 0; } }
 
 /* ---------- notes and ideas (Stage 5) ---------- */
