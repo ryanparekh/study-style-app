@@ -1,4 +1,4 @@
-// Checks live updates (migration 006) against the real database. Run from apps/agile-space-main, after npm install:
+// Checks live updates (migrations 006 and 007) against the real database. Run from apps/agile-space-main, after npm install:
 //   node tests/check_live_updates.mjs
 // It makes three temporary students and one project, checks that members hear about changes and an outsider doesn't,
 // then deletes everything it made. It never prints keys. They come from .env.local here or in ../interncrawl-main.
@@ -53,6 +53,17 @@ try {
   check('They hear when something is added', added)
   check('They hear when it changes', (await count(async () => ok(await ann.db.from('agile_tasks').update({ col: 'doing' }).eq('id', task.id).select('id'))))[0])
   check('They hear when it is deleted', (await count(async () => ok(await ann.db.from('agile_tasks').delete().eq('id', task.id).select('id'))))[0])
+  // Ask the group: each table is heard on its own.
+  const hears = async (what, fn) => { await wait(300); const n = ben.heard.length, r = await fn(), got = () => ben.heard.slice(n).some(m => m.what === what); for (let i = 0; i < 25 && !got(); i++) await wait(200); return [got(), r] }
+  const [polled, poll] = await hears('agile_polls', async () => ok(await ann.db.rpc('agile_save_poll', { p_poll: null, p_group: group, p_title: 'SECRET poll', p_closes_on: null, p_choices: ['Yes', 'No'] })))
+  check('They hear about a new poll', polled)
+  check('They hear when its choices change', (await hears('agile_poll_choices', async () => ok(await ann.db.rpc('agile_save_poll', { p_poll: poll, p_group: group, p_title: 'SECRET poll', p_closes_on: null, p_choices: ['A', 'B'] }))))[0])
+  const [choice] = ok(await ann.db.from('agile_poll_choices').select('id').eq('poll_id', poll))
+  check('They hear about a vote', (await hears('agile_poll_votes', async () => ok(await ann.db.rpc('agile_vote', { p_poll: poll, p_choice: choice.id }))))[0])
+  check('They hear when it is closed', (await hears('agile_polls', async () => ok(await ann.db.rpc('agile_close_poll', { p_poll: poll }))))[0])
+  const [asked, help] = await hears('agile_help_requests', async () => ok(await ann.db.from('agile_help_requests').insert({ group_id: group, title: 'SECRET help' }).select('id').single()))
+  check('They hear about a request for help', asked)
+  check('They hear when it is sorted', (await hears('agile_help_requests', async () => ok(await ann.db.rpc('agile_sort_help', { p_help: help.id }))))[0])
   check('Messages say nothing about what it was', ben.heard.every(m => m.what && !JSON.stringify(m).includes('SECRET') && !JSON.stringify(m).includes(task.id)))
   check('The outsider heard nothing', out.heard.length === 0)
   const before = ann.heard.length

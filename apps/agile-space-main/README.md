@@ -1,6 +1,6 @@
 # Agile Space
 
-Where students run a group project together: a **Board** (To do, In progress, Done) and a **Huddle** (meetings, ideas, notes, files). Part of StudyStyle; it uses the shared StudyStyle sign-in and the shared Supabase project.
+Where students run a group project together: a **Board** (To do, In progress, Done) and a **Huddle** (meetings, Ask the group, notes, files). Part of StudyStyle; it uses the shared StudyStyle sign-in and the shared Supabase project.
 
 Stack: Vite, React 19, plain CSS, `@supabase/supabase-js`, and Tiptap (MIT) for writing notes. Fonts (Bricolage Grotesque, Caveat) are bundled with the app, not loaded from Google.
 
@@ -13,10 +13,11 @@ npm run dev            # http://localhost:5178
 ```
 
 - **Preview with sample data:** open <http://localhost:5178/?mock>. This shows the design's sample project ("Rightmove pitch"). Nothing is saved, and "today" is fixed at Mon 11 Jan 2027 so the sample looks as designed. `?mock` only exists on the dev server, never in the built site.
-- **Open a particular screen:** add `&view=` with `board`, `huddle`, `task`, `note`, `file` or `people` (the six frames in `design/`), or `start`, `projects`, `details` or `invite`. For the invite page use `&invite=` with `ok`, `full`, `expired`, `cancelled` or `unknown`.
+- **Open a particular screen:** add `&view=` with `board`, `huddle`, `task`, `note`, `file` or `people` (the six frames in `design/`), or `start`, `projects`, `details`, `invite` or `ask-states` (every way a poll, idea or request can look). For the invite page use `&invite=` with `ok`, `full`, `expired`, `cancelled` or `unknown`.
 - **Real data:** <http://localhost:5178> without `?mock`. Settings come from this folder's `.env.local` (copy `.env.example`; it is git-ignored) or, if there isn't one, from `apps/studystyle/.env.local`. Only the Supabase URL and the anon key reach the browser.
 - **Addresses:** `?project=<id>` opens a project and `?invite=<code>` opens an invite. Inside a project, `&note=<id>` or `&idea=<id>` opens one, and `&full=1` makes it fill the page. All of them survive signing in.
-- **Notes and ideas** save as you type. Until a save arrives the writing is also kept on the device. If a teammate saved first, both versions are shown and nothing is overwritten.
+- **Ask the group:** one column for polls, ideas and requests for help. A poll is decided when everyone has voted, when its day has passed (UK date), or when whoever asked closes it; the rules live in `007_ask_the_group.sql`, and `src/lib/ask.js` works out what each card shows. If whoever asked has left, the project's owner can close, reopen and break ties. Finished cards go to the bottom the next time the project loads. An idea with more than plain text (a sketch, a checklist) opens in the note editor instead of the form.
+- **Notes** (and those older ideas) save as you type. Until a save arrives the writing is also kept on the device. If a teammate saved first, both versions are shown and nothing is overwritten.
 - **Sign-in:** signed-out visitors go to the shared StudyStyle sign-in page (`/signin/`) and come straight back. On the dev server, build that page once first: `npm --prefix ../studystyle run build`.
 - **Boards:** a sketch in a note is a board from the Whiteboard app (`../whiteboard-main`), at `/apps/whiteboard/`. Drawing in the note shows that app in a small frame; "Open in Whiteboard" opens it in a new tab. On the dev server, build it once first: `npm --prefix ../whiteboard-main run build`. Agile Space itself never loads the drawing library.
 
@@ -30,7 +31,7 @@ From the repo root: `npm run apps:build`, then `npm run start:site`. Agile Space
 | --- | --- |
 | `supabase/migrations/` | The database: tables, permissions, functions, whiteboards and file storage |
 | `design/` | The finished design (source for each frame). The spec: match it, don't redesign it. |
-| `src/components/` | Screens and parts: `Home` (decides what to show), `StartProject`, `JoinInvite`, `Workspace`, `ProjectMenu`, `ProjectDetails`, `useCardDrag` (dragging), `TopBar`, `PeopleMenu`, `Board`, `TaskPanel`, `Huddle`, `NoteEditor`, forms, `Dialog`, `Toast` |
+| `src/components/` | Screens and parts: `Home` (decides what to show), `StartProject`, `JoinInvite`, `Workspace`, `ProjectMenu`, `ProjectDetails`, `useCardDrag` (dragging), `TopBar`, `PeopleMenu`, `Board`, `TaskPanel`, `Huddle`, `ask/` (Ask the group), `meeting/` (Add a meeting, and the picture steps both share), `NoteEditor`, forms, `Dialog`, `Toast` |
 | `src/lib/` | Everything that isn't drawing. `db.js` makes every database call, `useProject.js` holds the open project, `address.js` reads the page address, `drafts.js` keeps unsaved writing on the device |
 | `src/lib/mock/` | The `?mock` sample project (dev only) |
 | `src/styles/app.css` | All styles, with the design's exact values |
@@ -45,12 +46,13 @@ Agile Space and Whiteboard share the StudyStyle Supabase project. The files are 
 4. `004_whiteboards.sql`: boards, and one person editing at a time
 5. `005_storage.sql`: private storage (project files up to 25 MB, board pictures up to 4 MB)
 6. `006_live_updates.sql`: tells group members when something changes, so it appears without a refresh. Until it has been run, the app checks every half minute instead.
+7. `007_ask_the_group.sql`: polls, votes, requests for help, and a section on ideas. The app needs it. If you ever run 002 again, run this one again too.
 
 Then check the rules, from this folder:
 
 ```sh
 python3 tests/check_permissions.py
-node tests/check_live_updates.mjs      # after 006
+node tests/check_live_updates.mjs      # after 006 and 007
 ```
 
 Each makes temporary students and projects, tries what they should and shouldn't be able to do, prints PASS or FAIL, and removes everything it made.

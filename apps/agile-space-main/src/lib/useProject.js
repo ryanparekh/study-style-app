@@ -2,6 +2,7 @@
 // Every change shows straight away, is saved in order, and is taken back if it can't be saved.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import * as db from './db.js'
+import { todayISO } from './dates.js'
 
 export function useProject(groupId, me) {
   const [state, setState] = useState({ data: null, status: 'loading' }) // loading | ready | gone | failed
@@ -85,6 +86,11 @@ export function useProject(groupId, me) {
     }
     const editTask = (id, fields) => d => ({ ...d, tasks: d.tasks.map(t => (t.id === id ? { ...t, ...fields } : t)) })
     const task = id => data.current.tasks.find(t => t.id === id)
+    // How a poll or request looks meanwhile, and how it looked before.
+    const edit = (list, id, fields) => {
+      const old = data.current[list].find(x => x.id === id), to = f => d => ({ ...d, [list]: d[list].map(x => (x.id === id ? { ...x, ...f } : x)) })
+      return [to(fields), to(Object.fromEntries(Object.keys(fields).map(k => [k, old[k]])))]
+    }
     const ideaLikes = (id, on) => d => ({ ...d, ideas: d.ideas.map(i => (i.id === id ? { ...i, likes: on ? [...i.likes, me] : i.likes.filter(u => u !== me) } : i)) })
     const reply = (id, answer) => d => ({ ...d, meetings: d.meetings.map(m => { if (m.id !== id) return m; const replies = { ...m.replies }; if (answer) replies[me] = answer; else delete replies[me]; return { ...m, replies } }) })
 
@@ -114,6 +120,29 @@ export function useProject(groupId, me) {
         return run(() => db.setReply(groupId, id, me, answer), reply(id, answer), reply(id, old))
       },
       ideaToTask: id => run(() => db.ideaToTask(id)),
+      // ---- Ask the group
+      saveIdea: idea => run(() => db.saveIdea(groupId, idea)),
+      savePoll: poll => run(() => db.savePoll(groupId, poll)),
+      deletePoll: id => run(() => db.deletePoll(id)),
+      // Gives back the poll if this was the vote that decided it.
+      async vote(id, choice) {
+        const { votes } = data.current.polls.find(p => p.id === id)
+        const set = list => d => ({ ...d, polls: d.polls.map(p => (p.id === id ? { ...p, votes: list(p.votes.filter(v => v.user_id !== me)) } : p)) })
+        const old = votes.filter(v => v.user_id === me)
+        if (!await run(() => db.vote(id, choice), set(rest => (choice ? [...rest, { user_id: me, choice_id: choice }] : rest)), set(rest => [...rest, ...old]))) return null
+        const now = data.current.polls.find(p => p.id === id)
+        return now && { ...now, closed_at: now.closed_at || new Date().toISOString() }
+      },
+      undoVote: id => run(() => db.undoVote(id)),
+      closePoll: id => run(() => db.closePoll(id), ...edit('polls', id, { closed_at: new Date().toISOString() })),
+      reopenPoll: id => { const { closes_on: day } = data.current.polls.find(p => p.id === id); return run(() => db.reopenPoll(id), ...edit('polls', id, { closed_at: null, winner_id: null, closes_on: day < todayISO() ? null : day })) },
+      pickWinner: (id, choice) => run(() => db.pickWinner(id, choice), ...edit('polls', id, { winner_id: choice })),
+      pollToTask: id => run(() => db.pollToTask(id)),
+      saveHelp: help => run(() => db.saveHelp(groupId, help)),
+      deleteHelp: id => run(() => db.deleteHelp(id)),
+      offerHelp: (id, on) => run(() => db.offerHelp(id, on), ...edit('helps', id, { helper_id: on ? me : null })),
+      sortHelp: (id, on) => run(() => db.sortHelp(id, on), ...edit('helps', id, { sorted_at: on ? new Date().toISOString() : null, sorted_by: on ? me : null })),
+      helpSeen: id => run(() => db.helpSeen(id), ...edit('helps', id, data.current.helps.find(h => h.id === id).to_user === me ? { asked_seen: true } : { offer_seen: true })),
       // Notes and ideas save as you type, so they skip the full re-read that other changes do.
       async saveDoc(kind, doc) {
         myDoc.current = Date.now()

@@ -24,22 +24,29 @@ import { fileProblem, opensInTab } from '../lib/files.js'
 import { Toast, useToast } from './Toast.jsx'
 import { firstName, makeNamer, orderPeople } from '../lib/people.js'
 
-// The editor loads when a note or idea is first opened.
+// The editor loads when a note, or an idea with more than plain text in it, is first opened.
 const NoteEditor = lazy(() => import('./NoteEditor.jsx'))
 
 const FAILED = 'That didn’t save. Check your connection and try again'
+// Two people can act on the same card at the same moment. The database says which rule got in the way (007_ask_the_group.sql).
+const WHY = {
+  AG001: 'Someone has voted, so the question and choices can’t change now',
+  AG002: 'This poll has already closed',
+  AG003: 'Someone else got there first',
+  AG004: 'Someone just changed this idea. Press Save again to use yours',
+}
 const SYNC = { synced: 'Everything synced', saving: 'Saving…', offline: 'Not connected' }
 
 // One open project: the top bar, the Board and Huddle tabs, and every panel and form.
 // `actions` is the database layer (or the ?mock stand-in); this component never talks to Supabase itself.
 export default function Workspace({ data, actions, sync = 'synced', start = {}, api, address, go, groups, welcome, onWelcomed, onOpen, onCreate, onInvite, onChanged, onSignOut }) {
-  const { me, group, members, tasks, meetings, ideas, notes, files, polls = [], helps = [] } = data
+  const { me, group, members, tasks, meetings, ideas, notes, files, polls, helps } = data
   const [tab, setTab] = useState(start.tab || 'board')
   const [q, setQ] = useState('')
   const [taskId, setTaskId] = useState(start.taskId || null)
   const [adding, setAdding] = useState(false)
   const [editor, setEditor] = useState(start.editor || null) // { kind: 'meeting'|'file'|'ask'|'poll'|'idea'|'help', id, draft }
-  const [fresh, setFresh] = useState(null) // a note or idea being started: { kind, id }
+  const [fresh, setFresh] = useState(null) // a note being started: { kind, id }
   const [litId, setLitId] = useState(null)
   const [landId, setLandId] = useState(null)
   const [linkSlot, setLinkSlot] = useState(null) // which column-top link is being set
@@ -65,7 +72,7 @@ export default function Workspace({ data, actions, sync = 'synced', start = {}, 
   }, [welcome, onWelcomed, say, group.name])
 
   // Runs a change and says so if it didn't save. Gives back whether it worked.
-  async function attempt(fn) { try { await fn(); return true } catch { say(FAILED); return false } }
+  async function attempt(fn) { try { await fn(); return true } catch (e) { say(WHY[e.code] || FAILED); return false } }
 
   // ---- notes and ideas. The page address says which one is open, so it can be refreshed, shared or come back to.
   const written = address.note ? { kind: 'note', id: address.note } : address.idea ? { kind: 'idea', id: address.idea } : fresh
@@ -165,7 +172,7 @@ export default function Workspace({ data, actions, sync = 'synced', start = {}, 
     meeting: ['Everyone’s replies go with it.', m => actions.deleteMeeting(m.id)], file: ['Nobody in the group will be able to open it.', f => actions.deleteFile(f)],
   }
   const askDeleteItem = (kind, x) => setAsking({
-    title: data.polls && ['poll', 'idea', 'help'].includes(kind) ? `Delete this ${kind === 'help' ? 'request' : kind}?` : `Delete ${x.label || x.title || 'this ' + kind}?`, yes: 'Delete', text: DELETE[kind][0] + ' It can’t be undone.',
+    title: ['poll', 'idea', 'help'].includes(kind) ? `Delete this ${kind === 'help' ? 'request' : kind}?` : `Delete ${x.label || x.title || 'this ' + kind}?`, yes: 'Delete', text: DELETE[kind][0] + ' It can’t be undone.',
     go: async () => { await DELETE[kind][1](x); setAsking(null); setEditor(null); say('Deleted') },
   })
 
@@ -187,7 +194,7 @@ export default function Workspace({ data, actions, sync = 'synced', start = {}, 
     setTab('huddle'); setEditor(null); setTaskId(null); setQ(''); setLitId(null); setLandId(null); clear()
     setTimeout(() => { setLandId(id); document.querySelector(`[data-ask="${id}"]`)?.scrollIntoView({ block: 'nearest' }) }, 60)
   }
-  const ask = data.polls && {
+  const ask = {
     landId,
     // Ideas are the group's. A poll or request opens for whoever asked, and for the project's owner, who can delete it.
     canOpen: (kind, x) => kind === 'idea' || canDelete(x),
@@ -197,7 +204,7 @@ export default function Workspace({ data, actions, sync = 'synced', start = {}, 
       async vote(p, choice) {
         let now
         if (!await attempt(async () => { now = await actions.vote(p.id, myVote(p, me) === choice ? null : choice) })) return
-        if (!now.closed_at) return
+        if (!now) return // it wasn't the last vote needed
         const s = pollState(now, members)
         say('Everyone’s voted. ' + (s.winner ? s.winner.label + ' it is' : 'It’s a tie'), 'Undo', () => attempt(() => actions.undoVote(p.id)))
       },
@@ -211,7 +218,7 @@ export default function Workspace({ data, actions, sync = 'synced', start = {}, 
         if (await attempt(async () => { id = await actions.pollToTask(p.id) })) say('Added to To do on the Board', 'See it', () => showTask(id))
       },
       async offer(h, yes) {
-        if (await attempt(() => actions.offerHelp(h.id, yes)) && yes) say(`We’ll let ${namer.first(h.created_by)} know`, 'Undo', () => attempt(() => actions.offerHelp(h.id, false)))
+        if (await attempt(() => actions.offerHelp(h.id, yes)) && yes) say(namer.member(h.created_by) ? `We’ll let ${namer.first(h.created_by)} know` : 'You’re helping', 'Undo', () => attempt(() => actions.offerHelp(h.id, false)))
       },
       async sorted(h) {
         if (await attempt(() => actions.sortHelp(h.id, true))) say(h.created_by === me ? 'Marked as sorted' : 'Marked as sorted. Nice one', 'Undo', () => attempt(() => actions.sortHelp(h.id, false)))
@@ -220,12 +227,14 @@ export default function Workspace({ data, actions, sync = 'synced', start = {}, 
   }
   async function saveAsk(kind, f) {
     const old = editor.id ? { id: editor.id } : {}
-    let id
+    let id, problem
     if (!await attempt(async () => {
-      if (kind === 'poll') id = await actions.savePoll({ ...old, title: f.title, closes_on: f.closes_on, choices: f.choices })
-      else if (kind === 'idea') id = await actions.saveIdea({ ...old, title: f.title, content: whyDoc(f.why), section_id: f.section_id })
-      else id = await actions.saveHelp({ ...old, title: f.title, task_id: f.task_id, to_user: f.to_user })
-    })) return
+      try {
+        if (kind === 'poll') id = await actions.savePoll({ ...old, title: f.title, closes_on: f.closes_on, choices: f.choices })
+        else if (kind === 'idea') id = await actions.saveIdea({ ...old, title: f.title, content: whyDoc(f.why), section_id: f.section_id, version: f.version })
+        else id = await actions.saveHelp({ ...old, title: f.title, task_id: f.task_id, to_user: f.to_user })
+      } catch (e) { problem = e.code; throw e }
+    })) return problem
     askDraft.current = null; closeEditor()
     if (old.id) { say('Saved'); return }
     showAsk(id)
@@ -262,7 +271,7 @@ export default function Workspace({ data, actions, sync = 'synced', start = {}, 
   }
 
   function addItem(kind) {
-    if (kind === 'meeting' || kind === 'ask') setEditor({ kind, id: null }); else setFresh({ kind, id: crypto.randomUUID() })
+    if (kind !== 'note') setEditor({ kind, id: null }); else setFresh({ kind, id: crypto.randomUUID() })
   }
 
   // ---- the project itself
@@ -358,15 +367,14 @@ export default function Workspace({ data, actions, sync = 'synced', start = {}, 
             ? <Board tasks={tasks} found={foundTasks} sections={data.sections} links={data.links} namer={namer} q={q} litId={litId} landId={landId} openId={taskId}
                 onOpen={id => { setTaskId(id); setLitId(null) }} onAdd={() => setAdding(true)} onPlace={place} onLink={openLink} onEditLink={setLinkSlot} />
             : <Huddle data={data} found={foundHuddle} namer={namer} q={q}
-                onOpen={(kind, id) => (kind === 'note' || kind === 'idea' ? openDoc(kind, id) : setEditor({ kind, id }))} onAdd={addItem}
-                onReply={reply} onLike={i => attempt(() => actions.toggleLike(i.id))} onMakeTask={makeTask} onShowTask={showTask} onFile={chooseFile} ask={ask} />}
+                onOpen={(kind, id) => (kind === 'note' ? openDoc(kind, id) : setEditor({ kind, id }))} onAdd={addItem}
+                onReply={reply} onFile={chooseFile} ask={ask} />}
         </main>
       </div>
 
       {task && <TaskPanel task={task} data={data} namer={namer} nudged={nudgedToday(task)} onEdit={() => setEditTask(true)} onAddFile={chooseFile}
         onClose={() => { setTaskId(null); setEditTask(false) }} onMove={move} onLink={openLink} onNudge={nudge}
-        onOpenFile={id => { setTaskId(null); setTab('huddle'); setEditor({ kind: 'file', id }) }}
-        onOpenIdea={id => { setTaskId(null); openDoc('idea', id) }} onShowAsk={showAsk} />}
+        onOpenFile={id => { setTaskId(null); setTab('huddle'); setEditor({ kind: 'file', id }) }} onShowAsk={showAsk} />}
       {adding && <TaskForm data={data} onClose={() => setAdding(false)} onSave={addTask} />}
       {task && editTask && <TaskForm data={data} task={task} onClose={() => setEditTask(false)} onSave={saveTask} onDelete={isOwner || task.created_by === me ? askDeleteTask : null} />}
       {linkSlot && <LinkForm slot={linkSlot} link={data.links[linkSlot]} onClose={() => setLinkSlot(null)} onSave={saveLink} onRemove={removeLink} />}

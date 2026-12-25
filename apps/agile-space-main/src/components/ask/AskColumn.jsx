@@ -4,7 +4,7 @@ import { Act, Like } from '../acts.jsx'
 import { Check, Icon, Plus } from '../icons.jsx'
 import { dayLabel, todayISO } from '../../lib/dates.js'
 import { boardIds, previewText } from '../../lib/content.js'
-import { myVote, pollState } from '../../lib/ask.js'
+import { askerOf, myVote, pollState } from '../../lib/ask.js'
 import '../meeting/meeting.css'
 import './ask.css'
 
@@ -23,7 +23,7 @@ function Choice({ choice, n, lead, of, on, onClick }) {
 function Card({ kind, x, data, namer, landing, on, canOpen }) {
   const { me, members, tasks, sections, boards } = data
   const box = useRef(null)
-  const mine = x.created_by === me
+  const asker = askerOf(x, members), mine = asker === me // mine: asked by me, or by someone who has left a project I own
   const who = id => (id === me ? 'you' : namer.first(id))
   const task = tasks.find(t => t.id === x.task_id)
   const taskAct = task ? <Act onClick={() => on.showTask(task.id)}>Task: {COL_LABEL[task.col]}</Act> : null
@@ -44,7 +44,7 @@ function Card({ kind, x, data, namer, landing, on, canOpen }) {
       acts = taskAct || <Act onClick={run(() => on.pollTask(x))}>Make it a task</Act>
     } else if (s.state === 'tie') {
       calm = true
-      strip = 'It’s a tie. ' + (mine ? 'Pick the winner' : namer.first(x.created_by) + ' picks the winner')
+      strip = 'It’s a tie. ' + (mine ? 'Pick the winner' : namer.first(asker) + ' picks the winner')
       votes = s.leaders.map(c => row(c, mine && (() => on.pickWinner(x, c))))
     } else {
       calm = true; strip = 'Nobody voted'
@@ -63,7 +63,7 @@ function Card({ kind, x, data, namer, landing, on, canOpen }) {
       + (done ? '' : x.helper_id ? (helping ? '. You’re helping' : `. ${namer.first(x.helper_id)} is helping`) : x.to_user ? '. Asking ' + who(x.to_user) : '')
     if (!done) {
       const sorted = <Act onClick={run(() => on.sorted(x))}>It’s sorted</Act>
-      acts = mine ? sorted : helping ? <><Act on onClick={run(() => on.offer(x, false))}>You’re helping</Act>{sorted}</> : x.helper_id ? null : <Act onClick={run(() => on.offer(x, true))}>I can help</Act>
+      acts = mine && !helping ? sorted : helping ? <><Act on onClick={run(() => on.offer(x, false))}>You’re helping</Act>{sorted}</> : x.helper_id ? null : <Act onClick={run(() => on.offer(x, true))}>I can help</Act>
     }
   }
 

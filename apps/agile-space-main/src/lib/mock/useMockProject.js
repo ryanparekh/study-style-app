@@ -3,8 +3,14 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { sampleProject } from './data.js'
 import { todayISO } from '../dates.js'
-import { pollState, pollTaskTitle } from '../ask.js'
+import { pollState } from '../ask.js'
 
+// The database names the task in the same way (agile_poll_to_task).
+function pollTaskTitle(question, answer) {
+  const room = 200 - answer.length - 2
+  const q = question.length > room ? question.slice(0, room - 1).trim() + '…' : question
+  return q + (/[?!.…:]$/.test(q) ? ' ' : ': ') + answer
+}
 let n = 100
 const nid = prefix => `${prefix}${++n}`
 let tick = 0
@@ -81,7 +87,8 @@ export function useMockProject(group) {
       }
       update(d => ({ ...d, polls: d.polls.map(p => (p.id === id ? settle(p, d) : p)) }))
       await wait()
-      return ref.current.polls.find(p => p.id === id)
+      const now = ref.current.polls.find(p => p.id === id)
+      return now.closed_at ? now : null
     },
     async undoVote(id) { update(d => ({ ...d, polls: d.polls.map(p => (p.id === id ? { ...p, closed_at: null, winner_id: null, votes: p.votes.filter(v => v.user_id !== d.me) } : p)) })); await wait() },
     async closePoll(id) { update(d => ({ ...d, polls: d.polls.map(p => (p.id === id ? { ...p, closed_at: stamp(), winner_id: pollState({ ...p, closed_at: 'now' }, d.members).winner?.id || null } : p)) })); await wait() },
@@ -94,7 +101,7 @@ export function useMockProject(group) {
       return id
     },
     async deletePoll(id) { await wait(); update(d => ({ ...d, polls: d.polls.filter(p => p.id !== id) })) },
-    async saveIdea({ id, ...fields }) {
+    async saveIdea({ id, version, ...fields }) {
       const iid = id || nid('i')
       update(d => ({ ...d, ideas: id ? d.ideas.map(i => (i.id === id ? { ...i, ...fields, version: i.version + 1 } : i)) : [...d.ideas, { id: iid, ...fields, likes: [], task_id: null, created_by: d.me, created_at: stamp(), version: 1 }] }))
       await wait()

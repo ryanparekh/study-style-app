@@ -30,11 +30,12 @@ export default function AskForm({ item, kind: itemKind, draft, data, people, nam
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
   const choices = useRef(null)
+  const version = useRef(item?.version) // which version of an idea they started from, so nobody's change is written over by accident
   const set = o => { setF(old => ({ ...old, ...o })); setErr('') }
   const text = name => e => set({ [name]: e.target.value })
   const leave = () => onClose(item ? null : f)
   const shut = () => onClose(null)
-  const { kind } = f, K = KINDS[kind], title = tidy(f.title)
+  const { kind } = f, K = KINDS[kind]
 
   if (picking) return (
     <PickPicture label="Ask the group" head="What do you need from the group?" className="ask-pick" kinds={KINDS} kind={kind} onClose={shut} onLeave={leave}
@@ -43,12 +44,15 @@ export default function AskForm({ item, kind: itemKind, draft, data, people, nam
 
   // What can still be changed. Anyone in the group can improve an idea; a poll or a request belongs to whoever asked.
   const state = item && kind === 'poll' ? pollState(item, members) : null
-  const asker = item && item.created_by !== me && kind !== 'idea' ? namer.first(item.created_by) : null
+  const asker = item && item.created_by !== me && kind !== 'idea' ? (namer.member(item.created_by) ? namer.first(item.created_by) : 'the person who asked') : null
   const fixed = !!asker || (state && state.state !== 'open') || (kind === 'help' && !!item?.sorted_at)
   const voted = !!state?.votes
+  // Once someone votes, even while this is open, the question and choices are what they voted on.
+  const question = voted ? item.title : f.title, options = voted ? item.choices.map(c => c.label) : f.choices
+  const title = tidy(question)
   const note = asker ? `Only ${asker} can change this` : fixed ? (kind === 'poll' ? 'This poll has closed' : 'This one’s sorted') : voted ? 'People have voted, so only the day can change' : ''
 
-  const filled = f.choices.map(tidy).filter(Boolean)
+  const filled = options.map(tidy).filter(Boolean)
   async function submit(e) {
     e.preventDefault()
     if (busy) return
@@ -59,7 +63,8 @@ export default function AskForm({ item, kind: itemKind, draft, data, people, nam
       if (f.closes_on && f.closes_on < todayISO()) { setErr('Pick a day that hasn’t gone yet.'); return }
     }
     setBusy(true)
-    await onSave(kind, { title, why: f.why.trim(), section_id: f.section_id || null, task_id: f.task_id || null, to_user: f.to_user, closes_on: f.closes_on || null, choices: voted ? null : filled })
+    const problem = await onSave(kind, { title, why: f.why.trim(), section_id: f.section_id || null, task_id: f.task_id || null, to_user: f.to_user, closes_on: f.closes_on || null, choices: voted ? null : filled, version: version.current })
+    if (problem === 'AG004') version.current = null // they have been told; saving again is on purpose
     setBusy(false)
   }
   const focusChoice = i => setTimeout(() => choices.current?.querySelectorAll('input')[i]?.focus(), 0)
@@ -79,10 +84,10 @@ export default function AskForm({ item, kind: itemKind, draft, data, people, nam
     <PictureForm kind={kind} name={K.name} picture={K.picture} label={item ? head : K.head} head={item ? head : K.head} card={card} backLabel={`${K.name}. Choose something else`} onBack={item ? null : () => setPicking(true)}
       onClose={shut} onLeave={leave} onSubmit={submit} onDelete={onDelete} err={err} note={note} busy={busy} cta={fixed ? null : item ? 'Save' : K.cta}>
       {kind === 'poll' && <>
-        <label className="ag-field">What are you asking?<input className="ag-in" data-autofocus={!voted || undefined} disabled={fixed || voted} autoComplete="off" maxLength={200} value={f.title} onChange={text('title')} placeholder="Which company do we compare?" /></label>
+        <label className="ag-field">What are you asking?<input className="ag-in" data-autofocus={!voted || undefined} disabled={fixed || voted} autoComplete="off" maxLength={200} value={question} onChange={text('title')} placeholder="Which company do we compare?" /></label>
         <div className="ag-field" role="group" aria-label="Choices">Choices
           <div className="ask-choices" ref={choices}>
-            {f.choices.map((c, i) => (
+            {options.map((c, i) => (
               <span key={i} className="ask-choice">
                 <input className="ag-in" disabled={fixed || voted} autoComplete="off" maxLength={80} aria-label={`Choice ${i + 1}`} placeholder={`Choice ${i + 1}`} value={c} onChange={e => set({ choices: f.choices.map((o, j) => (j === i ? e.target.value : o)) })} />
                 {f.choices.length > 2 && !fixed && !voted && <button type="button" aria-label={`Remove choice ${i + 1}`} onClick={() => { set({ choices: f.choices.filter((_, j) => j !== i) }); focusChoice(Math.max(0, i - 1)) }}><Cross /></button>}

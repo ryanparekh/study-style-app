@@ -13,19 +13,14 @@ export function pollState(poll, members) {
   const winner = closed ? poll.choices.find(c => c.id === poll.winner_id) || (leaders.length === 1 ? leaders[0] : null) : null
   return { votes: votes.length, count, top, leaders, winner, state: !closed ? 'open' : winner ? 'decided' : leaders.length ? 'tie' : 'none' }
 }
+// Closing a poll, breaking a tie and so on are for whoever asked. If they have left, the project's owner does it instead.
+export function askerOf(x, members) { return members.some(m => m.user_id === x.created_by) ? x.created_by : members.find(m => m.role === 'owner')?.user_id }
 export const myVote = (poll, me) => poll.votes.find(v => v.user_id === me)?.choice_id || null
-
-// "Who do we compare? Zoopla", kept to the length a task title can be.
-export function pollTaskTitle(question, answer) {
-  const room = 200 - answer.length - 2
-  const q = question.length > room ? question.slice(0, room - 1).trim() + '…' : question
-  return q + (/[?!.…:]$/.test(q) ? ' ' : ': ') + answer
-}
 
 const finished = (kind, x, members) => (kind === 'poll' ? pollState(x, members).state === 'decided' : kind === 'help' ? !!x.sorted_at : !!x.task_id)
 const all = ({ polls, ideas, helps }) => [...polls.map(x => ['poll', x]), ...ideas.map(x => ['idea', x]), ...helps.map(x => ['help', x])]
 // What was already finished when the project opened. Only these go to the bottom, so nothing moves while you are looking at it.
-export const finishedNow = data => new Set(data.polls ? all(data).filter(([k, x]) => finished(k, x, data.members)).map(([, x]) => x.id) : [])
+export const finishedNow = data => new Set(all(data).filter(([k, x]) => finished(k, x, data.members)).map(([, x]) => x.id))
 export function askList(data, atBottom) {
   return all(data).map(([kind, x]) => ({ kind, x })).sort((a, b) => atBottom.has(a.x.id) - atBottom.has(b.x.id) || (b.x.created_at || '').localeCompare(a.x.created_at || ''))
 }

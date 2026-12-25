@@ -3,7 +3,7 @@
 
 Run from apps/agile-space-main:   python3 tests/check_permissions.py
 
-Run migrations 001 to 005 first. It makes temporary students, two groups and an
+Run migrations 001 to 007 first. It makes temporary students, two groups and an
 outsider, tries what each should and should not be able to do (files included),
 prints PASS/FAIL for each, then deletes everything it made. It never prints keys.
 
@@ -11,6 +11,7 @@ Keys come from apps/agile-space-main/.env.local or, if that isn't there, from
 apps/interncrawl-main/.env.local (both apps share one Supabase project).
 """
 import json, os, sys, time, urllib.request, urllib.error, urllib.parse, uuid
+from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 env = {}
@@ -60,6 +61,10 @@ if s != 200:
 s, r = call("GET", "/storage/v1/bucket/whiteboard-files", SERVICE)
 if s != 200:
     sys.exit("The file storage isn't there yet. Run migration 005 in Supabase first.")
+
+s, r = svc("GET", "agile_polls?select=id&limit=1")
+if s != 200:
+    sys.exit("The polls aren't there yet. Run 007_ask_the_group.sql in Supabase first.")
 
 results = []
 def check(name, ok, detail=""):
@@ -226,6 +231,111 @@ try:
     check("a column link can be set", worked(rest("ben", "POST", "agile_links", {"group_id": G, "slot": "brief", "url": "https://example.com/brief"})))
     check("a column link can't hold code", refused(rest("ben", "POST", "agile_links", {"group_id": G, "slot": "deck", "url": "javascript:alert(1)"})))
 
+    # ================================================================ Ask the group: polls
+    def poll(name, title="Who do we compare?", choices=("OnTheMarket", "Zoopla", "Auto Trader"), day=None, group=None):
+        """Asks a poll. Gives its id and its choices in order."""
+        s, p = rpc(name, "agile_save_poll", p_poll=None, p_group=group or G, p_title=title, p_closes_on=day, p_choices=list(choices))
+        if s != 200:
+            return None, (s, p)
+        return p, [c["id"] for c in svc("GET", f"agile_poll_choices?poll_id=eq.{p}&order=position")[1]]
+    def see(p):
+        return svc("GET", f"agile_polls?id=eq.{p}")[1][0]
+    def votes(p):
+        return {v["user_id"]: v["choice_id"] for v in svc("GET", f"agile_poll_votes?poll_id=eq.{p}")[1]}
+    def vote(name, p, c):
+        return rpc(name, "agile_vote", p_poll=p, p_choice=c)
+    def act(name, fn, p, **more):
+        return rpc(name, fn, p_poll=p, **more)
+    def okay(res):
+        return res[0] in (200, 204)
+
+    p, c = poll("ben")
+    check("a member can ask a poll", p and len(c) == 3, (p, c))
+    check("one choice, seven choices or the same one twice are refused",
+          not poll("ben", choices=["A"])[0] and not poll("ben", choices="ABCDEFG")[0] and not poll("ben", choices=["Zoopla", " zoopla "])[0])
+    check("a day that has gone is refused", not poll("ben", day="2020-01-01")[0])
+    check("an outsider can't ask a poll", not poll("out")[0] and not poll("nobody")[0])
+    check("nobody can add a poll or a result directly", refused(rest("ben", "POST", "agile_polls", {"group_id": G, "title": "x"})) and refused(rest("ben", "PATCH", f"agile_polls?id=eq.{p}", {"winner_id": c[0]})))
+    check("a teammate can't change someone's poll", refused(act("cat", "agile_save_poll", p, p_group=G, p_title="x", p_closes_on=None, p_choices=None)))
+    r = vote("cat", p, c[0])
+    check("a member can vote", okay(r) and r[1] is False, r)
+    vote("cat", p, c[1])
+    check("changing your vote moves it, so it's one vote each", votes(p) == {uid("cat"): c[1]}, votes(p))
+    mine = {"group_id": G, "poll_id": p, "choice_id": c[0]}
+    check("nobody can vote as another person", refused(rest("cat", "POST", "agile_poll_votes", {**mine, "user_id": uid("ben")})) and votes(p) == {uid("cat"): c[1]})
+    check("nobody can change or remove someone else's vote", refused(rest("ben", "PATCH", f"agile_poll_votes?poll_id=eq.{p}", {"choice_id": c[0]})) and refused(rest("ben", "DELETE", f"agile_poll_votes?poll_id=eq.{p}")) and votes(p) == {uid("cat"): c[1]})
+    check("an outsider can't vote", refused(vote("out", p, c[0])) and refused(vote("zed", p, c[0])) and refused(vote("nobody", p, c[0])))
+    q, qc = poll("ben", "Another")
+    check("a vote can't be for another poll's choice", refused(vote("ben", p, qc[0])))
+    check("the question and choices are fixed once someone has voted", refused(act("ben", "agile_save_poll", p, p_group=G, p_title="New question", p_closes_on=None, p_choices=None)) and refused(act("ben", "agile_save_poll", p, p_group=G, p_title="Who do we compare?", p_closes_on=None, p_choices=["A", "B"])))
+    check("only the asker can close it", refused(act("ann", "agile_close_poll", p)) and not see(p)["closed_at"])
+    vote("ben", p, c[1])
+    r = vote("ann", p, c[0])
+    check("the last vote decides it", r[1] is True and see(p)["winner_id"] == c[1], (r, see(p)))
+    check("no votes after that", refused(vote("cat", p, c[0])) and refused(vote("cat", p, None)))
+    check("only the last voter can undo", refused(act("ben", "agile_undo_vote", p)))
+    check("undo takes their vote back and reopens it", okay(act("ann", "agile_undo_vote", p)) and not see(p)["closed_at"] and uid("ann") not in votes(p))
+    vote("ann", p, c[1])
+    check("an outsider can't make it a task", refused(act("out", "agile_poll_to_task", p)))
+    s, made = act("cat", "agile_poll_to_task", p)
+    r = svc("GET", f"agile_tasks?id=eq.{made}")
+    check("a decided poll can become a task, named after the answer", s == 200 and r[1][0]["title"] == "Who do we compare? Zoopla", (s, made, r))
+    check("only once", act("ben", "agile_poll_to_task", p)[1] == made)
+
+    p, c = poll("ben", "A tie")
+    vote("ann", p, c[0]); vote("cat", p, c[1])
+    check("the asker can close a poll early", okay(act("ben", "agile_close_poll", p)))
+    check("a tie has no winner", see(p)["closed_at"] and see(p)["winner_id"] is None)
+    check("only the asker breaks it, and only between the tied choices", refused(act("ann", "agile_pick_winner", p, p_choice=c[0])) and refused(act("ben", "agile_pick_winner", p, p_choice=c[2])))
+    check("the asker picks the winner", okay(act("ben", "agile_pick_winner", p, p_choice=c[1])) and see(p)["winner_id"] == c[1])
+    p, c = poll("ben", "Nobody votes")
+    svc("PATCH", f"agile_polls?id=eq.{p}", {"closes_on": "2020-01-01"})
+    check("no votes once the day has passed", refused(vote("cat", p, c[0])))
+    check("only the asker can open it again", refused(act("cat", "agile_reopen_poll", p)) and okay(act("ben", "agile_reopen_poll", p)) and okay(vote("cat", p, c[0])))
+
+    # Everyone presses at the same moment, several times over.
+    odd = []
+    with ThreadPoolExecutor(3) as pool:
+        for i in range(5):
+            p, c = poll("ben", f"Together {i}")
+            out = list(pool.map(lambda a: vote(*a), [("ann", p, c[0]), ("ben", p, c[1]), ("cat", p, c[1])]))
+            x = see(p)
+            if sorted(o[1] is True for o in out) != [False, False, True] or not all(okay(o) for o in out) or len(votes(p)) != 3 or x["winner_id"] != c[1]:
+                odd.append((out, x))
+    check("three people voting at the same moment gives one right result", not odd, odd)
+    check("another member can't delete a poll", blocked(rest("cat", "DELETE", f"agile_polls?id=eq.{p}")))
+    check("the project's owner can", worked(rest("ann", "DELETE", f"agile_polls?id=eq.{p}")))
+
+    # ================================================================ Ask the group: ideas with a section, and help
+    r = rest("ben", "POST", "agile_ideas", {"group_id": G, "title": "Start with a question", "section_id": section})
+    check("an idea can be for a section", worked(r) and r[1][0]["section_id"] == section, r)
+    check("but not another group's", refused(rest("ben", "PATCH", f"agile_ideas?id=eq.{idea}", {"section_id": z_section})))
+    def ask_help(name, **more):
+        return rest(name, "POST", "agile_help_requests", {"group_id": G, "title": "What discount rate?", **more})
+    def req(h):
+        return svc("GET", f"agile_help_requests?id=eq.{h}")[1][0]
+    def helping(name, fn, h, **more):
+        return rpc(name, fn, p_help=h, **more)
+    r = ask_help("ben", task_id=task, to_user=uid("cat"))
+    check("a member can ask someone for help with a task", worked(r), r); help_ = r[1][0]["id"]
+    check("an outsider can't ask", refused(ask_help("out")) and refused(ask_help("nobody")))
+    check("it can't be about another group's task or person", refused(ask_help("ben", task_id=z_task)) and refused(ask_help("ben", to_user=uid("zed"))))
+    check("nobody can ask under another name", refused(ask_help("ben", created_by=uid("ann"))))
+    check("only the asker can change it", blocked(rest("cat", "PATCH", f"agile_help_requests?id=eq.{help_}", {"title": "x"})) and worked(rest("ben", "PATCH", f"agile_help_requests?id=eq.{help_}", {"title": "Which rate?"})))
+    check("nobody can put a helper on it, or mark it sorted, directly", refused(rest("ben", "PATCH", f"agile_help_requests?id=eq.{help_}", {"helper_id": uid("ann")})) and refused(rest("ben", "PATCH", f"agile_help_requests?id=eq.{help_}", {"sorted_at": "2027-01-01"})))
+    helping("ann", "agile_help_seen", help_); a = req(help_)["asked_seen"]
+    helping("cat", "agile_help_seen", help_)
+    check("only the person asked can dismiss the message", a is False and req(help_)["asked_seen"] is True)
+    check("an outsider and the asker can't offer", refused(helping("out", "agile_offer_help", help_)) and refused(helping("ben", "agile_offer_help", help_)))
+    with ThreadPoolExecutor(2) as pool:
+        out = list(pool.map(lambda n: helping(n, "agile_offer_help", help_), ["ann", "cat"]))
+    first = "ann" if okay(out[0]) else "cat"
+    check("two people offering at the same moment: one gets it", sorted(okay(o) for o in out) == [False, True] and req(help_)["helper_id"] == uid(first), (out, req(help_)))
+    second = "cat" if first == "ann" else "ann"
+    check("someone who isn't helping can't mark it sorted", refused(helping(second, "agile_sort_help", help_)) and not req(help_)["sorted_at"])
+    check("whoever is helping can", okay(helping(first, "agile_sort_help", help_)) and req(help_)["sorted_by"] == uid(first))
+    check("another member can't delete a request", blocked(rest("cat", "DELETE", f"agile_help_requests?id=eq.{help_}")))
+
     # ================================================================ files
     pdf = f"{G}/{run}/brief.pdf"
     r = upload("ben", "agile-files", pdf)
@@ -318,7 +428,7 @@ try:
 
     # ================================================================ outsiders and visitors, every table
     tables = ["agile_groups", "agile_members", "agile_invites", "agile_sections", "agile_tasks", "agile_links", "agile_nudges", "agile_meetings",
-              "agile_meeting_replies", "agile_ideas", "agile_idea_likes", "agile_notes", "agile_files", "agile_note_boards"]
+              "agile_meeting_replies", "agile_ideas", "agile_idea_likes", "agile_notes", "agile_files", "agile_note_boards", "agile_polls", "agile_poll_choices", "agile_poll_votes", "agile_help_requests"]
     for t in tables:
         full = svc("GET", f"{t}?group_id=eq.{G}" if t != "agile_groups" else f"{t}?id=eq.{G}")
         flt = t + (f"?id=eq.{G}" if t == "agile_groups" else f"?group_id=eq.{G}")
@@ -345,6 +455,11 @@ try:
     check("a cancelled invite is refused", r[1].get("status") == "cancelled", r)
 
     # ================================================================ leaving
+    everyone = [m["user_id"] for m in svc("GET", f"agile_members?group_id=eq.{G}")[1]]
+    p, c = poll("ann", "Only Ben is missing")
+    svc("POST", "agile_poll_votes", [{"group_id": G, "poll_id": p, "choice_id": c[0], "user_id": u} for u in everyone if u != uid("ben")])
+    open_poll, oc = poll("ann", "Still open"); vote("ben", open_poll, oc[0]); vote("cat", open_poll, oc[1])
+    ben_help = ask_help("ann", to_user=uid("ben"))[1][0]["id"]
     code = rest("ann", "POST", "agile_invites", {"group_id": G})[1][0]["code"]
     check("a member can't remove someone", blocked(rest("cat", "DELETE", f"agile_members?group_id=eq.{G}&user_id=eq.{uid('ben')}")))
     check("the owner can remove someone", worked(rest("ann", "DELETE", f"agile_members?group_id=eq.{G}&user_id=eq.{uid('ben')}")))
@@ -352,6 +467,10 @@ try:
           blocked(rest("ben", "GET", f"agile_tasks?group_id=eq.{G}")) and blocked(rest("ben", "GET", f"whiteboards?id=eq.{shared}")) and not can_open("ben", "whiteboard-files", pic))
     r = rest("ann", "GET", f"agile_tasks?id=eq.{task}")
     check("their work stays, without their name on it", worked(r) and r[1][0]["owner_id"] is None, r)
+    check("their vote goes, and the poll stays open", votes(open_poll) == {uid("cat"): oc[1]} and not see(open_poll)["closed_at"])
+    check("a poll that was only waiting for them is decided", see(p)["winner_id"] == c[0], see(p))
+    check("a request to them becomes a request to everyone", req(ben_help)["to_user"] is None)
+    check("they can't vote any more", refused(vote("ben", open_poll, oc[0])))
     check("the old invite link won't let them back in", rpc("ben", "agile_join", p_code=code)[1].get("status") == "cancelled")
     r = save("ben", shared, 1, "after leaving")
     s2 = svc("GET", f"whiteboards?id=eq.{r.get('board_id')}&select=group_id,owner_id")
@@ -367,6 +486,8 @@ try:
         check("the project stays", worked(r) and r[1][0]["created_by"] is None, r)
         r = svc("GET", f"agile_members?group_id=eq.{G}&role=eq.owner")
         check("the longest-standing member becomes the owner", worked(r) and r[1][0]["user_id"] == uid("cat"), r)
+        check("what they asked stays, without their name", see(open_poll)["created_by"] is None and req(ben_help)["created_by"] is None)
+        check("the new owner can close their poll", okay(act("cat", "agile_close_poll", open_poll)) and see(open_poll)["winner_id"] == oc[1])
         check("their personal board goes", blocked(svc("GET", f"whiteboards?id=eq.{ann_own}")))
         check("their group board stays", worked(svc("GET", f"whiteboards?id=eq.{ann_group}")))
     check("the new owner can delete the project", worked(rest("cat", "DELETE", f"agile_groups?id=eq.{G}")))

@@ -15,11 +15,12 @@ export const updateGroup = async (id, fields) => { changed(await supabase.from('
 // Everything in one project, or null if it doesn't exist or isn't yours (the two look the same on purpose).
 export async function loadProject(id, me) {
   const all = (table, order) => supabase.from(table).select('*').eq('group_id', id).order(order)
-  const [group, members, people, sections, tasks, links, meetings, replies, ideas, likes, notes, files, nudges, boards] = (await Promise.all([
+  const [group, members, people, sections, tasks, links, meetings, replies, ideas, likes, polls, choices, votes, helps, notes, files, nudges, boards] = (await Promise.all([
     supabase.from('agile_groups').select('*').eq('id', id).maybeSingle(),
     all('agile_members', 'joined_at'), supabase.rpc('agile_people', { p_group: id }), all('agile_sections', 'position'), all('agile_tasks', 'position'),
     all('agile_links', 'slot'), all('agile_meetings', 'meets_on'), all('agile_meeting_replies', 'meeting_id'), all('agile_ideas', 'created_at'),
-    all('agile_idea_likes', 'idea_id'), all('agile_notes', 'created_at'), all('agile_files', 'created_at'), all('agile_nudges', 'created_at'),
+    all('agile_idea_likes', 'idea_id'), all('agile_polls', 'created_at'), all('agile_poll_choices', 'position'), all('agile_poll_votes', 'poll_id'),
+    all('agile_help_requests', 'created_at'), all('agile_notes', 'created_at'), all('agile_files', 'created_at'), all('agile_nudges', 'created_at'),
     supabase.from('whiteboards').select('id, name, preview_path, search_text, updated_at').eq('group_id', id),
   ])).map(ok)
   if (!group || !members.some(m => m.user_id === me)) return null
@@ -31,6 +32,7 @@ export async function loadProject(id, me) {
     links: Object.fromEntries(links.map(l => [l.slot, l])),
     meetings: meetings.map(m => ({ ...m, date: m.meets_on, time: (m.meets_at || '').slice(0, 5), replies: Object.fromEntries(replies.filter(r => r.meeting_id === m.id).map(r => [r.user_id, r.reply])) })),
     ideas: ideas.map(i => ({ ...i, likes: likes.filter(l => l.idea_id === i.id).map(l => l.user_id) })),
+    polls: polls.map(p => ({ ...p, choices: choices.filter(c => c.poll_id === p.id), votes: votes.filter(v => v.poll_id === p.id) })), helps,
   }
 }
 
@@ -151,6 +153,34 @@ export async function saveMeeting(groupId, me, m) {
   if (m.id) { changed(await supabase.from('agile_meetings').update(row).eq('id', m.id).select('id')); return }
   const { id } = ok(await supabase.from('agile_meetings').insert({ group_id: groupId, ...row }).select('id').single())
   await setReply(groupId, id, me, 'yes')
+}
+
+// ---------------------------------------------------------------- Ask the group
+// Everything that decides a poll or a request for help goes through a function that checks who is asking (007_ask_the_group.sql).
+const run = async (fn, args) => ok(await supabase.rpc(fn, args))
+export const savePoll = (groupId, { id, title, closes_on, choices }) => run('agile_save_poll', { p_poll: id || null, p_group: groupId, p_title: title, p_closes_on: closes_on, p_choices: choices })
+export const vote = (id, choice) => run('agile_vote', { p_poll: id, p_choice: choice }) // true if it was the last vote needed
+export const undoVote = id => run('agile_undo_vote', { p_poll: id })
+export const closePoll = id => run('agile_close_poll', { p_poll: id })
+export const reopenPoll = id => run('agile_reopen_poll', { p_poll: id })
+export const pickWinner = (id, choice) => run('agile_pick_winner', { p_poll: id, p_choice: choice })
+export const pollToTask = id => run('agile_poll_to_task', { p_poll: id })
+export const deletePoll = async id => { changed(await supabase.from('agile_polls').delete().eq('id', id).select('id')) }
+export async function saveHelp(groupId, { id, ...fields }) {
+  if (id) { changed(await supabase.from('agile_help_requests').update(fields).eq('id', id).select('id')); return id }
+  return ok(await supabase.from('agile_help_requests').insert({ group_id: groupId, ...fields }).select('id').single()).id
+}
+export const offerHelp = (id, on) => run('agile_offer_help', { p_help: id, p_on: on })
+export const sortHelp = (id, on) => run('agile_sort_help', { p_help: id, p_on: on })
+export const helpSeen = id => run('agile_help_seen', { p_help: id })
+export const deleteHelp = async id => { changed(await supabase.from('agile_help_requests').delete().eq('id', id).select('id')) }
+// `version` is the one the change was written on top of. Without it, the change goes in whatever has happened since.
+export async function saveIdea(groupId, { id, version, ...fields }) {
+  if (!id) return ok(await supabase.from('agile_ideas').insert({ group_id: groupId, ...fields }).select('id').single()).id
+  const save = supabase.from('agile_ideas').update(fields).eq('id', id)
+  const rows = ok(await (version ? save.eq('version', version) : save).select('id'))
+  if (rows.length) return id
+  throw Object.assign(new Error('Nothing was changed'), await getDoc('idea', id) ? { code: 'AG004' } : {})
 }
 
 // ---------------------------------------------------------------- notes and ideas

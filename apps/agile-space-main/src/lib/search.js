@@ -12,10 +12,10 @@ function askWords({ kind, x }, { sections, tasks, boards }, namer) {
   return [tasks.find(t => t.id === x.task_id)?.title, x.helper_id && namer.first(x.helper_id), x.to_user && namer.first(x.to_user)]
 }
 export function findHuddle(data, namer, q, atBottom) {
-  const { meetings, ideas, notes, files, tasks, boards } = data
+  const { meetings, notes, files, tasks, boards } = data
   return {
     meetings: meetings.filter(m => matches(q, m.title, m.place, namer.first(m.created_by))),
-    ...(data.polls ? { asks: askList(data, atBottom).filter(a => matches(q, a.x.title, namer.first(a.x.created_by), ...askWords(a, data, namer))) } : { ideas: ideas.filter(i => matches(q, i.title, namer.first(i.created_by), searchText(i.content, boards))) }),
+    asks: askList(data, atBottom).filter(a => matches(q, a.x.title, namer.first(a.x.created_by), ...askWords(a, data, namer))),
     notes: notes.filter(n => matches(q, n.title, namer.first(n.created_by), searchText(n.content, boards))),
     files: files.filter(f => matches(q, f.label, f.file_name, namer.first(f.created_by), tasks.find(t => t.id === f.task_id)?.title || '')),
   }
