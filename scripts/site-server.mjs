@@ -4,6 +4,7 @@
 //   /signin/              -> apps/studystyle/dist
 //   /apps/interncrawl/    -> apps/interncrawl-main/dist
 //   /apps/agile-space/    -> apps/agile-space-main/dist
+//   /apps/whiteboard/     -> apps/whiteboard-main/dist
 // Build the apps first with:  npm run apps:build
 // Run with:                   npm run start:site   (http://localhost:5173)
 import http from 'node:http'
@@ -19,6 +20,7 @@ const MOUNTS = [
   ['/signin', 'apps/studystyle/dist'],
   ['/apps/interncrawl', 'apps/interncrawl-main/dist'],
   ['/apps/agile-space', 'apps/agile-space-main/dist'],
+  ['/apps/whiteboard', 'apps/whiteboard-main/dist'],
 ]
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
