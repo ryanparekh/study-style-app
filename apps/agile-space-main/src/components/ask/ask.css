@@ -1,0 +1,59 @@
+/* Ask the group: poll, idea or help. Builds on meeting.css, so the two look the same. */
+.mt .poll .mt-pic, .mt.poll .mt-side { background: #d9ebe0; }
+.mt .idea .mt-pic, .mt.idea .mt-side { background: #fbe8bd; }
+.mt .help .mt-pic, .mt.help .mt-side { background: #f7ddd8; }
+.ag-dlg.ask-pick { width: min(1010px, 100%); }
+.ask-pick .mt-kinds { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ask-area { min-height: 92px; padding: 11px 12px; line-height: 1.4; resize: none; font-family: inherit; }
+.ask-opt { color: var(--body); font-weight: 400; }
+
+/* choices in the poll form */
+.ask-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ask-choice { position: relative; display: block; }
+.ask-choice .ag-in { padding-right: 44px; }
+.ask-choice button { position: absolute; top: 1px; right: 1px; width: 44px; height: 44px; border: 0; border-radius: 11px; background: transparent; color: var(--body); cursor: pointer; display: grid; place-items: center; }
+.ask-choice button:hover { color: var(--ink); }
+.ask-more { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 46px; border: 2px dashed #b6c0ca; border-radius: 12px; background: transparent; color: var(--body); font-size: 15px; font-weight: 700; cursor: pointer; }
+.ask-more:hover { background: #fff; color: var(--ink); border-color: #8d9aa7; }
+
+/* who to ask, in the help form */
+.ask-who { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.ask-who button { display: grid; justify-items: center; align-content: center; gap: 5px; min-height: 78px; padding: 0; border: var(--field-line); border-radius: 12px; background: var(--field); color: var(--ink); font-size: 13px; font-weight: 600; cursor: pointer; transition: background .15s, border-color .15s; }
+.ask-who button:hover { background: #fff; border-color: #8d9aa7; }
+.ask-who button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.ask-who .ag-face { width: 32px; height: 32px; border: 0; color: var(--ink); }
+
+/* a poll's choices: circle, name, number, and a bar underneath. Used in the column and in the live card. */
+.ask-votes { display: grid; gap: 4px; padding: 0 14px 6px; }
+.ask-votes.preview { gap: 9px; margin-top: 6px; padding: 0; }
+.ask-vote { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; gap: 4px 9px; min-height: 42px; margin: 0 -8px; padding: 4px 8px 6px; border: 0; border-radius: 10px; background: transparent; color: var(--ink); font-size: 14.5px; font-weight: 600; text-align: left; }
+button.ask-vote { cursor: pointer; }
+button.ask-vote:hover { background: var(--field); }
+.preview .ask-vote { min-height: 0; margin: 0; padding: 0; font-size: 14px; }
+.ask-dot { width: 18px; height: 18px; border: 2px solid #8d9cab; border-radius: 50%; background: #fff; display: grid; place-items: center; color: transparent; }
+.ask-vote[aria-pressed='true'] .ask-dot { border-color: var(--step-now); background: var(--step-now); color: #fff; }
+.ask-vote .l { min-width: 0; line-height: 1.25; overflow-wrap: anywhere; }
+.preview .ask-vote .l { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ask-bar { grid-column: 2 / 4; height: 9px; border-radius: 5px; background: #e6eaee; overflow: hidden; }
+.ask-bar > span { display: block; height: 100%; border-radius: 5px; background: #cbd3db; transition: width .5s var(--ease-out), background-color .3s; }
+.ask-bar.lead > span { background: var(--btn); }
+
+/* cards in the column */
+.ask-kind { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; font-size: 13px; font-weight: 600; color: var(--body); }
+.ask-body { padding: 11px 14px 6px; }
+.ask-body p { margin: 0; }
+.ask-done { display: flex; align-items: center; gap: 9px; margin: 0 14px 10px; min-height: 42px; padding: 6px 12px; border-radius: 11px; background: #e0f0e9; color: #1f5c40; font-size: 14.5px; font-weight: 700; }
+.ask-meta { margin: 0; padding: 0 14px 11px; font-size: 14px; line-height: 1.35; color: var(--body); }
+.ask-list.ag-scroll { flex: 0 1 auto; padding-bottom: 10px; }
+.ask-col > .ag-add { margin: 0 4px 4px; }
+
+/* on phones the choices are easier to tap */
+@media (max-width: 900px) { .ask-vote { min-height: 44px; } .ask-list.ag-scroll { max-height: none; } }
+@media (max-width: 760px) {
+  .ask-pick .mt-kinds { gap: 12px; grid-template-columns: minmax(0, 1fr); }
+  .ask-pick .mt-kind { display: grid; grid-template-columns: 42% minmax(0, 1fr); align-items: center; }
+}
+@media (max-width: 480px) {
+  .ask-choices { grid-template-columns: minmax(0, 1fr); }
+  .ask-who { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

@@ -6,6 +6,7 @@ import TaskPanel from './TaskPanel.jsx'
 import TaskForm from './TaskForm.jsx'
 import LinkForm from './LinkForm.jsx'
 import MeetingForm from './meeting/MeetingForm.jsx'
+import AskForm from './ask/AskForm.jsx'
 import FileForm from './FileForm.jsx'
 import ProjectMenu from './ProjectMenu.jsx'
 import ProjectDetails from './ProjectDetails.jsx'
@@ -16,6 +17,7 @@ import Dialog from './Dialog.jsx'
 import { Cross } from './icons.jsx'
 import { COL_LABEL, LINK_NAME, byPosition, placeCard } from './board.js'
 import { findHuddle, findTasks } from '../lib/search.js'
+import { finishedNow, myVote, plainWhy, pollState, whyDoc } from '../lib/ask.js'
 import { dropDraft, leftOverDrafts } from '../lib/drafts.js'
 import { boardUrl, noteAddress } from '../lib/whiteboard.js'
 import { fileProblem, opensInTab } from '../lib/files.js'
@@ -31,12 +33,12 @@ const SYNC = { synced: 'Everything synced', saving: 'Saving…', offline: 'Not c
 // One open project: the top bar, the Board and Huddle tabs, and every panel and form.
 // `actions` is the database layer (or the ?mock stand-in); this component never talks to Supabase itself.
 export default function Workspace({ data, actions, sync = 'synced', start = {}, api, address, go, groups, welcome, onWelcomed, onOpen, onCreate, onInvite, onChanged, onSignOut }) {
-  const { me, group, members, tasks, meetings, ideas, notes, files } = data
+  const { me, group, members, tasks, meetings, ideas, notes, files, polls = [], helps = [] } = data
   const [tab, setTab] = useState(start.tab || 'board')
   const [q, setQ] = useState('')
   const [taskId, setTaskId] = useState(start.taskId || null)
   const [adding, setAdding] = useState(false)
-  const [editor, setEditor] = useState(start.editor || null) // { kind: 'meeting'|'file', id, draft }
+  const [editor, setEditor] = useState(start.editor || null) // { kind: 'meeting'|'file'|'ask'|'poll'|'idea'|'help', id, draft }
   const [fresh, setFresh] = useState(null) // a note or idea being started: { kind, id }
   const [litId, setLitId] = useState(null)
   const [landId, setLandId] = useState(null)
@@ -44,6 +46,8 @@ export default function Workspace({ data, actions, sync = 'synced', start = {}, 
   const [editTask, setEditTask] = useState(false)
   const [panel, setPanel] = useState(start.panel || null) // 'invite' | 'details' | 'start'
   const [asking, setAsking] = useState(null) // a ConfirmDialog's words and what to do
+  const askDraft = useRef(null) // what was typed in Ask something, if they clicked away by accident
+  const [atBottom] = useState(() => finishedNow(data))
   const picked = useRef(null) // the File the student chose, kept until it is uploaded
   const { toast, say, clear } = useToast()
 
@@ -52,7 +56,7 @@ export default function Workspace({ data, actions, sync = 'synced', start = {}, 
   const isOwner = members.some(m => m.user_id === me && m.role === 'owner')
   const task = tasks.find(t => t.id === taskId)
   const done = tasks.filter(t => t.col === 'done').length
-  const huddleCount = meetings.length + ideas.length + notes.length + files.length
+  const huddleCount = meetings.length + ideas.length + polls.length + helps.length + notes.length + files.length
 
   useEffect(() => {
     if (!welcome) return
@@ -156,9 +160,12 @@ export default function Workspace({ data, actions, sync = 'synced', start = {}, 
     go: async () => { await actions.deleteTask(task.id); setAsking(null); setEditTask(false); setTaskId(null); say('Task deleted') },
   })
   const canDelete = x => isOwner || x.created_by === me
-  const DELETE = { meeting: ['Everyone’s replies go with it.', m => actions.deleteMeeting(m.id)], file: ['Nobody in the group will be able to open it.', f => actions.deleteFile(f)] }
+  const DELETE = {
+    poll: ['Everyone’s votes go with it.', p => actions.deletePoll(p.id)], idea: ['Its likes go with it.', i => actions.deleteDoc('idea', i.id)], help: ['It goes for the whole group.', h => actions.deleteHelp(h.id)],
+    meeting: ['Everyone’s replies go with it.', m => actions.deleteMeeting(m.id)], file: ['Nobody in the group will be able to open it.', f => actions.deleteFile(f)],
+  }
   const askDeleteItem = (kind, x) => setAsking({
-    title: `Delete ${x.label || x.title || 'this ' + kind}?`, yes: 'Delete', text: DELETE[kind][0] + ' It can’t be undone.',
+    title: data.polls && ['poll', 'idea', 'help'].includes(kind) ? `Delete this ${kind === 'help' ? 'request' : kind}?` : `Delete ${x.label || x.title || 'this ' + kind}?`, yes: 'Delete', text: DELETE[kind][0] + ' It can’t be undone.',
     go: async () => { await DELETE[kind][1](x); setAsking(null); setEditor(null); say('Deleted') },
   })
 
@@ -175,6 +182,59 @@ export default function Workspace({ data, actions, sync = 'synced', start = {}, 
     if (answer === 'yes') say('You’re going')
   }
 
+  // ---- Ask the group
+  function showAsk(id) {
+    setTab('huddle'); setEditor(null); setTaskId(null); setQ(''); setLitId(null); setLandId(null); clear()
+    setTimeout(() => { setLandId(id); document.querySelector(`[data-ask="${id}"]`)?.scrollIntoView({ block: 'nearest' }) }, 60)
+  }
+  const ask = data.polls && {
+    landId,
+    // Ideas are the group's. A poll or request opens for whoever asked, and for the project's owner, who can delete it.
+    canOpen: (kind, x) => kind === 'idea' || canDelete(x),
+    on: {
+      open: (kind, x) => (kind === 'idea' && plainWhy(x.content) === null ? openDoc('idea', x.id) : setEditor({ kind, id: x.id })),
+      showTask, like: i => attempt(() => actions.toggleLike(i.id)), ideaTask: makeTask,
+      async vote(p, choice) {
+        let now
+        if (!await attempt(async () => { now = await actions.vote(p.id, myVote(p, me) === choice ? null : choice) })) return
+        if (!now.closed_at) return
+        const s = pollState(now, members)
+        say('Everyone’s voted. ' + (s.winner ? s.winner.label + ' it is' : 'It’s a tie'), 'Undo', () => attempt(() => actions.undoVote(p.id)))
+      },
+      async close(p) {
+        if (await attempt(() => actions.closePoll(p.id))) say(pollState(p, members).leaders.length > 1 ? 'Poll closed. It’s a tie' : 'Poll closed', 'Undo', () => attempt(() => actions.reopenPoll(p.id)))
+      },
+      async pickWinner(p, c) { if (await attempt(() => actions.pickWinner(p.id, c.id))) say(`${c.label} it is`, 'Undo', () => attempt(() => actions.pickWinner(p.id, null))) },
+      async reopen(p) { if (await attempt(() => actions.reopenPoll(p.id))) say('The poll is open again') },
+      async pollTask(p) {
+        let id
+        if (await attempt(async () => { id = await actions.pollToTask(p.id) })) say('Added to To do on the Board', 'See it', () => showTask(id))
+      },
+      async offer(h, yes) {
+        if (await attempt(() => actions.offerHelp(h.id, yes)) && yes) say(`We’ll let ${namer.first(h.created_by)} know`, 'Undo', () => attempt(() => actions.offerHelp(h.id, false)))
+      },
+      async sorted(h) {
+        if (await attempt(() => actions.sortHelp(h.id, true))) say(h.created_by === me ? 'Marked as sorted' : 'Marked as sorted. Nice one', 'Undo', () => attempt(() => actions.sortHelp(h.id, false)))
+      },
+    },
+  }
+  async function saveAsk(kind, f) {
+    const old = editor.id ? { id: editor.id } : {}
+    let id
+    if (!await attempt(async () => {
+      if (kind === 'poll') id = await actions.savePoll({ ...old, title: f.title, closes_on: f.closes_on, choices: f.choices })
+      else if (kind === 'idea') id = await actions.saveIdea({ ...old, title: f.title, content: whyDoc(f.why), section_id: f.section_id })
+      else id = await actions.saveHelp({ ...old, title: f.title, task_id: f.task_id, to_user: f.to_user })
+    })) return
+    askDraft.current = null; closeEditor()
+    if (old.id) { say('Saved'); return }
+    showAsk(id)
+    say({ poll: 'Poll added', idea: 'Idea added', help: `We’ll let ${f.to_user ? namer.first(f.to_user) : 'the group'} know` }[kind])
+  }
+  // Someone asked me for help, or offered to help me. Shown in the same strip as nudges, one at a time.
+  const asked = helps.find(h => h.to_user === me && !h.asked_seen && !h.sorted_at && !h.helper_id)
+  const offered = helps.find(h => h.created_by === me && h.helper_id && !h.offer_seen && !h.sorted_at)
+
   // The database allows one nudge per person per task per day, counted in UTC.
   const nudgedToday = t => data.nudges.some(n => n.task_id === t.id && n.from_user === me && n.nudged_on === new Date().toISOString().slice(0, 10))
   async function nudge(t) {
@@ -184,6 +244,10 @@ export default function Workspace({ data, actions, sync = 'synced', start = {}, 
   const nudges = data.nudges.filter(n => n.to_user === me && !n.seen)
   const nudge1 = nudges.find(n => tasks.some(t => t.id === n.task_id && t.owner_id === me && t.col !== 'done'))
   const seen = () => attempt(() => actions.nudgesSeen(nudges.filter(n => n.task_id === nudge1.task_id).map(n => n.id)))
+
+  const news = nudge1 ? { text: namer.first(nudge1.from_user) + ' nudged you about', what: tasks.find(t => t.id === nudge1.task_id).title, seen, go: () => showTask(nudge1.task_id) }
+    : asked ? { text: namer.first(asked.created_by) + ' asked you for help:', what: asked.title, seen: () => attempt(() => actions.helpSeen(asked.id)), go: () => showAsk(asked.id) }
+    : offered ? { text: namer.first(offered.helper_id) + ' can help you with', what: offered.title, seen: () => attempt(() => actions.helpSeen(offered.id)), go: () => showAsk(offered.id) } : null
 
   function chooseFile(file, taskId = null) {
     const problem = fileProblem(file)
@@ -198,7 +262,7 @@ export default function Workspace({ data, actions, sync = 'synced', start = {}, 
   }
 
   function addItem(kind) {
-    if (kind === 'meeting') setEditor({ kind, id: null }); else setFresh({ kind, id: crypto.randomUUID() })
+    if (kind === 'meeting' || kind === 'ask') setEditor({ kind, id: null }); else setFresh({ kind, id: crypto.randomUUID() })
   }
 
   // ---- the project itself
@@ -215,7 +279,7 @@ export default function Workspace({ data, actions, sync = 'synced', start = {}, 
     let boards = 0
     if (!await attempt(async () => { boards = await api.countBoards(group.id) })) return
     const n = (count, one, many = one + 's') => count > 0 && `${count} ${count === 1 ? one : many}`
-    const parts = [n(tasks.length, 'task'), n(meetings.length, 'meeting'), n(ideas.length, 'idea'), n(notes.length, 'note'), n(files.length, 'file'), n(boards, 'whiteboard')].filter(Boolean)
+    const parts = [n(tasks.length, 'task'), n(meetings.length, 'meeting'), n(polls.length, 'poll'), n(ideas.length, 'idea'), n(helps.length, 'request for help', 'requests for help'), n(notes.length, 'note'), n(files.length, 'file'), n(boards, 'whiteboard')].filter(Boolean)
     const what = parts.length ? `the project and its ${parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] : parts[0]}` : 'the project'
     setAsking({
       title: `${leaving ? 'Leave' : 'Delete'} ${group.name}?`, yes: 'Delete project',
@@ -235,14 +299,14 @@ export default function Workspace({ data, actions, sync = 'synced', start = {}, 
 
   // Search looks through the whole project. Each tab shows its own matches and points to the other's.
   const foundTasks = useMemo(() => findTasks(data, namer, q), [data, namer, q])
-  const foundHuddle = useMemo(() => findHuddle(data, namer, q), [data, namer, q])
+  const foundHuddle = useMemo(() => findHuddle(data, namer, q, atBottom), [data, namer, q, atBottom])
   const elsewhere = !q.trim() ? 0 : tab === 'board' ? Object.values(foundHuddle).reduce((n, l) => n + l.length, 0) : foundTasks.length
   const other = tab === 'board' ? 'huddle' : 'board'
 
-  const list = { meeting: meetings, file: files }
+  const list = { meeting: meetings, file: files, poll: polls, idea: ideas, help: helps, ask: [] }
   const item = editor?.id ? list[editor.kind].find(x => x.id === editor.id) : null
   const head = !editor ? '' : item
-    ? (item.created_by === me ? 'Your ' : namer.first(item.created_by) + '’s ') + editor.kind
+    ? (item.created_by === me ? 'Your ' : namer.first(item.created_by) + '’s ') + (editor.kind === 'help' ? 'request' : editor.kind)
     : editor.kind === 'file' ? 'Label your file' : 'New ' + editor.kind
   const closeEditor = () => setEditor(null)
 
@@ -284,10 +348,10 @@ export default function Workspace({ data, actions, sync = 'synced', start = {}, 
               </div>
             </div>
           </div>
-          {nudge1 && (
-            <div className="ag-strip" role="status"><span>{namer.first(nudge1.from_user)} nudged you about <b>{tasks.find(t => t.id === nudge1.task_id).title}</b></span>
-              <button type="button" className="ag-textlink" onClick={() => { seen(); showTask(nudge1.task_id) }}>See it</button>
-              <button type="button" className="ag-x" aria-label="Dismiss" onClick={seen}><Cross /></button></div>
+          {news && (
+            <div className="ag-strip" role="status"><span>{news.text} <b>{news.what}</b></span>
+              <button type="button" className="ag-textlink" onClick={() => { news.seen(); news.go() }}>See it</button>
+              <button type="button" className="ag-x" aria-label="Dismiss" onClick={news.seen}><Cross /></button></div>
           )}
           {elsewhere > 0 && <div className="ag-strip calm" role="status"><span>{elsewhere === 1 ? '1 match' : `${elsewhere} matches`} {tab === 'board' ? 'in the Huddle' : 'on the Board'}</span><button type="button" className="ag-textlink" onClick={() => goTab(other)}>Show {elsewhere === 1 ? 'it' : 'them'}</button></div>}
           {tab === 'board'
@@ -295,20 +359,22 @@ export default function Workspace({ data, actions, sync = 'synced', start = {}, 
                 onOpen={id => { setTaskId(id); setLitId(null) }} onAdd={() => setAdding(true)} onPlace={place} onLink={openLink} onEditLink={setLinkSlot} />
             : <Huddle data={data} found={foundHuddle} namer={namer} q={q}
                 onOpen={(kind, id) => (kind === 'note' || kind === 'idea' ? openDoc(kind, id) : setEditor({ kind, id }))} onAdd={addItem}
-                onReply={reply} onLike={i => attempt(() => actions.toggleLike(i.id))} onMakeTask={makeTask} onShowTask={showTask} onFile={chooseFile} />}
+                onReply={reply} onLike={i => attempt(() => actions.toggleLike(i.id))} onMakeTask={makeTask} onShowTask={showTask} onFile={chooseFile} ask={ask} />}
         </main>
       </div>
 
       {task && <TaskPanel task={task} data={data} namer={namer} nudged={nudgedToday(task)} onEdit={() => setEditTask(true)} onAddFile={chooseFile}
         onClose={() => { setTaskId(null); setEditTask(false) }} onMove={move} onLink={openLink} onNudge={nudge}
         onOpenFile={id => { setTaskId(null); setTab('huddle'); setEditor({ kind: 'file', id }) }}
-        onOpenIdea={id => { setTaskId(null); openDoc('idea', id) }} />}
+        onOpenIdea={id => { setTaskId(null); openDoc('idea', id) }} onShowAsk={showAsk} />}
       {adding && <TaskForm data={data} onClose={() => setAdding(false)} onSave={addTask} />}
       {task && editTask && <TaskForm data={data} task={task} onClose={() => setEditTask(false)} onSave={saveTask} onDelete={isOwner || task.created_by === me ? askDeleteTask : null} />}
       {linkSlot && <LinkForm slot={linkSlot} link={data.links[linkSlot]} onClose={() => setLinkSlot(null)} onSave={saveLink} onRemove={removeLink} />}
       {editor?.kind === 'meeting' && <MeetingForm meeting={item} head={head} onClose={closeEditor}
         onDelete={item && canDelete(item) ? () => askDeleteItem('meeting', item) : null}
         onSave={async m => { if (!await attempt(() => actions.saveMeeting(m))) return; closeEditor(); say(m.id ? 'Saved' : 'Meeting added') }} />}
+      {editor && ['ask', 'poll', 'idea', 'help'].includes(editor.kind) && (editor.kind === 'ask' || item) && <AskForm key={editor.id || 'new'} item={item} kind={editor.kind} draft={askDraft.current} data={data} people={people} namer={namer} head={head}
+        onSave={saveAsk} onDelete={item && canDelete(item) ? () => askDeleteItem(editor.kind, item) : null} onClose={d => { if (!editor.id) askDraft.current = d; closeEditor() }} />}
       {editor?.kind === 'file' && <FileForm file={item || editor.draft} head={head} tasks={tasks} onClose={closeEditor} canDelete={item && canDelete(item)}
         onOpen={() => openFile(item)} onDelete={() => askDeleteItem('file', item)} onShowTask={showTask} onSave={saveFile} />}
       {!full && doc}

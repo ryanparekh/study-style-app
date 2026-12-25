@@ -2,16 +2,20 @@
 // database layer (src/lib/db.js, from Stage 2) will offer. Nothing is saved; a refresh resets it.
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { sampleProject } from './data.js'
+import { todayISO } from '../dates.js'
+import { pollState, pollTaskTitle } from '../ask.js'
 
 let n = 100
 const nid = prefix => `${prefix}${++n}`
+let tick = 0
+const stamp = () => `2027-01-11T12:00:${String(++tick).padStart(4, '0')}` // the sample's own clock, always the newest
 const wait = () => new Promise(r => setTimeout(r, 120))
 
 // The sample project is full; any other project starts empty with just you in it.
 function begin(group) {
   const sample = sampleProject()
   if (group.id === sample.group.id) return sample
-  return { ...sample, group: { ...group, created_by: sample.me }, members: sample.members.slice(0, 1), sections: [], tasks: [], meetings: [], ideas: [], notes: [], files: [], nudges: [], boards: [], links: {} }
+  return { ...sample, group: { ...group, created_by: sample.me }, members: sample.members.slice(0, 1), sections: [], tasks: [], meetings: [], ideas: [], polls: [], helps: [], notes: [], files: [], nudges: [], boards: [], links: {} }
 }
 
 export function useMockProject(group) {
@@ -60,6 +64,52 @@ export function useMockProject(group) {
       update(d => ({ ...d, ideas: d.ideas.map(i => (i.id === ideaId ? { ...i, task_id: id } : i)) }))
       return id
     },
+    // ---- Ask the group
+    async savePoll({ id, title, closes_on, choices }) {
+      const pid = id || nid('p'), made = choices?.map(label => ({ id: nid('c'), label }))
+      update(d => ({ ...d, polls: id ? d.polls.map(p => (p.id === id ? { ...p, title, closes_on, choices: made || p.choices } : p))
+        : [...d.polls, { id: pid, title, closes_on, choices: made, votes: [], created_by: d.me, created_at: stamp(), closed_at: null, winner_id: null, task_id: null }] }))
+      await wait()
+      return pid
+    },
+    async vote(id, choice) {
+      const settle = (p, d) => {
+        const votes = [...p.votes.filter(v => v.user_id !== d.me), ...(choice ? [{ user_id: d.me, choice_id: choice }] : [])], now = { ...p, votes }
+        if (votes.length < d.members.length) return now
+        now.closed_at = stamp()
+        return { ...now, winner_id: pollState(now, d.members).winner?.id || null }
+      }
+      update(d => ({ ...d, polls: d.polls.map(p => (p.id === id ? settle(p, d) : p)) }))
+      await wait()
+      return ref.current.polls.find(p => p.id === id)
+    },
+    async undoVote(id) { update(d => ({ ...d, polls: d.polls.map(p => (p.id === id ? { ...p, closed_at: null, winner_id: null, votes: p.votes.filter(v => v.user_id !== d.me) } : p)) })); await wait() },
+    async closePoll(id) { update(d => ({ ...d, polls: d.polls.map(p => (p.id === id ? { ...p, closed_at: stamp(), winner_id: pollState({ ...p, closed_at: 'now' }, d.members).winner?.id || null } : p)) })); await wait() },
+    async reopenPoll(id) { update(d => ({ ...d, polls: d.polls.map(p => (p.id === id ? { ...p, closed_at: null, winner_id: null, closes_on: p.closes_on < todayISO() ? null : p.closes_on } : p)) })); await wait() },
+    async pickWinner(id, choice) { update(d => ({ ...d, polls: d.polls.map(p => (p.id === id ? { ...p, winner_id: choice } : p)) })); await wait() },
+    async pollToTask(pid) {
+      const p = ref.current.polls.find(x => x.id === pid)
+      const id = await actions.addTask({ title: pollTaskTitle(p.title, pollState(p, ref.current.members).winner.label), owner_id: ref.current.me, section_id: null })
+      update(d => ({ ...d, polls: d.polls.map(x => (x.id === pid ? { ...x, task_id: id } : x)) }))
+      return id
+    },
+    async deletePoll(id) { await wait(); update(d => ({ ...d, polls: d.polls.filter(p => p.id !== id) })) },
+    async saveIdea({ id, ...fields }) {
+      const iid = id || nid('i')
+      update(d => ({ ...d, ideas: id ? d.ideas.map(i => (i.id === id ? { ...i, ...fields, version: i.version + 1 } : i)) : [...d.ideas, { id: iid, ...fields, likes: [], task_id: null, created_by: d.me, created_at: stamp(), version: 1 }] }))
+      await wait()
+      return iid
+    },
+    async saveHelp({ id, ...fields }) {
+      const hid = id || nid('h')
+      update(d => ({ ...d, helps: id ? d.helps.map(h => (h.id === id ? { ...h, ...fields } : h)) : [...d.helps, { id: hid, ...fields, helper_id: null, sorted_by: null, sorted_at: null, asked_seen: false, offer_seen: false, created_by: d.me, created_at: stamp() }] }))
+      await wait()
+      return hid
+    },
+    async offerHelp(id, yes) { update(d => ({ ...d, helps: d.helps.map(h => (h.id === id ? { ...h, helper_id: yes ? d.me : null, offer_seen: false } : h)) })); await wait() },
+    async sortHelp(id, yes) { update(d => ({ ...d, helps: d.helps.map(h => (h.id === id ? { ...h, sorted_at: yes ? stamp() : null, sorted_by: yes ? d.me : null } : h)) })); await wait() },
+    async helpSeen(id) { update(d => ({ ...d, helps: d.helps.map(h => (h.id !== id ? h : h.to_user === d.me ? { ...h, asked_seen: true } : { ...h, offer_seen: true })) })) },
+    async deleteHelp(id) { await wait(); update(d => ({ ...d, helps: d.helps.filter(h => h.id !== id) })) },
     async saveMeeting(m) {
       if (m.id) update(d => ({ ...d, meetings: d.meetings.map(x => (x.id === m.id ? { ...x, ...m } : x)) }))
       else update(d => ({ ...d, meetings: [...d.meetings, { ...m, id: nid('m'), created_by: d.me, replies: { [d.me]: 'yes' } }] }))
@@ -69,7 +119,7 @@ export function useMockProject(group) {
     async nudgesSeen(ids) { update(d => ({ ...d, nudges: d.nudges.map(x => (ids.includes(x.id) ? { ...x, seen: true } : x)) })) },
     async orderColumn(col, ids) { update(d => ({ ...d, tasks: d.tasks.map(t => (ids.includes(t.id) ? { ...t, col, position: ids.indexOf(t.id) + 1 } : t)) })) },
     async updateTask(id, fields) { await wait(); update(d => ({ ...d, tasks: d.tasks.map(t => (t.id === id ? { ...t, ...fields } : t)) })) },
-    async deleteTask(id) { await wait(); update(d => ({ ...d, tasks: d.tasks.filter(t => t.id !== id), ideas: d.ideas.map(i => (i.task_id === id ? { ...i, task_id: null } : i)), files: d.files.map(f => (f.task_id === id ? { ...f, task_id: null } : f)) })) },
+    async deleteTask(id) { await wait(); update(d => ({ ...d, tasks: d.tasks.filter(t => t.id !== id), ...Object.fromEntries(['ideas', 'polls', 'helps'].map(k => [k, d[k].map(x => (x.task_id === id ? { ...x, task_id: null } : x))])), files: d.files.map(f => (f.task_id === id ? { ...f, task_id: null } : f)) })) },
     async deleteMeeting(id) { await wait(); update(d => ({ ...d, meetings: d.meetings.filter(m => m.id !== id) })) },
     async saveLink(slot, { url, file }, onProgress) { onProgress?.(0.5); await wait(); update(d => ({ ...d, links: { ...d.links, [slot]: { slot, url: url || null, storage_path: file ? 'mock' : null, file_name: file?.name || null, file } } })) },
     async removeLink(slot) { await wait(); update(d => ({ ...d, links: { ...d.links, [slot]: null } })) },
@@ -94,6 +144,8 @@ export function useMockProject(group) {
     async removeMember(id) {
       await wait()
       update(d => ({ ...d, members: d.members.filter(m => m.user_id !== id),
+        polls: d.polls.map(p => ({ ...p, votes: p.votes.filter(v => v.user_id !== id) })),
+        helps: d.helps.map(h => ({ ...h, helper_id: h.helper_id === id ? null : h.helper_id, to_user: h.to_user === id ? null : h.to_user })),
         tasks: d.tasks.map(t => ({ ...t, owner_id: t.owner_id === id ? null : t.owner_id, checker_id: t.checker_id === id ? null : t.checker_id })) }))
     },
   }), [update])

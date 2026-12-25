@@ -9,6 +9,13 @@ const p = text => ({ type: 'paragraph', content: [{ type: 'text', text }] })
 const doc = (...content) => ({ type: 'doc', content })
 const item = (type, text, attrs) => ({ type, ...(attrs ? { attrs } : {}), content: [p(text)] })
 
+// &view=ask-states adds a card for every other way a poll, idea or request can look.
+let more = false
+export const moreAsks = () => { more = true }
+const poll = (id, title, created_by, at, labels, votes, rest) => ({ id, title, created_by, created_at: at, closes_on: null, closed_at: null, winner_id: null, task_id: null, ...rest,
+  choices: labels.map((label, i) => ({ id: `${id}-${i}`, label })), votes: Object.entries(votes).map(([u, i]) => ({ user_id: 'u-' + u, choice_id: `${id}-${i}` })) })
+const help = (id, title, created_by, at, rest) => ({ id, title, created_by, created_at: at, task_id: null, to_user: null, helper_id: null, sorted_by: null, sorted_at: null, asked_seen: false, offer_seen: false, ...rest })
+
 export function sampleProject() {
   const members = [
     ['u-ryan', 'Ryan', 'owner', '2026-12-01'], ['u-jas', 'Jas', 'member', '2026-12-02'], ['u-maya', 'Maya', 'member', '2026-12-03'],
@@ -43,10 +50,31 @@ export function sampleProject() {
         replies: { 'u-jas': 'yes', 'u-maya': 'yes', 'u-tom': 'yes', 'u-leo': 'yes' } },
     ],
     ideas: [
-      { id: 'i1', title: 'Open with rental demand', created_by: 'u-leo', task_id: null, likes: ['u-jas', 'u-maya', 'u-priya'], version: 1,
-        content: doc(p('Start with why renters need Rightmove now, not the company history.')) },
-      { id: 'i2', title: 'Record one section at a time', created_by: 'u-tom', task_id: 't2', likes: ['u-jas', 'u-maya', 'u-ryan'], version: 1,
+      { id: 'i1', title: 'Record one section at a time', created_by: 'u-leo', created_at: '2027-01-10T09:00', section_id: null, task_id: null, likes: ['u-jas', 'u-maya', 'u-priya'], version: 1,
         content: doc(p('Then retakes only take a minute.')) },
+      ...(!more ? [] : [
+        { id: 'i2', title: 'Open with rental demand', created_by: 'u-leo', created_at: '2027-01-09T09:00', section_id: 's-pos', task_id: 't2', likes: ['u-jas', 'u-ryan'], version: 1, content: doc(p('Start with why renters need Rightmove now, not the company history.')) },
+        { id: 'i3', title: 'An older idea with a sketch', created_by: 'u-maya', created_at: '2027-01-08T09:00', section_id: null, task_id: null, likes: [], version: 1, content: doc(p('This one opens in the full editor.'), { type: 'whiteboard', attrs: { board: 'b3' } }) },
+      ]),
+    ],
+    polls: [
+      poll('p1', 'Who do we compare?', 'u-priya', '2027-01-11T09:00', ['OnTheMarket', 'Zoopla', 'Auto Trader'], { priya: 0, jas: 0, maya: 0, tom: 1, leo: 2 }, { closes_on: '2027-01-14' }),
+      ...(!more ? [] : [
+        poll('p2', 'Which day do we rehearse?', 'u-ryan', '2027-01-11T08:50', ['Saturday morning', 'Sunday afternoon', 'Monday night'], { ryan: 0, tom: 1, leo: 1, maya: 2 }, {}),
+        poll('p3', 'What colour are the slides?', 'u-ryan', '2027-01-11T08:40', ['Navy', 'White'], { ryan: 0, jas: 0, tom: 1, leo: 1, maya: 0, priya: 1 }, { closed_at: '2027-01-11T08:45' }),
+        poll('p4', 'Who speaks first?', 'u-tom', '2027-01-11T08:30', ['Jas', 'Leo', 'Maya'], { jas: 0, leo: 0, maya: 1, priya: 1 }, { closed_at: '2027-01-11T08:35' }),
+        poll('p5', 'Do we need a handout?', 'u-ryan', '2027-01-09T08:30', ['Yes', 'No'], {}, { closes_on: '2027-01-10' }),
+        poll('p6', 'Which tool for the charts?', 'u-jas', '2027-01-07T08:30', ['Excel', 'Google Sheets'], { ryan: 0, jas: 0, tom: 0, leo: 1, maya: 0, priya: 1 }, { closed_at: '2027-01-08T08:35', winner_id: 'p6-0' }),
+      ]),
+    ],
+    helps: [
+      help('h1', 'What discount rate?', 'u-tom', '2027-01-11T08:00', { task_id: 't4' }),
+      ...(!more ? [] : [
+        help('h2', 'How do I lay out the appendix?', 'u-jas', '2027-01-11T07:50', { to_user: 'u-ryan', task_id: 't7' }),
+        help('h3', 'How do I lock the first row?', 'u-ryan', '2027-01-11T07:40', { task_id: 't1', helper_id: 'u-maya' }),
+        help('h4', 'Where is the 2025 report?', 'u-leo', '2027-01-11T07:30', { helper_id: 'u-priya' }),
+        help('h5', 'Can someone check my sums?', 'u-maya', '2027-01-06T07:30', { task_id: 't5', helper_id: 'u-leo', sorted_by: 'u-leo', sorted_at: '2027-01-07T07:30' }),
+      ]),
     ],
     notes: [
       { id: 'n1', title: 'Slide storyboard', created_by: 'u-priya', updated_by: 'u-priya', updated_at: '2027-01-10T18:20:00Z', version: 1,

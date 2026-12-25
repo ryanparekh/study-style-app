@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { COL_LABEL } from './board.js'
-import { Icon, Plus, ThumbUp, UploadMark } from './icons.jsx'
+import { Icon, Plus, UploadMark } from './icons.jsx'
+import { Act, Like } from './acts.jsx'
+import AskColumn from './ask/AskColumn.jsx'
 import { ACCEPT } from '../lib/files.js'
 import { clockLabel, dayLabel } from '../lib/dates.js'
 import { boardIds, previewText } from '../lib/content.js'
@@ -19,15 +21,6 @@ function Card({ title, preview, picture, meta, acts, onOpen }) {
   )
 }
 
-const Act = ({ on, onClick, children }) => (
-  <button type="button" className="ag-act ag-btn" aria-pressed={on === undefined ? undefined : !!on} onClick={onClick}>{children}</button>
-)
-
-// A thumbs up with how many people have liked it. Green once you have.
-const Like = ({ on, count, title, onClick }) => (
-  <button type="button" className="ag-act ag-btn ag-like" aria-pressed={on} aria-label={`Like ${title}, ${count} ${count === 1 ? 'like' : 'likes'}`} title={on ? 'You like this' : 'Like'} onClick={onClick}><ThumbUp />{count}</button>
-)
-
 function Column({ label, icon, add, tint, onAdd, none, children }) {
   return (
     <section aria-label={label} className="ag-col">
@@ -41,7 +34,7 @@ function Column({ label, icon, add, tint, onAdd, none, children }) {
   )
 }
 
-export default function Huddle({ data, found, namer, q, onOpen, onAdd, onReply, onLike, onMakeTask, onShowTask, onFile }) {
+export default function Huddle({ data, found, namer, q, onOpen, onAdd, onReply, onLike, onMakeTask, onShowTask, onFile, ask }) {
   const { me, tasks, members, boards } = data
   // The first board in a note that has a picture.
   const pictureIn = doc => boardIds(doc).map(id => boards.find(b => b.id === id)?.picture).find(Boolean)
@@ -74,20 +67,23 @@ export default function Huddle({ data, found, namer, q, onOpen, onAdd, onReply, 
         })}
       </Column>
 
-      <Column label="Ideas" none={!!q.trim() && !found.ideas.length} icon="idea" add="Add an idea" tint="violet" onAdd={() => onAdd('idea')}>
-        {found.ideas.map(i => {
-          const liked = i.likes.includes(me)
-          const t = taskOf(i.task_id)
-          return (
-            <Card key={i.id} title={i.title} preview={previewText(i.content)} picture={pictureIn(i.content)} onOpen={() => onOpen('idea', i.id)}
-              meta={from(i.created_by)}
-              acts={<>
-                <Like on={liked} count={i.likes.length} title={i.title} onClick={() => onLike(i)} />
-                {t ? <Act onClick={() => onShowTask(t.id)}>Task: {COL_LABEL[t.col]}</Act> : <Act onClick={() => onMakeTask(i)}>Make it a task</Act>}
-              </>} />
-          )
-        })}
-      </Column>
+      {/* Until 007_ask_the_group.sql has been run there is nothing to hold polls, so the real app still shows Ideas. */}
+      {ask ? <AskColumn data={data} items={found.asks} none={!!q.trim() && !found.asks.length} namer={namer} landId={ask.landId} on={ask.on} canOpen={ask.canOpen} onAdd={() => onAdd('ask')} /> : (
+        <Column label="Ideas" none={!!q.trim() && !found.ideas.length} icon="idea" add="Add an idea" tint="violet" onAdd={() => onAdd('idea')}>
+          {found.ideas.map(i => {
+            const liked = i.likes.includes(me)
+            const t = taskOf(i.task_id)
+            return (
+              <Card key={i.id} title={i.title} preview={previewText(i.content)} picture={pictureIn(i.content)} onOpen={() => onOpen('idea', i.id)}
+                meta={from(i.created_by)}
+                acts={<>
+                  <Like on={liked} count={i.likes.length} title={i.title} onClick={() => onLike(i)} />
+                  {t ? <Act onClick={() => onShowTask(t.id)}>Task: {COL_LABEL[t.col]}</Act> : <Act onClick={() => onMakeTask(i)}>Make it a task</Act>}
+                </>} />
+            )
+          })}
+        </Column>
+      )}
 
       <Column label="Notes" none={!!q.trim() && !found.notes.length} icon="note" add="Add a note" tint="amber" onAdd={() => onAdd('note')}>
         {found.notes.map(n => (

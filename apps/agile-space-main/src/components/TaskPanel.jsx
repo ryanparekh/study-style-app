@@ -8,7 +8,7 @@ import { initialOf } from '../lib/people.js'
 
 // "About this task" beside three steps: Read the brief, Start the work, Finish it.
 // The button on the current step moves the task on.
-export default function TaskPanel({ task, data, namer, nudged, onClose, onMove, onLink, onNudge, onOpenFile, onAddFile, onOpenIdea, onEdit }) {
+export default function TaskPanel({ task, data, namer, nudged, onClose, onMove, onLink, onNudge, onOpenFile, onAddFile, onOpenIdea, onShowAsk, onEdit }) {
   const { me, group, sections, files, ideas } = data
   const picker = useRef(null)
   const section = sections.find(s => s.id === task.section_id)
@@ -18,6 +18,9 @@ export default function TaskPanel({ task, data, namer, nudged, onClose, onMove, 
   const step = task.col === 'todo' ? 1 : task.col === 'doing' ? 2 : 3
   const myFiles = files.filter(f => f.task_id === task.id)
   const idea = ideas.find(i => i.task_id === task.id)
+  const poll = data.polls?.find(p => p.task_id === task.id)
+  const from = poll || idea
+  const stuck = (data.helps || []).filter(h => h.task_id === task.id && !h.sorted_at)
   const ownerName = namer.first(task.owner_id)
 
   const rows = [
@@ -59,9 +62,14 @@ export default function TaskPanel({ task, data, namer, nudged, onClose, onMove, 
               <b>{myFiles.map((f, i) => <span key={f.id}>{i > 0 && ', '}<button type="button" className="ag-row-link" onClick={() => onOpenFile(f.id)}>{f.label}</button></span>)}</b>
             </div>
           )}
-          {idea && (
+          {stuck.length > 0 && (
+            <div className="ag-row"><span>Help</span>
+              <b>{stuck.map(h => <button key={h.id} type="button" className="ag-row-link ask-stuck" onClick={() => onShowAsk(h.id)}>{h.created_by === me ? 'You’re' : namer.first(h.created_by) + ' is'} stuck: {h.title}</button>)}</b>
+            </div>
+          )}
+          {from && (
             <div className="ag-row"><span>Started as</span>
-              <b><button type="button" className="ag-row-link" onClick={() => onOpenIdea(idea.id)}>{idea.created_by === me ? 'Your idea' : namer.first(idea.created_by) + '’s idea'}</button></b>
+              <b><button type="button" className="ag-row-link" onClick={() => (data.polls ? onShowAsk(from.id) : onOpenIdea(from.id))}>{(from.created_by === me ? 'Your ' : namer.first(from.created_by) + '’s ') + (poll ? 'poll' : 'idea')}</button></b>
             </div>
           )}
           {late && !mine && owner && (

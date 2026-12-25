@@ -319,7 +319,7 @@ label:hover .ag-ico .mv, label:focus-within .ag-ico .mv { animation: ag-hop .7s 
 
 /* toast */
 .ag-toasts { position: fixed; z-index: 70; left: 16px; right: 16px; bottom: 28px; display: flex; justify-content: center; pointer-events: none; }
-.ag-toast { pointer-events: auto; display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 18px; border-radius: 12px; background: var(--ink); color: #fff; box-shadow: 0 18px 40px -10px #14111080; font-size: 15px; font-weight: 600; }
+.ag-toast { pointer-events: auto; display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 18px; border-radius: 12px; background: var(--ink); color: #fff; box-shadow: 0 18px 40px -10px #14111080; font-size: 15px; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
 .ag-toast button { border: 0; cursor: pointer; min-height: 36px; padding: 0 13px; border-radius: 10px; background: #ffffff29; color: #fff; font-size: 14px; font-weight: 700; }
 .ag-toast button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 
@@ -485,3 +485,17 @@ label:hover .ag-ico .mv, label:focus-within .ag-ico .mv { animation: ag-hop .7s 
 /* ---------- search (Stage 6) ---------- */
 .ag-clear { flex: none; width: 44px; height: 42px; margin-right: -14px; border: 0; border-radius: 12px; background: transparent; cursor: pointer; display: grid; place-items: center; }
 .ag-strip.calm { background: var(--well); }
+
+/* ---------- Ask the group: what ask.css doesn't cover ---------- */
+.ask-card:focus { outline: 0; }
+.ask-card > button.ask-body { display: block; width: 100%; border: 0; border-radius: 14px; background: transparent; color: var(--ink); text-align: left; cursor: pointer; }
+.ask-card .ask-why { margin-top: 3px; }
+.ask-card .ask-done svg { flex: 0 0 auto; }
+.ask-card :is(.ask-done > span, .ask-meta) { min-width: 0; overflow-wrap: anywhere; }
+.ask-card .ask-done.calm { background: #eef1f4; color: var(--ink); } /* a tie, or nobody voted: not finished, so not green */
+.mt-main .ag-err.note { color: var(--body); }
+.mt-main .ag-in:disabled { color: var(--body); opacity: 1; -webkit-text-fill-color: currentColor; cursor: default; }
+.mt-main :is(.mt-day, .ask-who button):disabled { cursor: default; }
+.ask-who button .n { max-width: 100%; padding: 0 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ag-row-link.ask-stuck { display: block; margin-left: auto; }
+.ag-row-link.ask-stuck + .ask-stuck { margin-top: 6px; }

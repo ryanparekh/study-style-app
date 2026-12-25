@@ -31,6 +31,7 @@ export const Shrink = () => <svg viewBox="0 0 20 20" width="17" height="17" stro
 export const Pencil = () => <svg viewBox="0 0 20 20" width="15" height="15" strokeWidth="2" {...line}><path d="M4 16l.8-3.4L13 4.4l2.6 2.6-8.2 8.2z" /></svg>
 export const Chevron = () => <svg viewBox="0 0 12 12" width="10" height="10" strokeWidth="2" {...line}><path d="M2 4l4 4 4-4" /></svg>
 export const Tick = () => <svg viewBox="0 0 20 20" width="14" height="14" strokeWidth="3" {...line} stroke={undefined}><path d="M4 10.5l4 4 8-9" /></svg>
+export const Check = ({ size = 16, width = 3 }) => <svg viewBox="0 0 20 20" width={size} height={size} strokeWidth={width} {...line}><path d="M4 10.5l4 4 8-9" /></svg>
 export const Squiggle = () => (
   <svg className="ag-join" viewBox="0 0 16 40" width="16" height="26" fill="none" stroke="#e8742f" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M9 3C3 9 13 13 8 19S4 29 9 36" /></svg>
 )
@@ -38,6 +39,9 @@ export const Squiggle = () => (
 const PATHS = {
   meeting: 'M4 6.5h16v13H4zM4 10.5h16M8 4v4M16 4v4',
   idea: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z',
+  ask: 'M4 4.5h16v11.5H11l-5 4.5V16H4zM8.5 10.2h.01M12 10.2h.01M15.5 10.2h.01',
+  poll: 'M5 20V11M12 20V4M19 20v-6',
+  help: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5.7 5.7l3.8 3.8M14.5 14.5l3.8 3.8M18.3 5.7l-3.8 3.8M9.5 14.5l-3.8 3.8',
   note: 'M5 4h14v11l-5 5H5zM14 20v-5h5M8.5 9h7',
   file: 'M7 3h7l5 5v13H7zM14 3v5h5',
   bullets: 'M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01',
